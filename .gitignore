@@ -10,3 +10,7 @@ assets-src/verify_*.png
 *.log
 .DS_Store
 __pycache__/
+
+scripts/gateb/*.png
+scripts/gateb/*.npz
+scripts/gateb/*.json

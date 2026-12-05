@@ -1,92 +1,120 @@
 {
+ "meta": {
+  "work_order": "WO-0002",
+  "gate": "B",
+  "master": "master/original.png",
+  "master_size": [
+   1639,
+   2048
+  ],
+  "source": "concept-dimensional-tavern-b.png",
+  "commit_author": "HD2 <chunxiang2022@gmail.com>"
+ },
  "stage": {
-  "w": 1254,
-  "h": 1254
+  "w": 1639,
+  "h": 2048
  },
  "layers": [
+  {
+   "name": "background",
+   "src": "parts/background.png",
+   "rect": [
+    0,
+    0,
+    1639,
+    2048
+   ],
+   "z": 0,
+   "sway": 0.0
+  },
   {
    "name": "hair_back",
    "src": "parts/hair_back.png",
    "rect": [
-    16,
-    514,
-    1216,
-    740
+    308,
+    754,
+    1027,
+    922
    ],
-   "z": 0,
-   "note": "뒷머리 - 몸 뒤"
+   "z": 1,
+   "sway": 0.45
   },
   {
    "name": "body",
    "src": "parts/body.png",
    "rect": [
-    12,
-    569,
-    1221,
-    685
+    272,
+    790,
+    1211,
+    931
    ],
-   "z": 1,
-   "note": "상체/의상/목"
+   "z": 2,
+   "sway": 0.0
   },
   {
    "name": "head",
    "src": "parts/head.png",
    "rect": [
-    168,
-    0,
-    915,
-    760
+    435,
+    64,
+    846,
+    846
    ],
-   "z": 2,
-   "note": "얼굴/머리"
+   "z": 3,
+   "sway": 0.08
+  },
+  {
+   "name": "eyes",
+   "src": "parts/eyes_open.png",
+   "rect": [
+    673,
+    444,
+    389,
+    237
+   ],
+   "z": 4,
+   "sway": 0.0,
+   "states": {
+    "open": "parts/eyes_open.png",
+    "half": "parts/eyes_half.png",
+    "closed": "parts/eyes_closed.png"
+   }
+  },
+  {
+   "name": "hair_side",
+   "src": "parts/hair_side.png",
+   "rect": [
+    308,
+    346,
+    1036,
+    1329
+   ],
+   "z": 5,
+   "sway": 1.0
   },
   {
    "name": "hair_front",
    "src": "parts/hair_front.png",
    "rect": [
-    16,
-    534,
-    1216,
-    720
+    649,
+    345,
+    413,
+    443
    ],
-   "z": 3,
-   "note": "앞/옆머리"
+   "z": 6,
+   "sway": 0.75
   },
   {
-   "name": "eyes_open",
-   "src": "parts/eyes_open.png",
+   "name": "foreground",
+   "src": "parts/foreground.png",
    "rect": [
-    420,
-    290,
-    464,
-    264
+    0,
+    1515,
+    1639,
+    533
    ],
-   "z": 4,
-   "note": "eye band - open"
-  },
-  {
-   "name": "eyes_half",
-   "src": "parts/eyes_half.png",
-   "rect": [
-    420,
-    290,
-    464,
-    264
-   ],
-   "z": 4,
-   "note": "eye band - half"
-  },
-  {
-   "name": "eyes_closed",
-   "src": "parts/eyes_closed.png",
-   "rect": [
-    420,
-    290,
-    464,
-    264
-   ],
-   "z": 4,
-   "note": "eye band - closed"
+   "z": 7,
+   "sway": 0.0
   }
  ],
  "eyeStates": {
@@ -94,5 +122,19 @@
   "half": "eyes_half",
   "closed": "eyes_closed"
  },
- "crownY": 70.0
+ "crownY": 219.1176470588235,
+ "pivots": {
+  "neck": [
+   818,
+   876
+  ],
+  "chest": [
+   818,
+   1197
+  ],
+  "crown": [
+   818,
+   219
+  ]
+ }
 }
