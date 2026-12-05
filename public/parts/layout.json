@@ -1,0 +1,58 @@
+{
+  "canvas": [
+    1122,
+    1402
+  ],
+  "z": [
+    "background",
+    "hair_back",
+    "body",
+    "head",
+    "eyes",
+    "hair_side",
+    "hair_front",
+    "foreground"
+  ],
+  "place": {
+    "background": {
+      "x": 0,
+      "y": 0,
+      "w": 1122
+    },
+    "hair_back": {
+      "x": 241,
+      "y": 42,
+      "w": 640
+    },
+    "body": {
+      "x": 321,
+      "y": 560,
+      "w": 480
+    },
+    "head": {
+      "x": 441,
+      "y": 262,
+      "w": 240
+    },
+    "hair_side": {
+      "x": 253,
+      "y": 300,
+      "w": 615
+    },
+    "hair_front": {
+      "x": 402,
+      "y": 240,
+      "w": 327
+    },
+    "foreground": {
+      "x": 0,
+      "y": 1080,
+      "w": 1122
+    },
+    "eyes": {
+      "x": 466,
+      "y": 362,
+      "w": 202
+    }
+  }
+}

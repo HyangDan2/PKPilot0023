@@ -14,3 +14,6 @@ __pycache__/
 scripts/gateb/*.png
 scripts/gateb/*.npz
 scripts/gateb/*.json
+
+# WO-0002B.1 QA captures (deliverables live in /workspace/downloads/pkpilot0023-wo-0002b1)
+qa/

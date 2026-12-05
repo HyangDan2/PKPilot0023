@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0c0a10" />
-    <meta name="description" content="PKPilot0023 WO-0002 Gate B — 파츠 검수 (Original / Composite / Parts / Idle)" />
-    <title>PKPilot0023 · Part Inspector</title>
+    <meta name="description" content="PKPilot0023 WO-0002B.1 — Parts First 검수 (Reference / Parts / Composite / Exploded)" />
+    <title>PKPilot0023 · Part Inspector · WO-0002B.1</title>
   </head>
   <body class="inspector-body">
     <div class="ins">
@@ -13,21 +13,20 @@
         <div class="ins-title">
           <span class="mark" aria-hidden="true"></span>
           <h1>Part Inspector</h1>
-          <span class="tag">WO-0002 · Gate B</span>
+          <span class="tag">WO-0002B.1 · Parts First</span>
         </div>
-        <nav class="modes" id="modes" aria-label="검수 모드">
-          <button type="button" data-mode="original" class="mode">Original</button>
-          <button type="button" data-mode="composite" class="mode is-on">Composite</button>
+        <nav class="modes" id="modes" aria-label="검수 화면">
+          <button type="button" data-mode="reference" class="mode">Reference</button>
           <button type="button" data-mode="parts" class="mode">Parts</button>
-          <button type="button" data-mode="idle" class="mode">Idle</button>
+          <button type="button" data-mode="composite" class="mode is-on">Composite</button>
+          <button type="button" data-mode="exploded" class="mode">Exploded</button>
         </nav>
       </header>
 
       <main class="ins-main">
         <section class="view view-stage" id="view-stage">
-          <img id="original" alt="기준 원화" class="stage-img" />
-          <canvas id="composite" class="stage-img" aria-label="파츠 합성 결과"></canvas>
-          <canvas id="idle" class="stage-img" aria-label="Idle 애니메이션"></canvas>
+          <img id="reference" alt="승인 시안 B (Design Reference)" class="stage-img" hidden />
+          <canvas id="stage" class="stage-img" aria-label="파츠 합성 결과"></canvas>
         </section>
 
         <aside class="view view-parts" id="view-parts" hidden>
@@ -37,35 +36,27 @@
         <aside class="ins-side">
           <div class="panel">
             <h2 id="side-title">Composite</h2>
-            <p id="side-note">파츠 합성 결과입니다. 정지 상태에서 기준 원화와 같은 결과가 나오는지 확인합니다.</p>
+            <p id="side-note">독립 제작한 파츠를 좌표·스케일·알파만 교정해 합성한 최종 원화입니다.</p>
             <dl class="facts" id="facts"></dl>
           </div>
 
-          <div class="panel" id="idle-panel" hidden>
-            <h2>Idle</h2>
-            <label class="slider">
-              <span class="sl-head"><span>호흡 강도</span><output id="breath-out">50</output></span>
-              <input id="breath" type="range" min="0" max="100" value="50" />
-            </label>
-            <label class="slider">
-              <span class="sl-head"><span>머리카락 움직임</span><output id="hair-out">50</output></span>
-              <input id="hair" type="range" min="0" max="100" value="50" />
-            </label>
-            <div class="row">
-              <button id="toggle" class="btn small" type="button" aria-pressed="true">일시정지</button>
-              <button id="blink" class="btn small ghost" type="button">깜빡임</button>
+          <div class="panel" id="qa-panel">
+            <h2>Occlusion QA</h2>
+            <p>파츠를 숨기거나 Idle 변위를 준 상태에서 빈 공간·이중 이미지·비정상 복원을 확인합니다.</p>
+            <div class="row" id="hide-row">
+              <button class="btn small" type="button" data-hide="hair_front" aria-pressed="false">앞머리 숨김</button>
+              <button class="btn small" type="button" data-hide="hair_side" aria-pressed="false">옆머리 숨김</button>
+              <button class="btn small" type="button" data-hide="head" aria-pressed="false">머리 숨김</button>
             </div>
-          </div>
-
-          <div class="panel" id="parts-panel" hidden>
-            <h2>Parts</h2>
-            <p>각 파츠를 체커보드 위에 표시합니다. 테두리의 알파 채널과 경계를 확인하세요.</p>
-            <label class="check"><input type="checkbox" id="only-light" /> 밝은 배경으로 보기</label>
-          </div>
-
-          <div class="panel" id="original-panel" hidden>
-            <h2>Original</h2>
-            <p>기준 원화(1639×2048). 파츠는 모두 이 원화 한 장에서 분리했습니다.</p>
+            <label class="slider">
+              <span class="sl-head"><span>Idle 변위</span><output id="idle-out">0×</output></span>
+              <input id="idle" type="range" min="0" max="3" step="1" value="0" />
+            </label>
+            <div class="row" id="eyes-row">
+              <button class="btn small ghost" type="button" data-eyes="open" aria-pressed="true">eyes open</button>
+              <button class="btn small ghost" type="button" data-eyes="half" aria-pressed="false">half</button>
+              <button class="btn small ghost" type="button" data-eyes="closed" aria-pressed="false">closed</button>
+            </div>
           </div>
         </aside>
       </main>

@@ -103,14 +103,9 @@ body.inspector-body {
   align-items: center;
   justify-content: center;
 }
-.stage-img { display: block; }
-#original, #composite {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-}
-#idle { width: 100%; height: 100%; }
+.stage-img { display: block; max-width: 100%; max-height: 100%; }
+#stage { image-rendering: auto; }
+#reference { object-fit: contain; width: 100%; height: 100%; }
 
 .view-parts {
   border: 1px solid var(--line);
@@ -125,6 +120,18 @@ body.inspector-body {
   gap: 12px;
 }
 .part-card { margin: 0; }
+.part-frame {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  height: clamp(140px, 20vh, 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-repeat: repeat;
+}
+.part-frame img { max-width: 92%; max-height: 92%; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+.part-card figcaption em { font-style: normal; font-size: 11px; color: #6f6880; }
 .part-holder {
   position: relative;
   border-radius: 12px;
@@ -204,7 +211,7 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 50%;
   background: linear-gradient(140deg, #cbb9ff, #8ff0d4);
 }
-.row { display: flex; gap: 8px; margin-top: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .btn {
   appearance: none;
   border: 1px solid transparent;
@@ -216,6 +223,7 @@ input[type='range']::-webkit-slider-thumb {
   color: #14101c;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
 }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .btn.small { padding: 7px 12px; font-size: 12.5px; }
