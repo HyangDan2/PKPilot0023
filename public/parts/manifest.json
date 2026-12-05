@@ -1,0 +1,98 @@
+{
+ "stage": {
+  "w": 1254,
+  "h": 1254
+ },
+ "layers": [
+  {
+   "name": "hair_back",
+   "src": "parts/hair_back.png",
+   "rect": [
+    16,
+    514,
+    1216,
+    740
+   ],
+   "z": 0,
+   "note": "뒷머리 - 몸 뒤"
+  },
+  {
+   "name": "body",
+   "src": "parts/body.png",
+   "rect": [
+    12,
+    569,
+    1221,
+    685
+   ],
+   "z": 1,
+   "note": "상체/의상/목"
+  },
+  {
+   "name": "head",
+   "src": "parts/head.png",
+   "rect": [
+    168,
+    0,
+    915,
+    760
+   ],
+   "z": 2,
+   "note": "얼굴/머리"
+  },
+  {
+   "name": "hair_front",
+   "src": "parts/hair_front.png",
+   "rect": [
+    16,
+    534,
+    1216,
+    720
+   ],
+   "z": 3,
+   "note": "앞/옆머리"
+  },
+  {
+   "name": "eyes_open",
+   "src": "parts/eyes_open.png",
+   "rect": [
+    420,
+    290,
+    464,
+    264
+   ],
+   "z": 4,
+   "note": "eye band - open"
+  },
+  {
+   "name": "eyes_half",
+   "src": "parts/eyes_half.png",
+   "rect": [
+    420,
+    290,
+    464,
+    264
+   ],
+   "z": 4,
+   "note": "eye band - half"
+  },
+  {
+   "name": "eyes_closed",
+   "src": "parts/eyes_closed.png",
+   "rect": [
+    420,
+    290,
+    464,
+    264
+   ],
+   "z": 4,
+   "note": "eye band - closed"
+  }
+ ],
+ "eyeStates": {
+  "open": "eyes_open",
+  "half": "eyes_half",
+  "closed": "eyes_closed"
+ },
+ "crownY": 70.0
+}

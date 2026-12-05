@@ -1,0 +1,12 @@
+node_modules/
+dist/
+scripts/frames/
+scripts/frames_test/
+scripts/rec/
+scripts/*.png
+scripts/*.json
+assets-src/dbg_*.png
+assets-src/verify_*.png
+*.log
+.DS_Store
+__pycache__/
