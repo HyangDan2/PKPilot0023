@@ -20,7 +20,7 @@ npm run build      # dist/ (base: './' — GitHub Pages 하위 경로에서 그�
 npm run preview    # dist 미리보기
 ```
 
-빌드 산출물은 `dist/`이고, `.github/workflows/deploy.yml`이 `main` 푸시 시 GitHub Pages로 배포합니다.
+빌드 산출물은 `dist/`입니다. GitHub Pages 배포용 워크플로는 `docs/ci/deploy-workflow.yml.txt`에 있고(작업 트리에는 `.github/workflows/deploy.yml`로도 두었습니다), 저장소 쪽에서 남은 설정은 `docs/ci/README.md`에 정리했습니다.
 
 ## 구조
 
@@ -65,5 +65,7 @@ assets-src/        원본 일러스트 플레이트 3장
 
 ## 미해결
 
-- 원격 저장소 `HyangDan2/PKPilot0023`이 아직 없어 로컬 커밋까지만 되어 있습니다. 저장소를 만든 뒤 `git remote add origin ... && git push -u origin main` 하면 워크플로가 그대로 배포합니다.
+- 원격 푸시가 막혀 있습니다. `HyangDan2/PKPilot0023`은 2026-12-05 08:17(KST)에 생성된 빈 public 저장소인데, Pickle GitHub App 설치(선택 저장소 25개)에 포함되어 있지 않아 `git push`가 `403 Permission to HyangDan2/PKPilot0023.git denied`로 거부됩니다. https://github.com/settings/installations/179718766 에서 저장소를 추가하면 `git push -u origin main` 한 번으로 올라갑니다.
+- 이 App 권한에는 `workflows` 스코프가 없어 `.github/workflows/*`는 푸시할 수 없습니다. 그래서 워크플로를 `docs/ci/deploy-workflow.yml.txt`로 함께 넣어 두었습니다(웹에서 파일 생성 또는 workflows 스코프가 있는 토큰으로 커밋).
+- Pages 소스는 저장소 Settings → Pages → Source: GitHub Actions 로 한 번 지정해야 합니다. 배포 주소는 `https://hyangdan2.github.io/PKPilot0023/`.
 - WebGL2가 없는 브라우저에서는 미리보기 대신 안내 문구만 표시합니다.
