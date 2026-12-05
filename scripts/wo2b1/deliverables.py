@@ -52,18 +52,18 @@ def contact_sheet():
             rows.append((layer["name"], layer["raw"], layer["src"].replace("parts/", f"{PARTS}/"),
                          layer["method"], layer["plate"]))
 
-    cw, ch, head = 300, 300, 210
-    W = 120 + 2 * cw + 40
+    cw, ch, head = 310, 310, 220
+    W = 168 + 2 * cw + 46
     H = head + len(rows) * (ch + 26) + 40
     sheet = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(sheet)
     d.text((40, 34), "PKPilot0023 — WO-0002B.1 · Part Contact Sheet", font=font(30, True), fill=INK)
-    d.text((40, 78), "각 파츠는 독립 생성 원화(images CLI, text-to-image)이며, 오른쪽은 단색 배경 제거 후 최종 알파 PNG입니다.",
+    d.text((40, 80), "각 파츠는 images CLI(text-to-image)로 독립 생성했습니다. 완성 원화의 크롭·분할·인페인팅은 없습니다.",
            font=font(17), fill=MUTED)
-    d.text((40, 106), "완성 원화의 크롭·분할·인페인팅은 사용하지 않았습니다. 왼쪽 = 생성 원본, 오른쪽 = public/parts 최종 PNG(체커보드 = 투명).",
+    d.text((40, 108), "왼쪽 = 생성 원본, 오른쪽 = 단색 배경 제거 후 최종 알파 PNG (체커보드 = 투명).",
            font=font(17), fill=MUTED)
-    d.text((120 + cw // 2, 150), "RAW GENERATION", font=font(17, True), fill=ACCENT, anchor="ma")
-    d.text((120 + cw + 20 + cw // 2, 150), "FINAL ALPHA PNG", font=font(17, True), fill=MINT, anchor="ma")
+    d.text((168 + cw // 2, 158), "RAW GENERATION", font=font(17, True), fill=ACCENT, anchor="ma")
+    d.text((168 + cw + 24 + cw // 2, 158), "FINAL ALPHA PNG", font=font(17, True), fill=MINT, anchor="ma")
 
     y = head
     for name, raw, final, method, plate in rows:
@@ -72,16 +72,16 @@ def contact_sheet():
         im = Image.open(raw).convert("RGBA")
         t = fit(im, box)
         cell_raw.paste(t, ((cw - t.width) // 2, (ch - t.height) // 2), t)
-        sheet.paste(cell_raw, (120, y))
+        sheet.paste(cell_raw, (168, y))
         cell_fin = checker(box)
         fim = Image.open(final).convert("RGBA")
         t2 = fit(fim, box)
         cell_fin.paste(t2, ((cw - t2.width) // 2, (ch - t2.height) // 2), t2)
-        sheet.paste(cell_fin, (120 + cw + 20, y))
-        d.rectangle([120, y, 120 + cw + 20 + cw, y + ch], outline=(52, 44, 64))
-        d.text((38, y + ch // 2 - 26), name, font=font(20, True), fill=INK)
-        d.text((38, y + ch // 2 - 2), f"{fim.width}×{fim.height}", font=font(15), fill=MUTED)
-        d.text((120, y + ch + 4), f"{method}", font=font(14), fill=MUTED)
+        sheet.paste(cell_fin, (168 + cw + 24, y))
+        d.rectangle([168, y, 168 + cw + 24 + cw, y + ch], outline=(52, 44, 64))
+        d.text((34, y + ch // 2 - 26), name, font=font(18, True), fill=INK)
+        d.text((34, y + ch // 2), f"{fim.width}×{fim.height}", font=font(15), fill=MUTED)
+        d.text((168, y + ch + 4), f"{method}", font=font(14), fill=MUTED)
         y += ch + 26
 
     sheet.save(f"{OUT}/parts-contact-sheet.png")
