@@ -71,6 +71,8 @@ python3 scripts/wo3/optimize_parts.py  # pngquant PNG8 (알파 유지) — 품�
 
 ---
 
+![WO-0003 렌더 결과](wo-0003-preview.jpg)
+
 ## 4. 검증 (로컬 Chromium · Playwright)
 
 | 항목 | 결과 |
