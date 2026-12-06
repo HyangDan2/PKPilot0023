@@ -95,16 +95,16 @@
         "closed": "parts/eyes_closed.png"
       },
       "note": "눈 밴드 3상태(open/half/closed) — 같은 rect에서 텍스처 스왑",
-      "method": "images --edit (full master, one local edit per state) + rect 정합"
+      "method": "images --edit (full master, one local edit per state) + rect 정합 + 눈꺼풀 마스크·저주파 색 정합"
     },
     {
       "name": "hair_side",
       "src": "parts/hair_side.png",
       "rect": [
         281,
-        351,
+        350,
         610,
-        603
+        604
       ],
       "z": 5,
       "sway": 0.9,

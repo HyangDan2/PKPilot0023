@@ -136,38 +136,61 @@ add('head', dehair, cv2.GaussianBlur(head_a, (0, 0), 0.6), 3, 0.08,
     '얼굴·두상·귀 — 이마·관자 아래는 생성 플레이트(머리 없는 상태)로 복원')
 
 # ---------------------------------------------------------------- eyes
-def eye_band_alpha():
-    """Alpha of the eye band: only the two eye shapes (+14 px, feathered), so the
-    swap never touches skin or bangs that the two generations drew differently."""
-    ref = cv2.cvtColor(M[ey:ey + eh, ex:ex + ew].astype(np.float32), cv2.COLOR_BGR2GRAY)
-    cl = cv2.cvtColor(eyes_closed.astype(np.float32), cv2.COLOR_BGR2GRAY)
-    d = np.abs(ref - cl)
-    m = (d > 38).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-    n, lab, st, cent = cv2.connectedComponentsWithStats(m)
-    order = sorted(range(1, n), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2]
-    band = np.zeros_like(m)
-    anchors = []
-    for i in order:
-        band[lab == i] = 1
-        anchors.append([float(cent[i][0]) + ex, float(cent[i][1]) + ey])
-    # the band is two soft ellipses around the measured eye centres: they cover the
-    # whole open eyelid + lashes, so no part of the open eye can survive a swap
-    band = np.zeros_like(m, np.float32)
-    for ax, ay in anchors:
-        cv2.ellipse(band, (int(ax - ex), int(ay - ey)), (58, 48), 0, 0, 360, 1.0, -1)
-    band = cv2.GaussianBlur(band, (0, 0), 7.0)
-    return np.clip(band * 1.25, 0, 1), sorted(anchors)
-
-
 ex, ey, ew, eh = EYE_RECT
-eye_states = {
-    'open': M[ey:ey + eh, ex:ex + ew].copy(),
-    'half': eyes_half.copy(),
-    'closed': eyes_closed.copy(),
-}
-eye_alpha, eye_anchors = eye_band_alpha()
+
+
+def eye_states_and_band():
+    """The three eye states and the one blend mask they share.
+
+    Two things made the earlier band show as a faint arc over the forehead and the
+    bangs, so both are handled here:
+
+      * shape — the band is the measured eyelid itself (union of the open-vs-half and
+        open-vs-closed differences, dilated 5 px, feathered 1.6), not two large
+        feathered ellipses (r 58x48, sigma 7) whose rim crossed the brow, the forehead
+        and the bangs on every blink;
+      * colour — every generated state has its own low-frequency difference to the
+        master removed (normalised blur of the diff over skin that the lids do not
+        touch), so the generated skin tone — a few levels warmer than the master — no
+        longer leaves a rim of slightly different colour at the mask edge.
+    """
+    ref = M[ey:ey + eh, ex:ex + ew]
+    ref_f = ref.astype(np.float32)
+    gref = cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    raw = {'half': eyes_half, 'closed': eyes_closed}
+
+    union = np.zeros((eh, ew), np.uint8)
+    for src in raw.values():
+        g = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        m = (np.abs(gref - g) > 26).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        order = sorted(range(1, n), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2]
+        for i in order:
+            union[lab == i] = 1
+
+    # eye centres (left -> right) for eye-metrics: centroid of each measured lid shape
+    n, lab, st, cent = cv2.connectedComponentsWithStats(union)
+    order = sorted(sorted(range(1, n), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2],
+                   key=lambda i: cent[i][0])
+    anchors = [[float(cent[i][0]) + ex, float(cent[i][1]) + ey] for i in order]
+
+    band = cv2.dilate(union, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    band = np.clip(cv2.GaussianBlur(band.astype(np.float32), (0, 0), 1.6), 0, 1)
+
+    # low-frequency colour match: remove each state's smooth skin-tone offset
+    valid = (cv2.dilate(union, np.ones((31, 31), np.uint8)) == 0).astype(np.float32)
+    den = cv2.GaussianBlur(valid, (0, 0), 26)[..., None] + 1e-6
+    states = {'open': ref.copy()}
+    for name, src in raw.items():
+        diff = src.astype(np.float32) - ref_f
+        field = cv2.GaussianBlur(diff * valid[..., None], (0, 0), 26) / den
+        states[name] = np.clip(src.astype(np.float32) - field, 0, 255).astype(np.uint8)
+    return states, band, anchors
+
+
+eye_states, eye_alpha, eye_anchors = eye_states_and_band()
 add('eyes', eye_states, eye_alpha, 4, 0.0,
     '눈 밴드 3상태(open/half/closed) — 같은 rect에서 텍스처 스왑', box=(ex, ey, ex + ew, ey + eh),
     pad=0, states=list(eye_states))
@@ -178,8 +201,16 @@ xx = np.arange(W)[None, :]
 front_sel = ((yy < 358) | ((xx > 425) & (xx < 705) & (yy < 468))).astype(np.float32)
 front_sel = cv2.GaussianBlur(front_sel, (0, 0), 2.0)
 hair_a = np.clip(cv2.GaussianBlur(hair.astype(np.float32), (0, 0), 0.6) * 1.9, 0, 1)
-add('hair_side', M, np.clip(hair_a * (1 - front_sel), 0, 1), 5, 0.9, '좌우로 흘러내리는 긴 옆머리')
-add('hair_front', M, np.clip(hair_a * front_sel, 0, 1), 6, 0.7, '앞머리·정수리·더블번·발광 밴드')
+# the two hair layers share one painting, so the split must not lose coverage: two
+# translucent layers of the same colour multiply their transparency, and the feathered
+# seam (y=358 || x=425..705 band) printed a faint straight line across the hair.
+# Give the rear layer whatever coverage the front one does not fill:
+#   1 - (1 - a_front)(1 - a_side) == hair_a  ->  a_side = (hair_a - a_front) / (1 - a_front)
+hair_front_a = np.clip(hair_a * front_sel, 0, 1)
+hair_side_a = np.clip((hair_a - hair_front_a) / np.maximum(1 - hair_front_a, 1e-3), 0, 1)
+hair_side_a = np.where(hair_front_a >= 0.999, 0.0, hair_side_a).astype(np.float32)
+add('hair_side', M, hair_side_a, 5, 0.9, '좌우로 흘러내리는 긴 옆머리')
+add('hair_front', M, hair_front_a, 6, 0.7, '앞머리·정수리·더블번·발광 밴드')
 
 # ---------------------------------------------------------------- foreground
 fg_a = cv2.GaussianBlur(counter.astype(np.float32), (0, 0), 1.2)
@@ -214,7 +245,10 @@ add('hair_back', hb_canvas, hb_alpha * occ, 1, 0.35, '뒤에서 본 뒷머리(�
 crown_zone = head_poly & cv2.dilate(hair.astype(np.uint8), np.ones((13, 13), np.uint8)).astype(bool) & (np.arange(H)[:, None] < 430)
 crown_zone = cv2.GaussianBlur(crown_zone.astype(np.float32), (0, 0), 6.0)
 crown_src = hb_canvas.astype(np.float32) * (hb_alpha * occ)[..., None]
-crown_a = np.clip((hb_alpha * occ) * 1.4, 0, 1) * crown_zone
+# only under hair that actually covers the scalp: the blurred zone used to bleed ~19 px
+# past the hair mask onto the forehead, where the bangs' alpha is thin, and darkened the
+# strands into a faint dark arc.  Gate it on the hair coverage itself.
+crown_a = np.clip((hb_alpha * occ) * 1.4, 0, 1) * crown_zone * np.clip((hair_a - 0.85) / 0.1, 0, 1)
 for p_ in parts:
     if p_['name'] == 'head':
         src = p_['src'].astype(np.float32)
@@ -260,7 +294,7 @@ for p in sorted(parts, key=lambda d: d['z']):
             save_png(p['src'][st], p['alpha'], os.path.join(OUT, f'eyes_{st}.png'))
         layer = {'name': 'eyes', 'src': 'parts/eyes_open.png', 'rect': rect, 'z': p['z'], 'sway': p['sway'],
                  'states': {k: f'parts/eyes_{k}.png' for k in p['states']}, 'note': p['note'],
-                 'method': 'images --edit (full master, one local edit per state) + rect 정합'}
+                 'method': 'images --edit (full master, one local edit per state) + rect 정합 + 눈꺼풀 마스크·저주파 색 정합'}
     else:
         save_png(p['src'][by0:by1, bx0:bx1], p['alpha'][by0:by1, bx0:bx1],
                  os.path.join(OUT, f"{p['name']}.png"))
