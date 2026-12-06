@@ -1,98 +1,140 @@
 {
- "stage": {
-  "w": 1254,
-  "h": 1254
- },
- "layers": [
-  {
-   "name": "hair_back",
-   "src": "parts/hair_back.png",
-   "rect": [
-    16,
-    514,
-    1216,
-    740
-   ],
-   "z": 0,
-   "note": "뒷머리 - 몸 뒤"
+  "stage": {
+    "w": 1086,
+    "h": 1448
   },
-  {
-   "name": "body",
-   "src": "parts/body.png",
-   "rect": [
-    12,
-    569,
-    1221,
-    685
-   ],
-   "z": 1,
-   "note": "상체/의상/목"
+  "crownY": 250,
+  "pivots": {
+    "crown": [
+      543,
+      250
+    ],
+    "neck": [
+      570,
+      640
+    ],
+    "chest": [
+      560,
+      760
+    ]
   },
-  {
-   "name": "head",
-   "src": "parts/head.png",
-   "rect": [
-    168,
-    0,
-    915,
-    760
-   ],
-   "z": 2,
-   "note": "얼굴/머리"
+  "eyeStates": {
+    "open": "parts/eyes_open.png",
+    "half": "parts/eyes_half.png",
+    "closed": "parts/eyes_closed.png"
   },
-  {
-   "name": "hair_front",
-   "src": "parts/hair_front.png",
-   "rect": [
-    16,
-    534,
-    1216,
-    720
-   ],
-   "z": 3,
-   "note": "앞/옆머리"
-  },
-  {
-   "name": "eyes_open",
-   "src": "parts/eyes_open.png",
-   "rect": [
-    420,
-    290,
-    464,
-    264
-   ],
-   "z": 4,
-   "note": "eye band - open"
-  },
-  {
-   "name": "eyes_half",
-   "src": "parts/eyes_half.png",
-   "rect": [
-    420,
-    290,
-    464,
-    264
-   ],
-   "z": 4,
-   "note": "eye band - half"
-  },
-  {
-   "name": "eyes_closed",
-   "src": "parts/eyes_closed.png",
-   "rect": [
-    420,
-    290,
-    464,
-    264
-   ],
-   "z": 4,
-   "note": "eye band - closed"
-  }
- ],
- "eyeStates": {
-  "open": "eyes_open",
-  "half": "eyes_half",
-  "closed": "eyes_closed"
- },
- "crownY": 70.0
+  "reference": "master/b.png",
+  "pipeline": "WO-0003 · B master · method 3 (master-derived parts + generated occlusion plates)",
+  "layers": [
+    {
+      "name": "background",
+      "src": "parts/background.png",
+      "rect": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "z": 0,
+      "sway": 0.0,
+      "note": "캐릭터가 빠진 초차원 주점 — 병 선반·앰버 라운지·우주 창(성운·고리 행성)"
+    },
+    {
+      "name": "hair_back",
+      "src": "parts/hair_back.png",
+      "rect": [
+        321,
+        121,
+        509,
+        825
+      ],
+      "z": 1,
+      "sway": 0.35,
+      "note": "뒤에서 본 뒷머리(더블번·긴 웨이브) — 앞머리 뒤에서만 보임"
+    },
+    {
+      "name": "body",
+      "src": "parts/body.png",
+      "rect": [
+        0,
+        512,
+        1086,
+        936
+      ],
+      "z": 2,
+      "sway": 0.0,
+      "note": "목·어깨·팔·양손·홀터넥 드레스 — 머리카락이 덮던 부분은 생성 플레이트로 복원"
+    },
+    {
+      "name": "head",
+      "src": "parts/head.png",
+      "rect": [
+        438,
+        198,
+        292,
+        500
+      ],
+      "z": 3,
+      "sway": 0.08,
+      "note": "얼굴·두상·귀 — 이마·관자 아래는 생성 플레이트(머리 없는 상태)로 복원"
+    },
+    {
+      "name": "eyes",
+      "src": "parts/eyes_open.png",
+      "rect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "z": 4,
+      "sway": 0.0,
+      "states": {
+        "open": "parts/eyes_open.png",
+        "half": "parts/eyes_half.png",
+        "closed": "parts/eyes_closed.png"
+      },
+      "note": "눈 밴드 3상태(open/half/closed) — 같은 rect에서 텍스처 스왑",
+      "method": "images --edit (full master, one local edit per state) + rect 정합 + 눈꺼풀 마스크·저주파 색 정합"
+    },
+    {
+      "name": "hair_side",
+      "src": "parts/hair_side.png",
+      "rect": [
+        281,
+        350,
+        610,
+        604
+      ],
+      "z": 5,
+      "sway": 0.9,
+      "note": "좌우로 흘러내리는 긴 옆머리"
+    },
+    {
+      "name": "hair_front",
+      "src": "parts/hair_front.png",
+      "rect": [
+        262,
+        121,
+        627,
+        354
+      ],
+      "z": 6,
+      "sway": 0.7,
+      "note": "앞머리·정수리·더블번·발광 밴드"
+    },
+    {
+      "name": "foreground",
+      "src": "parts/foreground.png",
+      "rect": [
+        0,
+        1285,
+        1086,
+        163
+      ],
+      "z": 7,
+      "sway": 0.0,
+      "note": "대리석 바 테이블 (손 제외)"
+    }
+  ]
 }

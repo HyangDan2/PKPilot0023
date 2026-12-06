@@ -10,3 +10,5 @@ assets-src/verify_*.png
 *.log
 .DS_Store
 __pycache__/
+work/
+package-lock.json
