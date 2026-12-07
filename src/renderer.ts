@@ -208,7 +208,9 @@ export class IdleScene {
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
     for (const def of manifest.layers) {
-      const src = def.name === 'eyes' ? def.states?.['open'] ?? def.src : def.src;
+      // every layer that carries `states` (eyes now, mouth/expressions later) is one
+      // rect with a texture per state, so the swap never moves the part
+      const src = def.states?.['open'] ?? def.src;
       const img = await loadImage(`${base}${src}`);
       const tex = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -220,7 +222,7 @@ export class IdleScene {
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 1);
       gl.generateMipmap(gl.TEXTURE_2D);
 
-      if (def.name === 'eyes' && def.states) {
+      if (def.states) {
         this.layerTexes[def.name] = { open: tex };
         for (const st of Object.keys(def.states)) {
           if (st === 'open') continue;
@@ -320,7 +322,7 @@ export class IdleScene {
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
     for (const layer of this.layers) {
-      if (layer.def.name === 'eyes' && !this.eyeState) continue;
+      if (layer.def.states && !this.eyeState) continue;
       gl.bindVertexArray(layer.vao);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, layer.texes?.[this.eyeState] ?? layer.tex);

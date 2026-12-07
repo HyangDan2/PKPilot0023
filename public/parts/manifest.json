@@ -24,7 +24,7 @@
     "closed": "parts/eyes_closed.png"
   },
   "reference": "master/b.png",
-  "pipeline": "WO-0003 · B master · method 3 (master-derived parts + generated occlusion plates)",
+  "pipeline": "WO-0004 · B master · blank face base + independent eye/mouth parts (method 3)",
   "layers": [
     {
       "name": "background",
@@ -76,7 +76,7 @@
       ],
       "z": 3,
       "sway": 0.08,
-      "note": "얼굴·두상·귀 — 이마·관자 아래는 생성 플레이트(머리 없는 상태)로 복원"
+      "note": "얼굴·두상·귀 — 눈·눈썹·속눈썹·입 없이 지운 민얼굴 베이스(코·볼터치·윤곽은 마스터 그대로)"
     },
     {
       "name": "eyes",
@@ -88,14 +88,28 @@
         200
       ],
       "z": 4,
-      "sway": 0.0,
+      "sway": 0.08,
       "states": {
         "open": "parts/eyes_open.png",
         "half": "parts/eyes_half.png",
         "closed": "parts/eyes_closed.png"
       },
-      "note": "눈 밴드 3상태(open/half/closed) — 같은 rect에서 텍스처 스왑",
-      "method": "images --edit (full master, one local edit per state) + rect 정합 + 눈꺼풀 마스크·저주파 색 정합"
+      "note": "눈 3상태(open/half/closed) — 민얼굴 위에 얹는 독립 그림층, 같은 rect에서 텍스처 스왑",
+      "method": "open = 승인 마스터 원본 픽셀, half/closed = 마스터 계열 생성본(ECC 재정합)에서 뽑은 눈꺼풀·속눈썹 획만. 피부·머리카락은 넣지 않는다"
+    },
+    {
+      "name": "mouth",
+      "src": "parts/mouth.png",
+      "rect": [
+        507,
+        500,
+        96,
+        74
+      ],
+      "z": 5,
+      "sway": 0.08,
+      "note": "입 — 민얼굴 위에 얹는 독립 그림층(입술·입꼬리·아랫입술 음영)",
+      "method": "승인 마스터 원본 픽셀 − 민얼굴 베이스 차분"
     },
     {
       "name": "hair_side",
@@ -106,9 +120,9 @@
         610,
         604
       ],
-      "z": 5,
+      "z": 6,
       "sway": 0.9,
-      "note": "좌우로 흘러내리는 긴 옆머리"
+      "note": "좌우로 흘러내리는 긴 옆머리 — 반투명 가닥이 눈·입 위를 덮는다"
     },
     {
       "name": "hair_front",
@@ -119,9 +133,9 @@
         627,
         354
       ],
-      "z": 6,
+      "z": 7,
       "sway": 0.7,
-      "note": "앞머리·정수리·더블번·발광 밴드"
+      "note": "앞머리·정수리·더블번·발광 밴드 — 반투명 가닥이 눈썹·눈 위를 덮는다"
     },
     {
       "name": "foreground",
@@ -132,7 +146,7 @@
         1086,
         163
       ],
-      "z": 7,
+      "z": 8,
       "sway": 0.0,
       "note": "대리석 바 테이블 (손 제외)"
     }

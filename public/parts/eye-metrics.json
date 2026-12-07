@@ -82,5 +82,19 @@
       458.7071585380952
     ],
     "method": "state-diff centroid"
-  }
+  },
+  "mouth": {
+    "size": [
+      96,
+      74
+    ],
+    "rect": [
+      507,
+      500,
+      96,
+      74
+    ],
+    "method": "master diff vs blank base"
+  },
+  "note": "eyes rect·anchors 불변(밴드 확장 없음) · mouth 파츠는 독립 rect"
 }

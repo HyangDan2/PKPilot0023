@@ -12,6 +12,8 @@ Method 3 ("high-quality master, per-part derivation", PO selected):
   * the eye band is three registered states (open / half / closed) generated from
     the master with a single local edit each, so the swap keeps the same rect.
 
+※ 2단계(WO-0004) 이후: 눈 3상태·입 파츠는 stage2_parts.py 산출물을 쓴다.
+
 Inputs   assets/wo-0003/…
 Outputs  public/parts/{background,hair_back,body,head,eyes_*,hair_side,hair_front,foreground}.png
          public/parts/{manifest,layout,eye-metrics}.json
@@ -34,6 +36,18 @@ ASSETS = os.path.join(ROOT, 'assets', 'wo-0003')
 GEN = os.path.join(ASSETS, 'gen')
 OUT = os.path.join(ROOT, 'public', 'parts')
 os.makedirs(OUT, exist_ok=True)
+
+# WO-0004 2단계 이후 이 스크립트는 '1단계(마스터 파츠)'까지만 담당한다. 눈 3상태·입 파츠는
+# stage2_parts.py 가 만들고, 이 스크립트는 그것을 옛 눈 밴드로 덮어쓴다. 그래서 현행 파츠를
+# 지키기 위해 기본 실행을 막아 두었다 — 전체 재현은
+#   PK23_ALLOW_STAGE1_OVERWRITE=1 python3 scripts/wo3/build_parts.py
+#   python3 scripts/wo3/blank_head.py
+#   python3 scripts/wo3/stage2_parts.py
+if os.environ.get('PK23_ALLOW_STAGE1_OVERWRITE') != '1':
+    raise SystemExit(
+        'build\_parts.py 는 1단계 파츠(옛 눈 밴드 포함)를 다시 써서 현행 eyes_*/manifest 를\n'
+        '덮어쓴다. 전체 재현이 목적이면 PK23_ALLOW_STAGE1_OVERWRITE=1 을 붙여 실행하고,\n'
+        '이어서 blank_head.py → stage2_parts.py 를 실행한다.')
 
 MASTER = os.path.join(ASSETS, 'master.png')
 HAIRLESS_CROP = (150, 60)          # offset of assets/wo-0003/gen/hairless.png in master px

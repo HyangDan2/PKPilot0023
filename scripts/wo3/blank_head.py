@@ -16,8 +16,8 @@
   5. 머리카락 아래(head 파츠에서 가려지는 곳)도 clean 값을 쓴다 — 기존 '머리 없는
      플레이트'에는 눈·입이 남아 있어 반투명 머리카락 밑으로 속눈썹이 비친다.
 
-출력  public/parts/head.blank.png      (292x500 RGBA, rect 438,198 그대로)
-      public/parts/hair_front.blank.png, hair_side.blank.png  (알파 동일, RGB 만 clean)
+출력  public/parts/head.png        (292x500 RGBA, rect 438,198 그대로) — 2단계부터 정식 head
+      public/parts/hair_front.png, hair_side.png  (알파 동일, RGB 만 clean)
       /workspace/downloads/pkpilot0023_blank_head_{part,only,preview}.png
 
   python3 scripts/wo3/blank_head.py
@@ -216,7 +216,7 @@ bx0, by0 = 438, 198
 head_part = cur_head.copy()
 sel_head = mask[by0:by0 + 500, bx0:bx0 + 292]
 head_part[:, :, :3][sel_head] = clean[by0:by0 + 500, bx0:bx0 + 292][sel_head]
-cv2.imwrite(os.path.join(PARTS, 'head.blank.png'), head_part)
+cv2.imwrite(os.path.join(PARTS, 'head.png'), head_part)
 
 for name in ('hair_front', 'hair_side'):
     im = cv2.imread(os.path.join(PARTS, name + '.png'), cv2.IMREAD_UNCHANGED)
@@ -225,7 +225,7 @@ for name in ('hair_front', 'hair_side'):
     out = im.copy()
     selm = mask[y0h:y0h + hgt, x0h:x0h + wid] & (im[:, :, 3] > 0)
     out[:, :, :3][selm] = clean[y0h:y0h + hgt, x0h:x0h + wid][selm]
-    cv2.imwrite(os.path.join(PARTS, name + '.blank.png'), out)
+    cv2.imwrite(os.path.join(PARTS, name + '.png'), out)
 
 cv2.imwrite(os.path.join(WORK, 'clean_blank.png'), clean)
 cv2.imwrite(os.path.join(DL, 'pkpilot0023_blank_head_part.png'), head_part)
@@ -246,7 +246,7 @@ def composite(with_eyes: bool):
         if name == 'head':
             im = head_part
         else:
-            suffix = '.blank' if name in ('hair_front', 'hair_side') else ''
+            suffix = ''
             fn = os.path.join(PARTS, name + suffix + ('_open' if name == 'eyes' else '') + '.png')
             im = cv2.imread(fn, cv2.IMREAD_UNCHANGED)
         a = (im[:, :, 3].astype(np.float32)[..., None] / 255.) if im.shape[2] == 4 \
@@ -280,7 +280,7 @@ def lab(img, text):
 
 
 # ① head 단독
-head_rgba = cv2.imread(os.path.join(PARTS, 'head.blank.png'), cv2.IMREAD_UNCHANGED)
+head_rgba = cv2.imread(os.path.join(PARTS, 'head.png'), cv2.IMREAD_UNCHANGED)
 alpha = head_rgba[:, :, 3:4].astype(np.float32) / 255.
 neutral = np.zeros((500, 292, 3), np.float32)
 for yy in range(500):
@@ -291,7 +291,7 @@ shown = head_rgba[:, :, :3].astype(np.float32) * alpha + neutral * (1 - alpha)
 shown = np.clip(shown, 0, 255).astype(np.uint8)
 
 p1 = lab(cv2.resize(shown, (292 * 2, 500 * 2), interpolation=cv2.INTER_LANCZOS4),
-         'head.blank.png  292x500  (on neutral bg, alpha kept)')
+         'head.png  292x500  (on neutral bg, alpha kept)')
 p2 = lab(zoom(shown, (14, 150, 292 - 6, 150 + 300), 4),
          'face x4  -  no eyes / brows / lashes / mouth')
 hh_ = max(p1.shape[0], p2.shape[0])
@@ -301,7 +301,7 @@ cv2.imwrite(os.path.join(DL, 'pkpilot0023_blank_head_only.png'),
 
 # ② 전체 합성(눈 레이어 없이) + 얼굴 확대 + 앞/뒤 비교
 left = lab(zoom(orig, FACE, 3), 'before  -  master + eyes layer')
-right = lab(zoom(blank, FACE, 3), 'after  -  head.blank + cleaned hair, no eyes layer')
+right = lab(zoom(blank, FACE, 3), 'after  -  head (blank) + cleaned hair, no eyes layer')
 sc = ((FACE[3] - FACE[1]) * 3) / H
 full = lab(cv2.resize(blank, (int(round(W * sc)), int(round(H * sc))),
                       interpolation=cv2.INTER_AREA),
@@ -311,7 +311,7 @@ pad = lambda a: np.vstack([a, np.full((hh - a.shape[0], a.shape[1], 3), 255, np.
 gap = np.full((hh, 8, 3), 255, np.uint8)
 prev = np.hstack([pad(left), gap, pad(right), gap, pad(full)])
 foot = np.full((46, prev.shape[1], 3), 24, np.uint8)
-cv2.putText(foot, 'PKPilot0023  B master  -  blank face base (head.blank.png)   '
+cv2.putText(foot, 'PKPilot0023  B master  -  blank face base (head.png)   '
                   'eyes / brows / lashes / mouth erased, hair + nose + blush + face outline kept',
             (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (240, 240, 240), 1, cv2.LINE_AA)
 cv2.imwrite(os.path.join(DL, 'pkpilot0023_blank_head_preview.png'), np.vstack([prev, foot]))
@@ -324,4 +324,4 @@ json.dump({'mask_px': int(mask.sum()), 'residual_cleanup_px': int(sel.sum()),
                             'ty': float(Aq[1, 2]), 'inliers': int(inl.sum()),
                             'matches': len(good)}},
           open(os.path.join(WORK, 'blank_report.json'), 'w'), ensure_ascii=False, indent=1)
-print('wrote head.blank.png, hair_front.blank.png, hair_side.blank.png and previews')
+print('wrote head.png, hair_front.png, hair_side.png and previews')

@@ -9,6 +9,7 @@
     "body",
     "head",
     "eyes",
+    "mouth",
     "hair_side",
     "hair_front",
     "foreground"
@@ -38,6 +39,11 @@
       "x": 452,
       "y": 352,
       "w": 292
+    },
+    "mouth": {
+      "x": 507,
+      "y": 500,
+      "w": 96
     },
     "hair_side": {
       "x": 281,

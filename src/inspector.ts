@@ -68,7 +68,7 @@ function idleOffset(name: string, mult: number): [number, number] {
   if (!mult) return [0, 0];
   const layer = manifest.layers.find((l) => l.name === name)!;
   const [, y, , h] = layer.rect;
-  if (name === 'head' || name === 'eyes') return [0, -2.0 * mult];
+  if (name === 'head' || name === 'eyes' || name === 'mouth') return [0, -2.0 * mult];
   if (moveOnly && name !== moveOnly) return [0, 0];
   const fall = Math.min(1, Math.max(0, (y + h - manifest.crownY) / 1050));
   const dx = layer.sway * 13.0 * mult * fall * fall;
@@ -90,6 +90,7 @@ const EXPLODE = {
     body: [980, 700],
     head: [1500, 300],
     eyes: [1500, 450],
+    mouth: [1500, 560],
     hair_side: [380, 1010],
     hair_front: [980, 960],
     foreground: [1500, 900],
@@ -151,7 +152,7 @@ function drawStage(kind: 'composite' | 'exploded'): void {
 
   for (const p of placedLayers(kind)) {
     const layer = manifest.layers.find((l) => l.name === p.name)!;
-    const src = p.name === 'eyes' ? layer.states?.[eyeState] ?? layer.src : layer.src;
+    const src = layer.states?.[eyeState] ?? layer.src;
     const img = images.get(src);
     if (!img) continue;
     if (kind === 'exploded') {
@@ -186,8 +187,8 @@ function renderParts(): void {
   grid.innerHTML = '';
   const ordered = [...manifest.layers].sort((a, b) => a.z - b.z);
   for (const layer of ordered) {
-    const states = layer.name === 'eyes'
-      ? (['open', 'half', 'closed'] as const).map((s) => ({ label: `eyes_${s}`, src: `parts/eyes_${s}.png` }))
+    const states = layer.states
+      ? Object.keys(layer.states).map((s) => ({ label: `${layer.name}_${s}`, src: layer.states![s] }))
       : [{ label: layer.name, src: layer.src }];
     for (const st of states) {
       const img = images.get(st.src);
@@ -204,7 +205,7 @@ function renderParts(): void {
       }
       const cap = document.createElement('figcaption');
       cap.innerHTML = `<b>${st.label}</b><span>${img ? `png ${img.naturalWidth}×${img.naturalHeight} · rect ${layer.rect[2]}×${layer.rect[3]}` : ''}` +
-        `${layer.name === 'eyes' ? ' · 공통 텍스처(정합됨)' : ` · z${layer.z}`}</span>` +
+        `${layer.states ? ' · 공통 텍스처(정합됨)' : ` · z${layer.z}`}</span>` +
         `<em>${layer.method ?? ''}</em>`;
       cell.append(frame, cap);
       grid.appendChild(cell);
@@ -214,7 +215,7 @@ function renderParts(): void {
 
 function factsFor(kind: Mode): void {
   const st = manifest.stage;
-  const rows: [string, string][] = [['캔버스', `${st.w}×${st.h}`], ['파츠', `${manifest.layers.length}개 (눈 3상태)`]];
+  const rows: [string, string][] = [['캔버스', `${st.w}×${st.h}`], ['파츠', `${manifest.layers.length}개 (눈 3상태 + 입)`]];
   if (kind === 'reference') rows.push(['역할', 'Design Reference 전용 · 파츠 분리 원본 아님']);
   if (kind === 'exploded') rows.push(['분해', '0.34× 보드에 파츠별 슬롯 배치 · z순 라벨']);
   if (idleMult) rows.push(['Idle 변위', `${idleMult}×${moveOnly ? ` · ${moveOnly}` : ''} (머리 흔들림 13px·호흡 bob 2px)`]);
@@ -224,8 +225,8 @@ function factsFor(kind: Mode): void {
 
 const NOTES: Record<Mode, [string, string]> = {
   reference: ['Reference', 'PO 승인 마스터(B안). 모든 파츠는 이 마스터에서 유도했고, 가려진 영역만 생성 플레이트로 채웠습니다.'],
-  parts: ['Parts', '마스터에서 유도한 파츠와 최종 알파 PNG. 체커보드가 투명 영역입니다.'],
-  composite: ['Composite', '파츠를 manifest의 rect대로 합성한 정지 상태 — 승인 마스터와 평균 오차 1.8/255입니다.'],
+  parts: ['Parts', '민얼굴 베이스와 그 위에 얹는 눈 3상태·입 파츠. 체커보드가 투명 영역입니다.'],
+  composite: ['Composite', '파츠를 manifest의 rect대로 합성한 정지 상태 — 지운 민얼굴 베이스 위에 눈·입 파츠를 얹습니다. open 상태에서 얼굴 영역 평균 오차 3.2/255입니다.'],
   exploded: ['Exploded', '파츠 간격을 벌려 가려졌던 영역까지 한눈에 확인합니다. 점선은 각 파츠의 rect입니다.'],
 };
 

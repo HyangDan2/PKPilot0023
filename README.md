@@ -33,22 +33,25 @@ scripts/wo3/       파츠 빌드 · 최적화 · 로컬 검증
 assets/wo-0003/    승인 마스터 + 생성 플레이트 + 파생 마스크
 ```
 
-### 아트워크 · 파츠 (WO-0003)
+### 아트워크 · 파츠 (WO-0003 → WO-0004 2단계)
 
-PO 승인 **B안 마스터**(1086×1448)를 기준으로, **보이는 픽셀은 마스터에서 그대로** 뽑고 **가려져 있던 영역만 생성 플레이트로** 채웠습니다. 그래서 정지 상태의 합성은 마스터와 사실상 같고(평균 오차 1.75/255, 이마·앞머리는 최대 1/255), 머리카락이 움직여 아래가 드러나도 재구성된 피부·드레스가 자연스럽습니다.
+PO 승인 **B안 마스터**(1086×1448)를 기준으로, **보이는 픽셀은 마스터에서 그대로** 뽑고 **가려져 있던 영역만 생성 플레이트로** 채웠습니다.
+
+2단계에서 얼굴 구조를 바꿨습니다. 마스터의 **눈·눈썹·속눈썹·입을 지운 민얼굴 베이스**를 정식 `head`로 쓰고, 그 위에 **눈 3상태와 입을 독립 투명 파츠**로 얹습니다. 눈·입 파츠는 *그림만* 담고 피부·머리카락은 넣지 않으므로, 상태를 바꿔도 이전 상태의 눈이 남거나 밴드 경계 이음매가 생기지 않습니다. 앞머리·옆머리(반투명 가닥)는 눈·입 위에 그려집니다.
 
 | z | 파일 | 내용 |
 | --- | --- | --- |
 | 0 | `background.png` | 캐릭터가 빠진 초차원 주점 — 병 선반·앰버 라운지·우주 창 |
 | 1 | `hair_back.png` | 뒤에서 본 뒷머리(더블번·발광 밴드·긴 웨이브) |
 | 2 | `body.png` | 목·어깨·양팔·양손·홀터넥 드레스 |
-| 3 | `head.png` | 얼굴·두상·귀 (머리 아래 스칼프 포함) |
-| 4 | `eyes_open/half/closed.png` | 눈꺼풀 3상태 — 같은 rect에서 텍스처 스왑 (마스크·색 정합으로 경계선 없음, 눈꺼풀 위 뜬 눈 잔상 선 제거) |
-| 5 | `hair_side.png` | 좌우로 흘러내리는 긴 옆머리 |
-| 6 | `hair_front.png` | 앞머리·정수리·더블번·발광 밴드 |
-| 7 | `foreground.png` | 대리석 바 테이블 (손 제외, 캐릭터 앞) |
+| 3 | `head.png` | 얼굴·두상·귀 — **눈·눈썹·속눈썹·입을 지운 민얼굴 베이스** (코·볼터치·윤곽은 마스터 그대로) |
+| 4 | `eyes_open/half/closed.png` | 눈 3상태 — 민얼굴 위에 얹는 **독립 그림층**. open은 마스터 원본 픽셀, half/closed는 눈꺼풀·속눈썹 획만. 같은 rect에서 텍스처 스왑 |
+| 5 | `mouth.png` | 입 — 민얼굴 위에 얹는 독립 그림층 (입술·입꼬리·아랫입술 음영) |
+| 6 | `hair_side.png` | 좌우로 흘러내리는 긴 옆머리 — 반투명 가닥이 눈·입 위를 덮음 |
+| 7 | `hair_front.png` | 앞머리·정수리·더블번·발광 밴드 — 반투명 가닥이 눈 위를 덮음 |
+| 8 | `foreground.png` | 대리석 바 테이블 (손 제외, 캐릭터 앞) |
 
-파츠는 각자 **자기 rect 안에만** 존재하고, 메시가 그 rect에 1:1로 붙어 변형됩니다. 눈 3상태는 같은 rect를 공유하므로 깜빡임이 텍스처 교체 한 번입니다.
+파츠는 각자 **자기 rect 안에만** 존재하고, 메시가 그 rect에 1:1로 붙어 변형됩니다. 눈 3상태는 같은 rect를 공유하므로 깜빡임이 텍스처 교체 한 번입니다. `head`·`eyes`·`mouth`는 `sway` 0.08로 같아서, 머리 흔들림에서도 눈·입이 얼굴에 정확히 붙어 움직입니다.
 
 ### 변형 방식
 
@@ -59,8 +62,12 @@ PO 승인 **B안 마스터**(1086×1448)를 기준으로, **보이는 픽셀은 
 ## 파츠 다시 만들기
 
 ```bash
-python3 scripts/wo3/build_parts.py      # assets/wo-0003 → public/parts (무손실 PNG)
-python3 scripts/wo3/optimize_parts.py   # pngquant PNG8 — 6.4 MB → 1.4 MB, 품질 미달 파일은 원본 유지
+# 순서 고정: 1단계(마스터 파츠) → 민얼굴 베이스 → 2단계(눈·입 파츠)
+PK23_ALLOW_STAGE1_OVERWRITE=1 python3 scripts/wo3/build_parts.py   # 1단계 — 현행 eyes_*/manifest 를 덮어씀
+python3 scripts/wo3/blank_head.py        # 민얼굴 head.png + clean hair  (승인본)
+python3 scripts/wo3/stage2_parts.py      # eyes_open/half/closed.png, mouth.png + 합성 오차 출력
+python3 scripts/wo3/stage2_preview.py    # downloads/pkpilot0023_stage2_preview.png
+python3 scripts/wo3/optimize_parts.py    # (선택) pngquant PNG8 — 이 환경엔 pngquant 없음
 ```
 
 필요 패키지: `opencv-python`, `numpy`, `pillow` (+ 선택 `pngquant`). 생성 플레이트(`assets/wo-0003/gen/`)와 파생 마스크는 저장소에 커밋되어 있어 빌드는 네트워크·모델 없이 재현됩니다.
@@ -70,13 +77,13 @@ python3 scripts/wo3/optimize_parts.py   # pngquant PNG8 — 6.4 MB → 1.4 MB, �
 `python3 scripts/wo3/check_local.py` — 빌드된 `dist/`를 로컬 서빙해 WebGL2·콘솔·모션·눈 상태·모바일을 확인하고 `work/shots/`에 캡처합니다.
 `python3 scripts/wo3/shoot_eyelid.py dist work/render/after` — 데스크톱·눈 밴드 3.9× 확대·모바일을 PNG로 찍습니다(검수 컷).
 
-- 정지 합성 vs 마스터 **평균 1.75/255** (파츠 빌드 스크립트가 매번 출력), 이마·앞머리 박스는 **최대 1/255**
+- 정지 합성(open) vs 마스터 — 얼굴·눈 밴드 **평균 3.2~3.5/255** (중앙값 2), 캐릭터 실루엣 전체 **평균 4.2/255** (팔레트 PNG8 파츠의 양자화분 포함)
 - 1440×900 / 390×844 재생, 콘솔 에러 0, 가로 오버플로 0
 - 최대 강도 호흡·머리 흔들림에서 빈 공간·이중 이미지 없음, 앞머리 구분선 없음
-- 눈 3상태 전환 시 변화는 눈꺼풀 영역에만 국한(이마·앞머리 변화 0)
-- 파츠 총 용량 **1.44 MB** (PNG8+알파), 첫 프레임 0.15–0.34 s
+- 눈 3상태 전환 시 달라지는 픽셀은 **눈 영역 안에만** 존재(open↔half 188px, half↔closed 318px, 모두 bbox 472,378–683,526) — 이마·앞머리·피부 변화 0
+- 파츠 총 용량 **2.25 MB** (무손실 RGBA · pngquant 미적용), 첫 프레임 0.15–0.34 s
 
-자세한 제작·검증 기록: `docs/wo-0003-b-master-parts.md`, `docs/wo-0002b1-part-first-pipeline.md`(직전 파이프라인), `docs/wo-0002-gate-b-assets.md`.
+자세한 제작·검증 기록: `docs/wo-0004-stage2-eyes-mouth.md`, `docs/wo-0003-b-master-parts.md`, `docs/wo-0002b1-part-first-pipeline.md`(직전 파이프라인), `docs/wo-0002-gate-b-assets.md`.
 
 ## 미해결 / 범위 밖
 
