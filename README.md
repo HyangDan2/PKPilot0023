@@ -43,7 +43,7 @@ PO 승인 **B안 마스터**(1086×1448)를 기준으로, **보이는 픽셀은 
 | 1 | `hair_back.png` | 뒤에서 본 뒷머리(더블번·발광 밴드·긴 웨이브) |
 | 2 | `body.png` | 목·어깨·양팔·양손·홀터넥 드레스 |
 | 3 | `head.png` | 얼굴·두상·귀 (머리 아래 스칼프 포함) |
-| 4 | `eyes_open/half/closed.png` | 눈꺼풀 3상태 — 같은 rect에서 텍스처 스왑 (마스크·색 정합으로 경계선 없음) |
+| 4 | `eyes_open/half/closed.png` | 눈꺼풀 3상태 — 같은 rect에서 텍스처 스왑 (마스크·색 정합으로 경계선 없음, 눈꺼풀 위 뜬 눈 잔상 선 제거) |
 | 5 | `hair_side.png` | 좌우로 흘러내리는 긴 옆머리 |
 | 6 | `hair_front.png` | 앞머리·정수리·더블번·발광 밴드 |
 | 7 | `foreground.png` | 대리석 바 테이블 (손 제외, 캐릭터 앞) |
@@ -68,6 +68,7 @@ python3 scripts/wo3/optimize_parts.py   # pngquant PNG8 — 6.4 MB → 1.4 MB, �
 ## 검증
 
 `python3 scripts/wo3/check_local.py` — 빌드된 `dist/`를 로컬 서빙해 WebGL2·콘솔·모션·눈 상태·모바일을 확인하고 `work/shots/`에 캡처합니다.
+`python3 scripts/wo3/shoot_eyelid.py dist work/render/after` — 데스크톱·눈 밴드 3.9× 확대·모바일을 PNG로 찍습니다(검수 컷).
 
 - 정지 합성 vs 마스터 **평균 1.75/255** (파츠 빌드 스크립트가 매번 출력), 이마·앞머리 박스는 **최대 1/255**
 - 1440×900 / 390×844 재생, 콘솔 에러 0, 가로 오버플로 0

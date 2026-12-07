@@ -78,6 +78,80 @@ bg = cv2.imread(os.path.join(GEN, 'background.png'), cv2.IMREAD_COLOR)
 eyes_half = cv2.imread(os.path.join(GEN, 'eyes_half.png'), cv2.IMREAD_COLOR)
 eyes_closed = cv2.imread(os.path.join(GEN, 'eyes_closed.png'), cv2.IMREAD_COLOR)
 
+
+# ------------------------------------------------- eyes: open-lid ghost removal
+def deghost_open_lid(img, windows, tag=''):
+    """Erase what the half/closed plates kept of the open eye.
+
+    The generated plates lower the lid art into place but keep the *open* eye's
+    upper lash stroke and its crease/wing stroke, which then float 2-20 px above the
+    new lid and read as a second lash line along the whole lid, with a hook that
+    sticks out past the outer corner.  Because those pixels are identical to the
+    master, the state-diff band never covered them either, so the open eye's own
+    strokes in `head.png` showed through as well.
+
+    Within each eye window we take the lid stroke (the thick dark component), and
+    above its per-column top edge we flatten whatever is still darker than the local
+    median background back to that background level.  The lid stroke, its own
+    antialiased edge (a 3 px collar) and anything on hair or shadowed skin (the warm
+    chroma test) are left alone, so the ghost goes and the painting does not.
+    """
+    out = img.astype(np.float32).copy()
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    bgm = cv2.medianBlur(g.astype(np.uint8), 31).astype(np.float32)
+    ink = bgm - g                                   # how much darker than the local skin
+    stroke = (ink > 30).astype(np.uint8)
+    target = cv2.GaussianBlur(cv2.medianBlur(img, 15), (0, 0), 3).astype(np.float32)
+    sm = cv2.GaussianBlur(img, (0, 0), 7).astype(np.float32)
+    skin = np.clip(((sm[:, :, 2] - sm[:, :, 0]) - 10) / 18.0, 0, 1)   # warm = face
+    h, w_ = g.shape
+    weight = np.zeros((h, w_), np.float32)
+    for side, (x0, y0, x1, y1) in windows.items():
+        sub = stroke[y0:y1, x0:x1]
+        n, lab, st, _ = cv2.connectedComponentsWithStats(sub, 8)
+        i = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))   # the lid stroke itself
+        core = np.zeros((h, w_), bool)
+        core[y0:y1, x0:x1] = lab == i
+        ys, xs = np.where(core)
+        lx0, lx1 = xs.min(), xs.max()
+        ytop = {x: np.where(core[:, x])[0].min() for x in range(lx0, lx1 + 1)
+                if len(np.where(core[:, x])[0])}
+        xsr = sorted(ytop)
+        zone = np.zeros((h, w_), np.uint8)
+        farzone = np.zeros((h, w_), np.uint8)
+        # beyond the stroke (the wing and the inner corner) the old lash sits level with
+        # or below the lid's end, so the zone has to open downwards out there
+        for x in range(max(0, lx0 - 22), min(w_, lx1 + 84)):
+            outside = x < lx0 or x > lx1
+            t = int(ytop.get(x, ytop[min(xsr, key=lambda v: abs(v - x))]))
+            bottom = t + (12 if outside else -2)
+            zone[max(0, t - 26):max(0, bottom), x] = 1
+            # from 6 px up the lash's own antialiased edge cannot reach, so the faintest
+            # remnant of the old stroke there can be taken back to skin as well
+            farzone[max(0, t - 26):max(0, t - 6), x] = 1
+        collar = cv2.dilate(stroke, np.ones((3, 3), np.uint8)).astype(bool)
+        wgt = np.clip((ink - 6) / 14.0, 0, 1) * (zone > 0) * (~collar) * skin
+        wgt = np.maximum(wgt, np.clip((ink - 3) / 9.0, 0, 1) * (farzone > 0) * skin)
+        weight = np.maximum(weight, wgt)
+        if tag:
+            print(f'  deghost {tag} {side}: lid x{lx0}..{lx1} core {int(core.sum())} px, '
+                  f'cleaned {int((wgt > 0.3).sum())} px')
+    out += (target - out) * weight[..., None]
+    # the pixels we re-painted are exactly where the head layer still carries the open
+    # eye's strokes, so the band must cover them solidly or the feathered band edge
+    # blends half of that old stroke back in
+    touched = cv2.dilate((weight > 0.2).astype(np.uint8),
+                         cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    return np.clip(out, 0, 255).astype(np.uint8), touched
+
+
+EYE_WINDOWS = {
+    'half': {'L': (18, 38, 185, 112), 'R': (150, 88, 268, 188)},
+    'closed': {'L': (18, 45, 180, 112), 'R': (150, 105, 252, 188)},
+}
+eyes_half, ghost_half = deghost_open_lid(eyes_half, EYE_WINDOWS['half'], 'half')
+eyes_closed, ghost_closed = deghost_open_lid(eyes_closed, EYE_WINDOWS['closed'], 'closed')
+
 # ---------------------------------------------------------------- the counter
 xs = np.arange(W)
 curve = 1296 + 0.05 * xs + 0.0000333 * xs ** 2 - 6      # marble top edge
@@ -139,7 +213,7 @@ add('head', dehair, cv2.GaussianBlur(head_a, (0, 0), 0.6), 3, 0.08,
 ex, ey, ew, eh = EYE_RECT
 
 
-def eye_states_and_band():
+def eye_states_and_band(extra=None):
     """The three eye states and the one blend mask they share.
 
     Two things made the earlier band show as a faint arc over the forehead and the
@@ -176,7 +250,13 @@ def eye_states_and_band():
                    key=lambda i: cent[i][0])
     anchors = [[float(cent[i][0]) + ex, float(cent[i][1]) + ey] for i in order]
 
-    band = cv2.dilate(union, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    # the band also has to cover the pixels the de-ghost pass re-painted: there the head
+    # layer still holds the open eye's stroke and the op state is identical to it, so a
+    # diff-only band would leave its feathered edge blending that stroke half in.
+    band_src = union.copy()
+    if extra is not None:
+        band_src |= extra[:eh, :ew]
+    band = cv2.dilate(band_src, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
     band = np.clip(cv2.GaussianBlur(band.astype(np.float32), (0, 0), 1.6), 0, 1)
 
     # low-frequency colour match: remove each state's smooth skin-tone offset
@@ -190,7 +270,8 @@ def eye_states_and_band():
     return states, band, anchors
 
 
-eye_states, eye_alpha, eye_anchors = eye_states_and_band()
+ghost = np.maximum(ghost_half, ghost_closed)
+eye_states, eye_alpha, eye_anchors = eye_states_and_band(ghost)
 add('eyes', eye_states, eye_alpha, 4, 0.0,
     '눈 밴드 3상태(open/half/closed) — 같은 rect에서 텍스처 스왑', box=(ex, ey, ex + ew, ey + eh),
     pad=0, states=list(eye_states))
