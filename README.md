@@ -80,7 +80,7 @@ python3 scripts/wo3/optimize_parts.py    # (선택) pngquant PNG8 — 이 환경
 - 정지 합성(open) vs 마스터 — 얼굴·눈 밴드 **평균 3.2~3.5/255** (중앙값 2), 캐릭터 실루엣 전체 **평균 4.2/255** (팔레트 PNG8 파츠의 양자화분 포함)
 - 1440×900 / 390×844 재생, 콘솔 에러 0, 가로 오버플로 0
 - 최대 강도 호흡·머리 흔들림에서 빈 공간·이중 이미지 없음, 앞머리 구분선 없음
-- 눈 3상태 전환 시 달라지는 픽셀은 **눈 영역 안에만** 존재(open↔half 188px, half↔closed 318px, 모두 bbox 472,378–683,526) — 이마·앞머리·피부 변화 0
+- 눈 3상태 전환으로 달라지는 픽셀은 **세 눈 파츠의 알파 영역 밖에서 0** (open↔half 9,019px, half↔closed 3,443px — 전부 눈·속눈썹·홍채 자리) → 이마·앞머리·피부 변화 없음
 - 파츠 총 용량 **2.25 MB** (무손실 RGBA · pngquant 미적용), 첫 프레임 0.15–0.34 s
 
 자세한 제작·검증 기록: `docs/wo-0004-stage2-eyes-mouth.md`, `docs/wo-0003-b-master-parts.md`, `docs/wo-0002b1-part-first-pipeline.md`(직전 파이프라인), `docs/wo-0002-gate-b-assets.md`.
