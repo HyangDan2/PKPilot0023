@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0a10" />
+    <meta name="description" content="PKPilot0023 WO-0003 — B master 파츠 검수 (Reference / Parts / Composite / Exploded)" />
+    <title>PKPilot0023 · Part Inspector · WO-0002B.1</title>
+  </head>
+  <body class="inspector-body">
+    <div class="ins">
+      <header class="ins-head">
+        <div class="ins-title">
+          <span class="mark" aria-hidden="true"></span>
+          <h1>Part Inspector</h1>
+          <span class="tag">WO-0004 · B master</span>
+        </div>
+        <nav class="modes" id="modes" aria-label="검수 화면">
+          <button type="button" data-mode="reference" class="mode">Reference</button>
+          <button type="button" data-mode="parts" class="mode">Parts</button>
+          <button type="button" data-mode="composite" class="mode is-on">Composite</button>
+          <button type="button" data-mode="exploded" class="mode">Exploded</button>
+        </nav>
+      </header>
+
+      <main class="ins-main">
+        <section class="view view-stage" id="view-stage">
+          <img id="reference" alt="승인 시안 B (Design Reference)" class="stage-img" hidden />
+          <canvas id="stage" class="stage-img" aria-label="파츠 합성 결과"></canvas>
+        </section>
+
+        <aside class="view view-parts" id="view-parts" hidden>
+          <div class="parts-grid" id="parts-grid"></div>
+        </aside>
+
+        <aside class="ins-side">
+          <div class="panel">
+            <h2 id="side-title">Composite</h2>
+            <p id="side-note">독립 제작한 파츠를 좌표·스케일·알파만 교정해 합성한 최종 원화입니다.</p>
+            <dl class="facts" id="facts"></dl>
+          </div>
+
+          <div class="panel" id="qa-panel">
+            <h2>Occlusion QA</h2>
+            <p>파츠를 숨기거나 Idle 변위를 준 상태에서 빈 공간·이중 이미지·비정상 복원을 확인합니다.</p>
+            <div class="row" id="hide-row">
+              <button class="btn small" type="button" data-hide="hair_front" aria-pressed="false">앞머리 숨김</button>
+              <button class="btn small" type="button" data-hide="hair_side" aria-pressed="false">옆머리 숨김</button>
+              <button class="btn small" type="button" data-hide="head" aria-pressed="false">머리 숨김</button>
+              <button class="btn small" type="button" data-hide="mouth" aria-pressed="false">입 숨김</button>
+            </div>
+            <label class="slider">
+              <span class="sl-head"><span>Idle 변위</span><output id="idle-out">0×</output></span>
+              <input id="idle" type="range" min="0" max="3" step="1" value="0" />
+            </label>
+            <div class="row" id="eyes-row">
+              <button class="btn small ghost" type="button" data-eyes="open" aria-pressed="true">eyes open</button>
+              <button class="btn small ghost" type="button" data-eyes="half" aria-pressed="false">half</button>
+              <button class="btn small ghost" type="button" data-eyes="closed" aria-pressed="false">closed</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="ins-foot">
+        <span id="status">ready</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/inspector.ts"></script>
+  </body>
+</html>
