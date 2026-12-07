@@ -44,6 +44,22 @@ os.makedirs(WORK, exist_ok=True)
 M = cv2.imread(os.path.join(ASSETS, 'master.png'), cv2.IMREAD_COLOR)
 H, W = M.shape[:2]
 
+
+EYE_L = [(463, 393), (476, 384), (497, 380), (520, 382), (541, 392), (553, 402),
+         (557, 414), (556, 432), (549, 452), (541, 468), (527, 476), (508, 478),
+         (490, 472), (477, 460), (470, 440), (464, 415)]
+EYE_R = [(608, 470), (622, 458), (641, 455), (662, 460), (678, 468), (690, 476),
+         (694, 490), (692, 504), (684, 514), (672, 521), (654, 522), (634, 519),
+         (620, 511), (611, 498), (606, 484)]
+
+
+def pol(pts, g=0):
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [np.array(pts, np.int32)], 1)
+    if g:
+        m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g * 2 + 1,) * 2))
+    return m.astype(bool)
+
 # ============================================================ 1. 생성본 정합
 G = cv2.imread(GENSRC, cv2.IMREAD_COLOR)
 if G.shape[:2] != (H, W):
@@ -69,12 +85,19 @@ facebox[330:610, 420:740] = True
 seed = ((d > 12) & facebox).astype(np.uint8)
 seed = cv2.morphologyEx(seed, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
 n, lab, st, _ = cv2.connectedComponentsWithStats(seed)
+feature_zone = (pol(EYE_L, 12) | pol(EYE_R, 12))
+feature_zone[496:568, 506:598] = True
 keep = np.zeros((H, W), bool)
 for i in range(1, n):
     if st[i, cv2.CC_STAT_AREA] >= 150:
-        keep |= lab == i
+        comp = lab == i
+        if (comp & feature_zone).sum() >= 0.25 * comp.sum():   # 눈·입 영역과 겹치는 것만
+            keep |= comp
 mask = cv2.dilate(keep.astype(np.uint8),
                   cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(bool) & facebox
+# 코(콧구멍 그림자·하이라이트)는 승인 마스터 그대로 둔다 — 생성본이 점을 살짝 옮겨 그렸다
+KEEP_NOSE = pol([(562, 490), (592, 490), (596, 515), (562, 517)], 0)
+mask &= ~KEEP_NOSE
 print(f'erase mask {int(mask.sum())} px')
 
 
@@ -120,22 +143,32 @@ def poisson_copy(src_img, dst_img, m, tag=''):
 
 
 clean = poisson_copy(Wr, M, mask, 'blank').astype(np.uint8)
+# ---- 입 자리: 생성본이 남긴 옅은 푸른 그림자를 없애기 위해 같은 얼굴의 턱 피부를
+#      18px 위에서 떠 와 푸아송 합성한다(경계는 마스터 값으로 맞춰지므로 이음매 없음).
+rgbM = cv2.cvtColor(M, cv2.COLOR_BGR2RGB).astype(np.float32)
+mx0, mx1, my0, my1 = 510, 592, 503, 566
+subm = rgbM[my0:my1, mx0:mx1]
+r_, g_, b_ = subm[:, :, 0], subm[:, :, 1], subm[:, :, 2]
+lumm = 0.299 * r_ + 0.587 * g_ + 0.114 * b_
+darkm = (r_ - b_ < 26) | (lumm < 165)
+rgm = (r_ - g_).astype(np.float32)
+medm = cv2.medianBlur(rgm.astype(np.uint8), 31).astype(np.float32)
+pinkm = (rgm - medm) > 5
+inkm = cv2.morphologyEx((darkm | pinkm).astype(np.uint8), cv2.MORPH_CLOSE,
+                        np.ones((3, 3), np.uint8))
+nn, labm, stm, _ = cv2.connectedComponentsWithStats(inkm)
+ptsm = [(mx0 + x, my0 + y) for i in range(1, nn) if stm[i, cv2.CC_STAT_AREA] >= 10
+        for y, x in zip(*np.where(labm == i))]
+hullm = cv2.convexHull(np.array(ptsm, np.int32))
+mmk = np.zeros((H, W), np.uint8)
+cv2.fillPoly(mmk, [hullm], 1)
+mouth_mask = cv2.dilate(mmk, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(bool)
+mouth_mask &= ~KEEP_NOSE
+shifted = np.roll(clean, -18, axis=0)
+clean = poisson_copy(shifted, clean, mouth_mask, 'mouth-skin').astype(np.uint8)
+
 
 # ============================================================ 4. 잔상 정리
-EYE_L = [(463, 393), (476, 384), (497, 380), (520, 382), (541, 392), (553, 402),
-         (557, 414), (556, 432), (549, 452), (541, 468), (527, 476), (508, 478),
-         (490, 472), (477, 460), (470, 440), (464, 415)]
-EYE_R = [(608, 470), (622, 458), (641, 455), (662, 460), (678, 468), (690, 476),
-         (694, 490), (692, 504), (684, 514), (672, 521), (654, 522), (634, 519),
-         (620, 511), (611, 498), (606, 484)]
-
-
-def pol(pts, g=0):
-    m = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(m, [np.array(pts, np.int32)], 1)
-    if g:
-        m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g * 2 + 1,) * 2))
-    return m.astype(bool)
 
 
 zone = pol(EYE_L, 6) | pol(EYE_R, 6)
