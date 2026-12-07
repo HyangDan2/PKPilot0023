@@ -145,12 +145,80 @@ def deghost_open_lid(img, windows, tag=''):
     return np.clip(out, 0, 255).astype(np.uint8), touched
 
 
+# The open eye's lash ends in a wing that lies over the hair at each outer corner.  The
+# generated half/closed plates keep that wing (it is identical to the master there, so
+# neither the state diff nor the warm-skin de-ghost reaches it) and it reads as a lash
+# line floating past the corner of the closed lid — the "eyelid end line" the PO keeps
+# pointing at.  These are the two corners in plate px, opened enough to hold the whole
+# wing; inside them every stroke darker than hair and skin is old lash.
+WING_POLY = {
+    'L': [(19, 43), (37, 45), (34, 57), (24, 58), (18, 52)],
+    'R': [(206, 142), (228, 122), (258, 136), (252, 178), (232, 184), (210, 162)],
+}
+
+
+def kill_outer_wing(img, tag=''):
+    """Inpaint the open eye's wing out of a half/closed plate.
+
+    Anything clearly darker than the hair and skin around it counts as the old lash.  A
+    stroke that keeps running above and below a pixel along the same column for 5 px or
+    more is a hair strand crossing the face, not the lash end (which stops there), so
+    those pixels are left alone — without that guard the corner strands are cut in two
+    and blink when the state changes.
+    """
+    out = img.astype(np.float32).copy()
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    h, w_ = g.shape
+    mask = np.zeros((h, w_), np.uint8)
+
+    def run(x, y, step):
+        n = 0
+        for k in range(1, 14):
+            yy = y + step * k
+            if yy < 0 or yy >= h or g[yy, x] >= 155:
+                break
+            n += 1
+        return n
+
+    corners = np.zeros((h, w_), np.uint8)
+    for side, poly in WING_POLY.items():
+        roi = np.zeros((h, w_), np.uint8)
+        cv2.fillPoly(roi, [np.array(poly, np.int32)], 1)
+        corners |= roi
+        if side == 'L':
+            # the old corner crease sits on the lash, so a vertical run test cannot tell
+            # it from a strand: here every pixel of the wedge that is darker than the
+            # hair around it is the old stroke
+            mask[(g < 172) & (roi > 0)] = 1
+            continue
+        ys, xs = np.where((g < 150) & (roi > 0))
+        for y, x in zip(ys, xs):
+            if run(x, y, -1) >= 5 and run(x, y, 1) >= 5:   # a strand, not the lash end
+                continue
+            mask[y, x] = 1
+    if tag:
+        print(f'  wing {tag}: cleaned {int(mask.sum())} px')
+    if mask.any():
+        md = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+        fixed = cv2.inpaint(img, md * 255, 3, cv2.INPAINT_NS).astype(np.float32)
+        wgt = cv2.GaussianBlur(md.astype(np.float32), (0, 0), 0.7)[..., None]
+        out = out * (1 - wgt) + fixed * wgt
+    # the two corners stay under the band in every state: `head.png` still carries the
+    # open eye's wing there, and past the band edge it would show through the closed lid
+    touched = cv2.dilate((mask | corners), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    return np.clip(out, 0, 255).astype(np.uint8), touched
+
+
 EYE_WINDOWS = {
     'half': {'L': (18, 38, 185, 112), 'R': (150, 88, 268, 188)},
     'closed': {'L': (18, 45, 180, 112), 'R': (150, 105, 252, 188)},
 }
 eyes_half, ghost_half = deghost_open_lid(eyes_half, EYE_WINDOWS['half'], 'half')
 eyes_closed, ghost_closed = deghost_open_lid(eyes_closed, EYE_WINDOWS['closed'], 'closed')
+eyes_half, wing_half = kill_outer_wing(eyes_half, 'half')
+eyes_closed, wing_closed = kill_outer_wing(eyes_closed, 'closed')
+ghost_half = np.maximum(ghost_half, wing_half)
+ghost_closed = np.maximum(ghost_closed, wing_closed)
 
 # ---------------------------------------------------------------- the counter
 xs = np.arange(W)
@@ -290,6 +358,18 @@ hair_a = np.clip(cv2.GaussianBlur(hair.astype(np.float32), (0, 0), 0.6) * 1.9, 0
 hair_front_a = np.clip(hair_a * front_sel, 0, 1)
 hair_side_a = np.clip((hair_a - hair_front_a) / np.maximum(1 - hair_front_a, 1e-3), 0, 1)
 hair_side_a = np.where(hair_front_a >= 0.999, 0.0, hair_side_a).astype(np.float32)
+
+# The bangs cover the temples, so the hair layers paint the master's pixels over the
+# eye corners too — including the open eye's outer wing.  Nothing below them can take
+# that stroke back while the state changes.  So at the two corners, hand the pixels to
+# the eye band instead: it holds the very same master pixels in `open` (no change to
+# the resting frame) and the cleaned plate in half/closed.
+corner_a = np.zeros((H, W), np.float32)
+for poly in WING_POLY.values():
+    cv2.fillPoly(corner_a, [np.array(poly, np.int32) + np.array([ex, ey])], 1)
+corner_a = cv2.GaussianBlur(corner_a, (0, 0), 1.2)
+hair_front_a *= 1 - corner_a
+hair_side_a *= 1 - corner_a
 add('hair_side', M, hair_side_a, 5, 0.9, '좌우로 흘러내리는 긴 옆머리')
 add('hair_front', M, hair_front_a, 6, 0.7, '앞머리·정수리·더블번·발광 밴드')
 
