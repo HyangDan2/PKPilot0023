@@ -1,0 +1,10 @@
+{
+  "neutral_changed_pixels": 40,
+  "neutral_max_channel_delta": 2,
+  "changed_pixels_between_extremes": 5145,
+  "motion_outside_raised_arm_region": 0,
+  "motion_below_cuff": 1,
+  "hand_track_median_displacement_px": 5.77,
+  "hand_track_p90_displacement_px": 6.97,
+  "browser_errors": []
+}

@@ -53,6 +53,7 @@ uniform float uHair;
 uniform float uSway;
 uniform float uSeed;
 uniform float uFaceMotion;
+uniform float uRaisedArm;
 out vec2 vUV;
 
 void main() {
@@ -81,6 +82,14 @@ void main() {
   float amp = 13.0 * uHair;
   p.x += w * amp * fall * fall * (sin(ph2) + 0.30 * sin(ph2 * 2.3 + 1.1));
   p.y += w * amp * 0.12 * fall * cos(ph2 * 0.9);
+
+  // Ease the gesture to zero at the cuff and keep it off the torso.
+  float reach = smoothstep(828.0, 887.0, aPos.x)
+      * (1.0 - smoothstep(850.0, 962.0, aPos.y)) * smoothstep(747.0, 779.0, aPos.y);
+  float angle = uRaisedArm * reach;
+  vec2 arm = aPos - vec2(872.0, 962.0);
+  float c = cos(angle), sn = sin(angle);
+  p += vec2(c * arm.x - sn * arm.y, sn * arm.x + c * arm.y) - arm;
 
   vec2 screen = uOrigin + p * uScale;
   vec2 clip = (screen / uView) * 2.0 - 1.0;
@@ -132,6 +141,7 @@ export class IdleScene {
   breath = 0.5;
   hair = 0.5;
   opacity = 1;
+  private readonly raisedArm = new URLSearchParams(location.search).get('gesture') === '1';
   eyeState = 'open';
 
   private raf = 0;
@@ -163,7 +173,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity']) {
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
     gl.uniform1i(this.loc.uTex!, 0);
@@ -214,10 +224,17 @@ export class IdleScene {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
       const src = def.states?.['open'] ?? def.src;
-      const img = await loadImage(`${base}${src}`);
+      const splitBody = this.raisedArm && def.name === 'body';
+      const img = splitBody ? null : await loadImage(`${base}${src}`);
+      const bodyPixels = splitBody ? await this.loadSplitBody(base, def) : null;
       const tex = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      if (bodyPixels) {
+        const [, , width, height] = def.rect;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, bodyPixels);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img!);
+      }
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -238,6 +255,50 @@ export class IdleScene {
       this.layers.push(layer);
     }
     this.layers.sort((a, b) => a.def.z - b.def.z || (a.def.name < b.def.name ? -1 : 1));
+  }
+
+  private async loadSplitBody(base: string, def: LayerDef): Promise<Uint8Array> {
+    const directory = `${base}parts/raised-arm/`;
+    const pieces = await Promise.all([
+      loadImage(`${directory}body-without-raised-arm.png`),
+      loadImage(`${directory}raised-hand-forearm.png`),
+    ]);
+    const [, , width, height] = def.rect;
+    if (pieces.some(img => img.naturalWidth !== width || img.naturalHeight !== height)) {
+      throw new Error('Raised arm artwork does not match the body rectangle');
+    }
+
+    // Assemble straight RGBA texels before filtering, avoiding alpha rounding from Canvas 2D.
+    const gl = this.gl;
+    const framebuffer = gl.createFramebuffer();
+    const texture = gl.createTexture();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    try {
+      const [body, arm] = pieces.map(img => {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+          throw new Error('Could not read raised arm artwork');
+        }
+        const pixels = new Uint8Array(width * height * 4);
+        gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return pixels;
+      });
+      for (let i = 0; i < body.length; i += 4) {
+        if (arm[i + 3] !== 0) {
+          body[i] = arm[i];
+          body[i + 1] = arm[i + 1];
+          body[i + 2] = arm[i + 2];
+          body[i + 3] = arm[i + 3];
+        }
+      }
+      return body;
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(framebuffer);
+      gl.deleteTexture(texture);
+    }
   }
 
   private buildMesh(layer: Layer): void {
@@ -331,6 +392,8 @@ export class IdleScene {
       gl.uniform1f(this.loc.uBreath!, this.breath * (motion?.breath ?? Number(!staticLayer)));
       gl.uniform1f(this.loc.uSway!, motion?.hair ?? (staticLayer || faceLayer ? 0 : sway));
       gl.uniform1f(this.loc.uSeed!, layer.seed);
+      gl.uniform1f(this.loc.uRaisedArm!, this.raisedArm && name === 'body'
+        ? 0.035 * Math.sin(this.time * 2 * Math.PI / 5.8) : 0);
       gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
     }
     gl.bindVertexArray(null);
