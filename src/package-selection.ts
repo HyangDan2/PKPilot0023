@@ -15,3 +15,20 @@ export function loadSelectedArtwork() {
   if (!root.pathname.endsWith('/')) root.pathname += '/';
   return loadArtwork(root, 'parts/manifest.json');
 }
+
+/** Select the accepted legacy idle for the two existing experiments and rollback link. */
+export function selectIdle(artwork: Awaited<ReturnType<typeof loadSelectedArtwork>>, params: URLSearchParams) {
+  const { manifest } = artwork;
+  const profile = params.get('idle') === 'b01' || params.get('gesture') === '1'
+    || params.get('expressive') === '1' ? undefined : manifest.idleProfile;
+  if (!profile) return { artwork, strength: 0.5 };
+  return {
+    strength: profile.strength,
+    artwork: { ...artwork, manifest: { ...manifest,
+      rig: { ...manifest.rig, breath: { ...manifest.rig.breath, ...profile.breath },
+        hair: { ...manifest.rig.hair, span: profile.hairSpan } },
+      layers: manifest.layers.map(layer => ({ ...layer, motion: { ...layer.motion,
+        hair: profile.hairWeights[layer.name] ?? layer.motion.hair } })),
+    } },
+  };
+}

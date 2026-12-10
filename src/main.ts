@@ -2,7 +2,7 @@ import './style.css';
 import { IdleScene } from './engine/renderer';
 import { createBlink } from './engine/blink';
 import { ArtworkError } from './engine/artwork';
-import { loadSelectedArtwork } from './package-selection';
+import { loadSelectedArtwork, selectIdle } from './package-selection';
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
 const wrap = document.getElementById('stage-wrap') as HTMLElement;
@@ -30,12 +30,17 @@ function syncRange(el: HTMLInputElement, out: HTMLOutputElement, value: number):
 
 async function init(): Promise<void> {
   let blink: ReturnType<typeof createBlink>;
+  let initialStrength: number;
   try {
-    const artwork = await loadSelectedArtwork();
     const params = new URLSearchParams(location.search);
+    const { artwork, strength } = selectIdle(await loadSelectedArtwork(), params);
+    const trial = params.get('articulation');
+    initialStrength = strength;
     scene = IdleScene.create(canvas, artwork, {
       gesture: params.get('gesture') === '1',
       expressive: params.get('expressive') === '1',
+      trial: trial === 'head' || trial === 'arm' ? trial : undefined,
+      range: params.has('range') ? Number(params.get('range')) : undefined,
     });
     blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {
@@ -46,8 +51,8 @@ async function init(): Promise<void> {
     return;
   }
 
-  scene.breath = Number(breath.value) / 100;
-  scene.hair = Number(hair.value) / 100;
+  scene.breath = initialStrength;
+  scene.hair = initialStrength;
   syncRange(breath, breathOut, scene.breath);
   syncRange(hair, hairOut, scene.hair);
 

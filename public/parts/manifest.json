@@ -6,7 +6,9 @@
     "blink",
     "hair",
     "gesture",
-    "expressive"
+    "expressive",
+    "headTrial",
+    "armTrial"
   ],
   "stage": {
     "w": 1086,
@@ -582,6 +584,106 @@
         0.3,
         1.55
       ]
+    },
+    "articulation": {
+      "head": {
+        "pivot": "neck",
+        "layers": [
+          "head",
+          "eyes",
+          "mouth",
+          "hair_front",
+          "hair_back",
+          "hair_side"
+        ],
+        "bridgeLayer": "body",
+        "bridgeX": [
+          448,
+          500,
+          644,
+          700
+        ],
+        "bridgeY": [
+          635,
+          743
+        ],
+        "degrees": [
+          4,
+          8,
+          12
+        ],
+        "preferred": 4,
+        "left": [
+          1,
+          2.8,
+          0.75,
+          0.45,
+          0.8
+        ],
+        "right": [
+          1,
+          5,
+          0.75,
+          0.45,
+          0.8
+        ],
+        "nod": [
+          -0.045,
+          7.3,
+          0.48,
+          0.18,
+          0.85
+        ]
+      },
+      "arm": {
+        "elbow": [
+          780,
+          1168
+        ],
+        "wrist": [
+          878,
+          947
+        ],
+        "reachX": [
+          765,
+          850
+        ],
+        "reachY": [
+          1080,
+          1174
+        ],
+        "wristY": [
+          836,
+          950
+        ],
+        "scales": [
+          1,
+          2,
+          3
+        ],
+        "preferred": 1,
+        "lift": [
+          -1,
+          3.2,
+          0.95,
+          0.6,
+          0.95
+        ],
+        "lower": [
+          0.72,
+          6.15,
+          0.78,
+          0.35,
+          0.9
+        ],
+        "wristCue": [
+          0.061,
+          3.65,
+          0.55,
+          0.48,
+          0.95
+        ]
+      }
     }
   },
   "inspector": {
@@ -629,6 +731,19 @@
         1500,
         900
       ]
+    }
+  },
+  "idleProfile": {
+    "strength": 0.74,
+    "breath": {
+      "chestWidth": 0.015,
+      "chestLift": 3.1,
+      "headLift": 2.15
+    },
+    "hairSpan": 980,
+    "hairWeights": {
+      "hair_front": 0.7,
+      "hair_side": 0.73
     }
   }
 }

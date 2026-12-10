@@ -26,6 +26,33 @@ export type BlinkRig = {
   longDelay: number;
 };
 
+export type Articulation = {
+  head: {
+    pivot: string;
+    layers: string[];
+    bridgeLayer: string;
+    bridgeX: Rect;
+    bridgeY: Pair;
+    degrees: number[];
+    preferred: number;
+    left: Pulse;
+    right: Pulse;
+    nod: Pulse;
+  };
+  arm: {
+    elbow: Pair;
+    wrist: Pair;
+    reachX: Pair;
+    reachY: Pair;
+    wristY: Pair;
+    scales: number[];
+    preferred: number;
+    lift: Pulse;
+    lower: Pulse;
+    wristCue: Pulse;
+  };
+};
+
 export type Manifest = {
   schemaVersion: 1;
   characterId: string;
@@ -36,7 +63,14 @@ export type Manifest = {
   crownY: number;
   pivots: Record<string, Pair>;
   reference: string;
+  idleProfile?: {
+    strength: number;
+    breath: { chestWidth: number; chestLift: number; headLift: number };
+    hairSpan: number;
+    hairWeights: Record<string, number>;
+  };
   rig: {
+    articulation?: Articulation;
     breath: { originY: number; span: number; anchor: Pair; centerX: number;
       chestWidth: number; chestLift: number; headLift: number; period: number };
     hair: { span: number; amplitude: number; phasePerPixel: number };
@@ -174,6 +208,47 @@ function validate(data: unknown): Manifest {
       requireValid(start >= 0 && rise > 0 && hold >= 0 && fall > 0, `rig.expressive.${key} timing is invalid`);
     }
     range(e.fringeY, 'rig.expressive.fringeY');
+  }
+  if (m.idleProfile !== undefined) {
+    const profile = record(m.idleProfile, 'idleProfile');
+    number(profile.strength, 'idleProfile.strength', 0, 1);
+    fields(record(profile.breath, 'idleProfile.breath'),
+      ['chestWidth', 'chestLift', 'headLift'], 'idleProfile.breath', 0);
+    number(profile.hairSpan, 'idleProfile.hairSpan', Number.MIN_VALUE);
+    for (const [name, weight] of Object.entries(record(profile.hairWeights, 'idleProfile.hairWeights'))) {
+      requireValid(names.has(name), `idleProfile layer ${name} is missing`);
+      number(weight, `idleProfile.hairWeights.${name}`, 0, 1);
+    }
+  }
+  if (rig.articulation !== undefined) {
+    supported.push('headTrial', 'armTrial');
+    const articulation = record(rig.articulation, 'rig.articulation');
+    const head = record(articulation.head, 'articulation.head');
+    const arm = record(articulation.arm, 'articulation.arm');
+    requireValid(typeof head.pivot === 'string'
+      && Object.prototype.hasOwnProperty.call(m.pivots, head.pivot), 'head pivot is missing');
+    requireValid(Array.isArray(head.layers) && head.layers.length
+      && head.layers.every(name => typeof name === 'string' && names.has(name)), 'head layer references are invalid');
+    requireValid(typeof head.bridgeLayer === 'string' && names.has(head.bridgeLayer)
+      && !head.layers.includes(head.bridgeLayer), 'head bridge layer is invalid');
+    const bridge = tuple(head.bridgeX, 4, 'head.bridgeX');
+    requireValid(bridge.every((v, i) => !i || v > bridge[i - 1]), 'head.bridgeX must increase');
+    range(head.bridgeY, 'head.bridgeY');
+    requireValid(rig.gesture, 'arm articulation needs a gesture layer');
+    for (const key of ['elbow', 'wrist']) tuple(arm[key], 2, `arm.${key}`);
+    for (const key of ['reachX', 'reachY', 'wristY']) range(arm[key], `arm.${key}`);
+    for (const [config, key, max] of [[head, 'degrees', 12], [arm, 'scales', 3]] as const) {
+      const values = config[key];
+      requireValid(Array.isArray(values) && values.length && values.includes(config.preferred),
+        `${key} candidates or preferred range is invalid`);
+      values.forEach(v => number(v, key, Number.MIN_VALUE, max));
+    }
+    for (const [config, keys] of [[head, ['left', 'right', 'nod']], [arm, ['lift', 'lower', 'wristCue']]] as const) {
+      for (const key of keys) {
+        const [, start, rise, hold, fall] = tuple(config[key], 5, key);
+        requireValid(start >= 0 && rise > 0 && hold >= 0 && fall > 0, `${key} timing is invalid`);
+      }
+    }
   }
   requireValid(Array.isArray(m.capabilities) && m.capabilities.length === supported.length
     && supported.every(key => (m.capabilities as unknown[]).includes(key)), 'capabilities do not match the supplied rig');
