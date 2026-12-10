@@ -54,7 +54,9 @@ uniform float uSway;
 uniform float uSeed;
 uniform float uFaceMotion;
 uniform float uRaisedArm;
+uniform float uBangFollow;
 out vec2 vUV;
+out vec2 vStage;
 
 void main() {
   vec2 p = aPos;
@@ -83,6 +85,9 @@ void main() {
   p.x += w * amp * fall * fall * (sin(ph2) + 0.30 * sin(ph2 * 2.3 + 1.1));
   p.y += w * amp * 0.12 * fall * cos(ph2 * 0.9);
 
+  // Only the fringe tips follow the gesture. The crown stays anchored.
+  p.x += uBangFollow * smoothstep(250.0, 460.0, aPos.y);
+
   // Ease the gesture to zero at the cuff and keep it off the torso.
   float reach = smoothstep(828.0, 887.0, aPos.x)
       * (1.0 - smoothstep(850.0, 962.0, aPos.y)) * smoothstep(747.0, 779.0, aPos.y);
@@ -95,20 +100,38 @@ void main() {
   vec2 clip = (screen / uView) * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
   vUV = aUV;
+  vStage = aPos;
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 vUV;
+in vec2 vStage;
+uniform float uGaze;
 uniform sampler2D uTex;
 uniform float uOpacity;
 out vec4 outColor;
 
 void main() {
-  vec4 c = texture(uTex, vUV);
+  vec2 uv = vUV;
+  if (uGaze != 0.0) {
+    // Move the existing iris pixels within each eye. Fall off before the lashes.
+    float left = 1.0 - smoothstep(0.20, 1.0, length((vStage - vec2(521.0, 428.0)) / vec2(28.0, 25.0)));
+    float right = 1.0 - smoothstep(0.20, 1.0, length((vStage - vec2(640.0, 493.0)) / vec2(26.0, 23.0)));
+    uv.x -= uGaze * max(left, right) / float(textureSize(uTex, 0).x);
+  }
+  vec4 c = texture(uTex, uv);
   // premultiplied output into ONE / ONE_MINUS_SRC_ALPHA
   outColor = vec4(c.rgb * c.a * uOpacity, c.a * uOpacity);
 }`;
+
+function pulse(time: number, start: number, rise: number, hold: number, fall: number): number {
+  const smooth = (t: number) => {
+    const x = Math.max(0, Math.min(t, 1));
+    return x * x * (3 - 2 * x);
+  };
+  return smooth((time - start) / rise) * (1 - smooth((time - start - rise - hold) / fall));
+}
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
   const sh = gl.createShader(type)!;
@@ -141,7 +164,9 @@ export class IdleScene {
   breath = 0.5;
   hair = 0.5;
   opacity = 1;
-  private readonly raisedArm = new URLSearchParams(location.search).get('gesture') === '1';
+  private readonly params = new URLSearchParams(location.search);
+  private readonly raisedArm = this.params.get('gesture') === '1';
+  private readonly expressive = this.params.get('expressive') === '1';
   eyeState = 'open';
 
   private raf = 0;
@@ -173,7 +198,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm']) {
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
     gl.uniform1i(this.loc.uTex!, 0);
@@ -224,7 +249,7 @@ export class IdleScene {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
       const src = def.states?.['open'] ?? def.src;
-      const splitBody = this.raisedArm && def.name === 'body';
+      const splitBody = (this.raisedArm || this.expressive) && def.name === 'body';
       const img = splitBody ? null : await loadImage(`${base}${src}`);
       const bodyPixels = splitBody ? await this.loadSplitBody(base, def) : null;
       const tex = gl.createTexture()!;
@@ -380,6 +405,11 @@ export class IdleScene {
     gl.uniform1f(this.loc.uHair!, this.hair);
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
+    // One short performance, then ordinary idle continues.
+    const gaze = this.expressive ? 5 * pulse(this.time, 3.2, 0.30, 1.25, 0.75) : 0;
+    const arm = this.expressive ? -0.035 * pulse(this.time, 3.7, 0.65, 0.20, 1.10)
+      : this.raisedArm ? 0.035 * Math.sin(this.time * 2 * Math.PI / 5.8) : 0;
+    const bangs = this.expressive ? 3 * pulse(this.time, 4.05, 0.55, 0.30, 1.55) : 0;
     for (const layer of this.layers) {
       if (layer.def.states && !this.eyeState) continue;
       gl.bindVertexArray(layer.vao);
@@ -392,8 +422,9 @@ export class IdleScene {
       gl.uniform1f(this.loc.uBreath!, this.breath * (motion?.breath ?? Number(!staticLayer)));
       gl.uniform1f(this.loc.uSway!, motion?.hair ?? (staticLayer || faceLayer ? 0 : sway));
       gl.uniform1f(this.loc.uSeed!, layer.seed);
-      gl.uniform1f(this.loc.uRaisedArm!, this.raisedArm && name === 'body'
-        ? 0.035 * Math.sin(this.time * 2 * Math.PI / 5.8) : 0);
+      gl.uniform1f(this.loc.uRaisedArm!, name === 'body' ? arm : 0);
+      gl.uniform1f(this.loc.uBangFollow!, name === 'hair_front' ? bangs : 0);
+      gl.uniform1f(this.loc.uGaze!, name === 'eyes' && this.eyeState === 'open' ? gaze : 0);
       gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
     }
     gl.bindVertexArray(null);
