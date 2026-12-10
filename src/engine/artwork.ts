@@ -1,0 +1,239 @@
+type Pair = [number, number];
+type Rect = [number, number, number, number];
+type Pulse = [number, number, number, number, number];
+
+export type LayerDef = {
+  name: string;
+  src: string;
+  rect: Rect;
+  z: number;
+  sway: number;
+  phase: number;
+  faceAnchor: boolean;
+  motion: { breath: number; hair: number };
+  states?: Record<string, string>;
+  method?: string;
+  note?: string;
+};
+
+export type BlinkRig = {
+  start: number;
+  durations: [number, number, number];
+  doubleChance: number;
+  doubleInterval: Pair;
+  interval: Pair;
+  longChance: number;
+  longDelay: number;
+};
+
+export type Manifest = {
+  schemaVersion: 1;
+  characterId: string;
+  capabilities: string[];
+  stage: { w: number; h: number };
+  layers: LayerDef[];
+  eyeStates: Record<string, string>;
+  crownY: number;
+  pivots: Record<string, Pair>;
+  reference: string;
+  rig: {
+    breath: { originY: number; span: number; anchor: Pair; centerX: number;
+      chestWidth: number; chestLift: number; headLift: number; period: number };
+    hair: { span: number; amplitude: number; phasePerPixel: number };
+    blink: BlinkRig;
+    gesture?: { layer: string; pieces: [string, string]; pivot: Pair; reachX: Pair;
+      reachTop: Pair; reachBottom: Pair; amplitude: number; period: number };
+    expressive?: { gazeLayer: string; fringeLayer: string; iris: [Rect, Rect];
+      fringeY: Pair; gaze: Pulse; arm: Pulse; fringe: Pulse };
+  };
+  inspector: { w: number; h: number; scale: number; center: Pair; slots: Record<string, Pair> };
+};
+
+type RecordValue = Record<string, unknown>;
+
+export class ArtworkError extends Error {
+  constructor(detail: string) {
+    super(`Artwork package: ${detail}`);
+  }
+}
+
+function requireValid(condition: unknown, detail: string): asserts condition {
+  if (!condition) throw new ArtworkError(detail);
+}
+
+function record(value: unknown, label: string): RecordValue {
+  requireValid(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
+  return value as RecordValue;
+}
+
+function number(value: unknown, label: string, min = -Infinity, max = Infinity): number {
+  requireValid(typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max,
+    `${label} must be a finite number in range`);
+  return value;
+}
+
+function tuple(value: unknown, length: number, label: string): number[] {
+  requireValid(Array.isArray(value) && value.length === length, `${label} must contain ${length} numbers`);
+  return value.map((item, i) => number(item, `${label}[${i}]`));
+}
+
+function range(value: unknown, label: string): void {
+  const [start, end] = tuple(value, 2, label);
+  requireValid(start < end, `${label} must increase`);
+}
+
+function fields(value: RecordValue, names: string[], label: string, min?: number): void {
+  for (const name of names) number(value[name], `${label}.${name}`, min);
+}
+
+function assetPath(value: unknown, label: string): asserts value is string {
+  requireValid(typeof value === 'string' && /^(?:[\w.-]+\/)*[\w.-]+$/.test(value)
+    && !value.split('/').some(part => part === '.' || part === '..'), `${label} must be a relative asset path`);
+}
+
+function validate(data: unknown): Manifest {
+  const m = record(data, 'manifest');
+  requireValid(m.schemaVersion === 1, `unsupported schemaVersion ${String(m.schemaVersion)}`);
+  requireValid(typeof m.characterId === 'string' && Boolean(m.characterId.trim()), 'characterId is required');
+  const stage = record(m.stage, 'stage');
+  const w = number(stage.w, 'stage.w', 1), h = number(stage.h, 'stage.h', 1);
+  requireValid(Number.isInteger(w) && Number.isInteger(h), 'stage dimensions must be integers');
+  number(m.crownY, 'crownY', 0, h);
+  for (const [name, point] of Object.entries(record(m.pivots, 'pivots'))) {
+    const [x, y] = tuple(point, 2, `pivot ${name}`);
+    requireValid(x >= 0 && y >= 0 && x <= w && y <= h, `pivot ${name} outside stage`);
+  }
+  assetPath(m.reference, 'reference');
+  requireValid(Array.isArray(m.layers) && m.layers.length, 'layers are required');
+  const names = new Set<string>();
+  const eyeStates = record(m.eyeStates, 'eyeStates');
+  for (const state of ['open', 'half', 'closed']) assetPath(eyeStates[state], `eyeStates.${state}`);
+  let blinkLayer: string | undefined;
+  for (const item of m.layers) {
+    const layer = record(item, 'layer');
+    const name = layer.name;
+    requireValid(typeof name === 'string' && /^[\w-]+$/.test(name) && !Object.hasOwnProperty.call(Object.prototype, name) && !names.has(name), 'layer names must be unique');
+    names.add(name);
+    assetPath(layer.src, `${name}.src`);
+    for (const key of ['method', 'note']) {
+      requireValid(layer[key] === undefined || typeof layer[key] === 'string', `${name}.${key} must be text`);
+    }
+    const [x, y, width, height] = tuple(layer.rect, 4, `${name}.rect`);
+    requireValid([x, y, width, height].every(Number.isInteger)
+      && x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= w && y + height <= h,
+    `${name}.rect outside stage or invalid dimensions`);
+    fields(layer, ['z', 'sway', 'phase'], name);
+    requireValid(typeof layer.faceAnchor === 'boolean', `${name}.faceAnchor must be boolean`);
+    fields(record(layer.motion, `${name}.motion`), ['breath', 'hair'], `${name}.motion`, 0);
+    if (layer.states !== undefined) {
+      const states = record(layer.states, `${name}.states`);
+      requireValid(states.open === layer.src, `${name}.states.open must match src`);
+      for (const [key, path] of Object.entries(states)) assetPath(path, `${name}.states.${key}`);
+      if (['open', 'half', 'closed'].every(key => states[key] === eyeStates[key])) blinkLayer = name;
+    }
+  }
+  requireValid(blinkLayer, 'eyeStates must match a layer');
+  const rig = record(m.rig, 'rig');
+  const breath = record(rig.breath, 'rig.breath');
+  fields(breath, ['originY', 'centerX', 'chestWidth', 'chestLift', 'headLift'], 'rig.breath');
+  fields(breath, ['span', 'period'], 'rig.breath', Number.MIN_VALUE);
+  range(breath.anchor, 'rig.breath.anchor');
+  const hair = record(rig.hair, 'rig.hair');
+  fields(hair, ['amplitude', 'phasePerPixel'], 'rig.hair');
+  number(hair.span, 'rig.hair.span', Number.MIN_VALUE);
+  const blink = record(rig.blink, 'rig.blink');
+  fields(blink, ['start', 'longDelay'], 'rig.blink', 0);
+  for (const key of ['doubleChance', 'longChance']) number(blink[key], `rig.blink.${key}`, 0, 1);
+  for (const [key, length] of [['durations', 3], ['interval', 2], ['doubleInterval', 2]] as const) {
+    requireValid(tuple(blink[key], length, `rig.blink.${key}`).every(n => n > 0), `rig.blink.${key} must be positive`);
+  }
+  const supported = ['breath', 'blink', 'hair'];
+  if (rig.gesture !== undefined) {
+    supported.push('gesture');
+    const g = record(rig.gesture, 'rig.gesture');
+    requireValid(typeof g.layer === 'string' && names.has(g.layer), 'rig.gesture.layer is missing');
+    requireValid(Array.isArray(g.pieces) && g.pieces.length === 2, 'rig.gesture needs two pieces');
+    g.pieces.forEach((path, i) => assetPath(path, `rig.gesture.pieces[${i}]`));
+    tuple(g.pivot, 2, 'rig.gesture.pivot');
+    for (const key of ['reachX', 'reachTop', 'reachBottom']) range(g[key], `rig.gesture.${key}`);
+    number(g.period, 'rig.gesture.period', Number.MIN_VALUE);
+    number(g.amplitude, 'rig.gesture.amplitude');
+  }
+  if (rig.expressive !== undefined) {
+    supported.push('expressive');
+    const e = record(rig.expressive, 'rig.expressive');
+    requireValid(rig.gesture && e.gazeLayer === blinkLayer
+      && typeof e.fringeLayer === 'string' && names.has(e.fringeLayer), 'rig.expressive layer references are invalid');
+    requireValid(Array.isArray(e.iris) && e.iris.length === 2, 'rig.expressive needs two iris regions');
+    for (const item of e.iris) {
+      const [x, y, rx, ry] = tuple(item, 4, 'iris region');
+      requireValid(rx > 0 && ry > 0 && x >= 0 && y >= 0 && x <= w && y <= h, 'iris region is invalid');
+    }
+    for (const key of ['gaze', 'arm', 'fringe']) {
+      const [, start, rise, hold, fall] = tuple(e[key], 5, `rig.expressive.${key}`);
+      requireValid(start >= 0 && rise > 0 && hold >= 0 && fall > 0, `rig.expressive.${key} timing is invalid`);
+    }
+    range(e.fringeY, 'rig.expressive.fringeY');
+  }
+  requireValid(Array.isArray(m.capabilities) && m.capabilities.length === supported.length
+    && supported.every(key => (m.capabilities as unknown[]).includes(key)), 'capabilities do not match the supplied rig');
+
+  const inspector = record(m.inspector, 'inspector');
+  fields(inspector, ['w', 'h', 'scale'], 'inspector', Number.MIN_VALUE);
+  tuple(inspector.center, 2, 'inspector.center');
+  const slots = record(inspector.slots, 'inspector.slots');
+  for (const name of names) tuple(slots[name], 2, `inspector.slots.${name}`);
+  return data as Manifest;
+}
+
+export type Artwork = {
+  manifest: Manifest;
+  images: ReadonlyMap<string, HTMLImageElement>;
+};
+
+export async function loadArtwork(root: URL, manifestPath: string): Promise<Artwork> {
+  assetPath(manifestPath, 'manifest path');
+  const url = new URL(manifestPath, root);
+  let data: unknown;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    data = await response.json();
+  } catch (error) {
+    throw new ArtworkError(`cannot read ${url.href} (${String(error)})`);
+  }
+  const manifest = validate(data);
+  const required = new Map<string, readonly [number, number] | undefined>();
+  const add = (path: string, rect: Rect) => {
+    const [, , w, h] = rect;
+    const previous = required.get(path);
+    requireValid(!previous || (previous[0] === w && previous[1] === h), `conflicting dimensions for ${path}`);
+    required.set(path, [w, h]);
+  };
+  for (const layer of manifest.layers) {
+    add(layer.src, layer.rect);
+    for (const path of Object.values(layer.states ?? {})) add(path, layer.rect);
+  }
+  const { gesture } = manifest.rig;
+  if (gesture) {
+    const layer = manifest.layers.find(l => l.name === gesture.layer)!;
+    for (const path of gesture.pieces) add(path, layer.rect);
+  }
+  if (!required.has(manifest.reference)) required.set(manifest.reference, undefined);
+
+  const entries = await Promise.all([...required].map(async ([path, size]) => {
+    const image = new Image();
+    image.decoding = 'async';
+    if (root.origin !== location.origin) image.crossOrigin = 'anonymous';
+    image.src = new URL(path, root).href;
+    try {
+      await image.decode();
+    } catch {
+      throw new ArtworkError(`missing or invalid image ${path}`);
+    }
+    requireValid(!size || (image.naturalWidth === size[0] && image.naturalHeight === size[1]),
+      `unexpected dimensions for ${path}`);
+    return [path, image] as const;
+  }));
+  return { manifest, images: new Map(entries) };
+}

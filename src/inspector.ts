@@ -9,12 +9,9 @@
  * occlusion problems (blank space, double image, invented restoration) show up.
  */
 import './inspector.css';
-import type { LayerDef, Manifest } from './renderer';
+import type { Manifest } from './engine/artwork';
+import { loadSelectedArtwork } from './package-selection';
 
-type PartLayer = LayerDef & { method?: string; raw?: string; plate?: string; note?: string };
-type InspManifest = Omit<Manifest, 'layers'> & { layers: PartLayer[]; reference?: string };
-
-const base = import.meta.env.BASE_URL;
 const CANVAS_BG = '#100d16';
 
 type Mode = 'reference' | 'parts' | 'composite' | 'exploded';
@@ -33,8 +30,8 @@ const idleInput = document.getElementById('idle') as HTMLInputElement;
 const idleOut = document.getElementById('idle-out') as HTMLElement;
 const statusEl = document.getElementById('status') as HTMLElement;
 
-let manifest: InspManifest;
-const images = new Map<string, HTMLImageElement>();
+let manifest: Manifest;
+let images: ReadonlyMap<string, HTMLImageElement>;
 
 let mode: Mode = 'composite';
 let hidden = new Set<string>();
@@ -54,48 +51,20 @@ const CHECKER = (() => {
   return c;
 })();
 
-async function loadImage(src: string): Promise<HTMLImageElement> {
-  if (images.has(src)) return images.get(src)!;
-  const img = new Image();
-  img.src = `${base}${src}`;
-  await img.decode();
-  images.set(src, img);
-  return img;
-}
-
 /** Rigid inspection offset for checking layer overlap. */
 function idleOffset(name: string, mult: number): [number, number] {
   if (!mult) return [0, 0];
   const layer = manifest.layers.find((l) => l.name === name)!;
   const [, y, , h] = layer.rect;
-  if (name === 'head' || name === 'eyes' || name === 'mouth') return [0, -2.0 * mult];
+  if (layer.faceAnchor) return [0, -2.0 * mult];
   if (moveOnly && name !== moveOnly) return [0, 0];
-  const fall = Math.min(1, Math.max(0, (y + h - manifest.crownY) / 1050));
-  const dx = layer.sway * 13.0 * mult * fall * fall;
+  const fall = Math.min(1, Math.max(0, (y + h - manifest.crownY) / manifest.rig.hair.span));
+  const dx = layer.sway * manifest.rig.hair.amplitude * mult * fall * fall;
   const dy = layer.sway * 1.6 * mult * fall;
   return [dx, dy];
 }
 
 type Placed = { name: string; x: number; y: number; w: number; h: number };
-
-/** Exploded screen: the same parts on a wider board, pulled apart into slots. */
-const EXPLODE = {
-  w: 1800,
-  h: 1200,
-  scale: 0.34,
-  center: [1345, 1105] as [number, number],
-  slots: {
-    background: [380, 560],
-    hair_back: [980, 320],
-    body: [980, 700],
-    head: [1500, 300],
-    eyes: [1500, 450],
-    mouth: [1500, 560],
-    hair_side: [380, 1010],
-    hair_front: [980, 960],
-    foreground: [1500, 900],
-  } as Record<string, [number, number]>,
-};
 
 function placedLayers(kind: 'composite' | 'exploded'): Placed[] {
   const out: Placed[] = [];
@@ -104,8 +73,8 @@ function placedLayers(kind: 'composite' | 'exploded'): Placed[] {
     const [x, y, w, h] = layer.rect;
     const [dx, dy] = idleOffset(layer.name, idleMult);
     if (kind === 'exploded') {
-      const s = EXPLODE.scale;
-      const [cx, cy] = EXPLODE.slots[layer.name];
+      const s = manifest.inspector.scale;
+      const [cx, cy] = manifest.inspector.slots[layer.name];
       out.push({ name: layer.name, x: cx - (w * s) / 2 + dx * s, y: cy - (h * s) / 2 + dy * s, w: w * s, h: h * s });
     } else {
       out.push({ name: layer.name, x: x + dx, y: y + dy, w, h });
@@ -115,8 +84,8 @@ function placedLayers(kind: 'composite' | 'exploded'): Placed[] {
 }
 
 function drawStage(kind: 'composite' | 'exploded'): void {
-  const W = kind === 'exploded' ? EXPLODE.w : manifest.stage.w;
-  const H = kind === 'exploded' ? EXPLODE.h : manifest.stage.h;
+  const W = kind === 'exploded' ? manifest.inspector.w : manifest.stage.w;
+  const H = kind === 'exploded' ? manifest.inspector.h : manifest.stage.h;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const box = viewStage.getBoundingClientRect();
   const scale = Math.min((box.width - 8) / W, (box.height - 8) / H);
@@ -137,7 +106,7 @@ function drawStage(kind: 'composite' | 'exploded'): void {
     g.strokeStyle = 'rgba(127,227,200,0.20)';
     g.lineWidth = 1.5;
     g.setLineDash([4, 8]);
-    const [ax, ay] = EXPLODE.center;
+    const [ax, ay] = manifest.inspector.center;
     g.beginPath();
     g.moveTo(ax - 30, ay);
     g.lineTo(ax + 30, ay);
@@ -147,7 +116,7 @@ function drawStage(kind: 'composite' | 'exploded'): void {
     g.setLineDash([]);
     g.font = '600 22px system-ui, sans-serif';
     g.fillStyle = 'rgba(127,227,200,0.55)';
-    g.fillText(`assembled target · ${manifest.stage.w}×${manifest.stage.h} → ${EXPLODE.scale}×`, ax - 140, ay - 34);
+    g.fillText(`assembled target · ${manifest.stage.w}×${manifest.stage.h} → ${manifest.inspector.scale}×`, ax - 140, ay - 34);
   }
 
   for (const p of placedLayers(kind)) {
@@ -156,7 +125,7 @@ function drawStage(kind: 'composite' | 'exploded'): void {
     const img = images.get(src);
     if (!img) continue;
     if (kind === 'exploded') {
-      const [ax, ay] = EXPLODE.center;
+      const [ax, ay] = manifest.inspector.center;
       g.strokeStyle = 'rgba(182,162,255,0.14)';
       g.lineWidth = 1;
       g.beginPath();
@@ -199,14 +168,19 @@ function renderParts(): void {
       frame.style.backgroundImage = `url(${CHECKER.toDataURL()})`;
       if (img) {
         const el = document.createElement('img');
-        el.src = `${base}${st.src}`;
+        el.src = img.src;
         el.alt = st.label;
         frame.appendChild(el);
       }
       const cap = document.createElement('figcaption');
-      cap.innerHTML = `<b>${st.label}</b><span>${img ? `png ${img.naturalWidth}×${img.naturalHeight} · rect ${layer.rect[2]}×${layer.rect[3]}` : ''}` +
-        `${layer.states ? ' · 공통 텍스처(정합됨)' : ` · z${layer.z}`}</span>` +
-        `<em>${layer.method ?? ''}</em>`;
+      const title = document.createElement('b');
+      title.textContent = st.label;
+      const details = document.createElement('span');
+      details.textContent = (img ? `png ${img.naturalWidth}×${img.naturalHeight} · rect ${layer.rect[2]}×${layer.rect[3]}` : '')
+        + (layer.states ? ' · 공통 텍스처(정합됨)' : ` · z${layer.z}`);
+      const method = document.createElement('em');
+      method.textContent = layer.method ?? '';
+      cap.append(title, details, method);
       cell.append(frame, cap);
       grid.appendChild(cell);
     }
@@ -220,7 +194,15 @@ function factsFor(kind: Mode): void {
   if (kind === 'exploded') rows.push(['분해', '0.34× 보드에 파츠별 슬롯 배치 · z순 라벨']);
   if (idleMult) rows.push(['검수용 오프셋', `${idleMult}×${moveOnly ? ` · ${moveOnly}` : ''} (2D 합성)`]);
   if (hidden.size) rows.push(['숨김', [...hidden].join(', ')]);
-  facts.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  facts.replaceChildren(...rows.map(([label, value]) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value;
+    row.append(term, detail);
+    return row;
+  }));
 }
 
 const NOTES: Record<Mode, [string, string]> = {
@@ -241,7 +223,7 @@ function applyMode(next: Mode): void {
   cvs.hidden = next === 'reference';
   qaPanel.hidden = next === 'reference' || next === 'parts';
   if (next === 'reference') {
-    imgReference.src = `${base}${manifest.reference ?? 'reference/concept-dimensional-tavern-b.png'}`;
+    imgReference.src = images.get(manifest.reference)!.src;
   } else if (next === 'parts') {
     renderParts();
   } else {
@@ -308,20 +290,14 @@ function readQuery(): void {
 }
 
 async function boot(): Promise<void> {
-  manifest = (await (await fetch(`${base}parts/manifest.json`)).json()) as InspManifest;
-  const srcs = new Set<string>();
-  for (const l of manifest.layers) {
-    srcs.add(l.src);
-    if (l.states) Object.values(l.states).forEach((s) => srcs.add(s));
-  }
-  await Promise.all([...srcs].map((s) => loadImage(s)));
+  ({ manifest, images } = await loadSelectedArtwork());
   document.body.style.setProperty('--canvas-bg', CANVAS_BG);
   readQuery();
   syncButtons();
   idleInput.value = String(idleMult);
   wireup();
   applyMode(mode);
-  statusEl.textContent += ` · ${srcs.size} images`;
+  statusEl.textContent += ` · ${new Set(manifest.layers.flatMap(layer => [layer.src, ...Object.values(layer.states ?? {})])).size} images`;
 }
 
 boot().catch((err) => {

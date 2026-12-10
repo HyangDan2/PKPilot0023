@@ -25,7 +25,7 @@ npm run preview    # dist 미리보기
 ## 구조
 
 ```
-src/renderer.ts    WebGL2 레이어 렌더러 (파츠 메시 변형 · 프리멀티플라이드 알파)
+src/engine/renderer.ts    WebGL2 레이어 렌더러 (파츠 메시 변형 · 프리멀티플라이드 알파)
 src/main.ts        Play / Pause, 슬라이더, 눈 깜빡임 스케줄러
 src/inspector.ts   Part Inspector (Reference / Parts / Composite / Exploded + Occlusion QA)
 public/parts/      분리된 투명 PNG 파츠 + manifest.json / layout.json / eye-metrics.json

@@ -1,4 +1,13 @@
 {
+  "schemaVersion": 1,
+  "characterId": "hyangdan",
+  "capabilities": [
+    "breath",
+    "blink",
+    "hair",
+    "gesture",
+    "expressive"
+  ],
   "stage": {
     "w": 1086,
     "h": 1448
@@ -41,7 +50,9 @@
       "motion": {
         "breath": 0,
         "hair": 0
-      }
+      },
+      "faceAnchor": false,
+      "phase": 2
     },
     {
       "name": "hair_back",
@@ -58,7 +69,9 @@
       "motion": {
         "breath": 1,
         "hair": 0.35
-      }
+      },
+      "faceAnchor": false,
+      "phase": 0.8
     },
     {
       "name": "body",
@@ -75,7 +88,9 @@
       "motion": {
         "breath": 1,
         "hair": 0
-      }
+      },
+      "faceAnchor": false,
+      "phase": 2
     },
     {
       "name": "head",
@@ -92,7 +107,9 @@
       "motion": {
         "breath": 1,
         "hair": 0
-      }
+      },
+      "faceAnchor": true,
+      "phase": 2
     },
     {
       "name": "eyes",
@@ -115,7 +132,9 @@
       "motion": {
         "breath": 1,
         "hair": 0
-      }
+      },
+      "faceAnchor": true,
+      "phase": 2
     },
     {
       "name": "mouth",
@@ -133,7 +152,9 @@
       "motion": {
         "breath": 1,
         "hair": 0
-      }
+      },
+      "faceAnchor": true,
+      "phase": 2
     },
     {
       "name": "hair_side",
@@ -150,7 +171,9 @@
       "motion": {
         "breath": 1,
         "hair": 0.55
-      }
+      },
+      "faceAnchor": false,
+      "phase": 0.35
     },
     {
       "name": "hair_front",
@@ -167,7 +190,9 @@
       "motion": {
         "breath": 1,
         "hair": 0.55
-      }
+      },
+      "faceAnchor": false,
+      "phase": 0
     },
     {
       "name": "foreground",
@@ -184,7 +209,9 @@
       "motion": {
         "breath": 0,
         "hair": 0
-      }
+      },
+      "faceAnchor": false,
+      "phase": 2
     }
   ],
   "assets": {
@@ -418,6 +445,160 @@
       "opencv": "4.13.0",
       "numpy": "2.3.5",
       "pillow": "13.0.0"
+    }
+  },
+  "rig": {
+    "breath": {
+      "originY": 144.8,
+      "span": 1180,
+      "anchor": [
+        630,
+        920
+      ],
+      "centerX": 543,
+      "chestWidth": 0.01,
+      "chestLift": 2,
+      "headLift": 1.6,
+      "period": 4.6
+    },
+    "hair": {
+      "span": 1050,
+      "amplitude": 13,
+      "phasePerPixel": 0.0042
+    },
+    "blink": {
+      "start": 2.2,
+      "durations": [
+        0.06,
+        0.075,
+        0.055
+      ],
+      "doubleChance": 0.24,
+      "doubleInterval": [
+        0.15,
+        0.06
+      ],
+      "interval": [
+        2.1,
+        4.4
+      ],
+      "longChance": 0.18,
+      "longDelay": 3.4
+    },
+    "gesture": {
+      "layer": "body",
+      "pieces": [
+        "parts/raised-arm/body-without-raised-arm.png",
+        "parts/raised-arm/raised-hand-forearm.png"
+      ],
+      "pivot": [
+        872,
+        962
+      ],
+      "reachX": [
+        828,
+        887
+      ],
+      "reachTop": [
+        747,
+        779
+      ],
+      "reachBottom": [
+        850,
+        962
+      ],
+      "amplitude": 0.035,
+      "period": 5.8
+    },
+    "expressive": {
+      "gazeLayer": "eyes",
+      "fringeLayer": "hair_front",
+      "iris": [
+        [
+          521,
+          428,
+          28,
+          25
+        ],
+        [
+          640,
+          493,
+          26,
+          23
+        ]
+      ],
+      "fringeY": [
+        250,
+        460
+      ],
+      "gaze": [
+        5,
+        3.2,
+        0.3,
+        1.25,
+        0.75
+      ],
+      "arm": [
+        -0.035,
+        3.7,
+        0.65,
+        0.2,
+        1.1
+      ],
+      "fringe": [
+        3,
+        4.05,
+        0.55,
+        0.3,
+        1.55
+      ]
+    }
+  },
+  "inspector": {
+    "w": 1800,
+    "h": 1200,
+    "scale": 0.34,
+    "center": [
+      1345,
+      1105
+    ],
+    "slots": {
+      "background": [
+        380,
+        560
+      ],
+      "hair_back": [
+        980,
+        320
+      ],
+      "body": [
+        980,
+        700
+      ],
+      "head": [
+        1500,
+        300
+      ],
+      "eyes": [
+        1500,
+        450
+      ],
+      "mouth": [
+        1500,
+        560
+      ],
+      "hair_side": [
+        380,
+        1010
+      ],
+      "hair_front": [
+        980,
+        960
+      ],
+      "foreground": [
+        1500,
+        900
+      ]
     }
   }
 }

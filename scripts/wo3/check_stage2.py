@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify repeated Stage 2 publication and an interrupted generation in a disposable copy."""
 import hashlib
+import os
 import json
 from pathlib import Path
 import shutil
@@ -11,7 +12,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / 'docs/wo-0005-evidence/gate-b'
+EVIDENCE = Path(os.environ.get('PK23_STAGE2_EVIDENCE', ROOT / 'docs/wo-0005-evidence/gate-b')).resolve()
 MASTER = Path('assets/wo-0003/master.png')
 REFERENCE = Path('public/master/b.png')
 MANIFEST = Path('public/parts/manifest.json')
@@ -59,6 +60,7 @@ def inspect(root):
 
 
 def main():
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
     runs = []
     for i in range(1, 4):
         ret = subprocess.run([sys.executable, 'scripts/wo3/stage2_parts.py'], cwd=ROOT,
@@ -77,10 +79,18 @@ def main():
         root = Path(temp)
         for name in ('assets/wo-0003', 'public', 'scripts/wo3'):
             shutil.copytree(ROOT / name, root / name)
-        # Start with the live Gate A manifest. Introduce a colliding, incomplete candidate.
-        old = subprocess.check_output(['git', 'show', f'{BASELINE}:{MANIFEST}'], cwd=ROOT)
-        (root / MANIFEST).write_bytes(old)
+        # Use the current rig metadata with the legacy PNG paths as the previous publication.
         candidate = next((root / 'public/parts').glob('stage2-*'))
+        previous = json.loads((root / MANIFEST).read_bytes())
+        for layer in previous['layers']:
+            if layer['name'] == 'eyes':
+                layer['states'] = {state: f'parts/eyes_{state}.png' for state in layer['states']}
+                layer['src'] = layer['states']['open']
+                previous['eyeStates'] = layer['states']
+            elif layer['name'] == 'mouth':
+                layer['src'] = 'parts/mouth.png'
+        old = (json.dumps(previous, ensure_ascii=False, indent=2) + '\n').encode()
+        (root / MANIFEST).write_bytes(old)
         damaged = candidate / 'mouth.png'
         damaged.write_bytes(b'incomplete candidate')
         fail = subprocess.run([sys.executable, 'scripts/wo3/stage2_parts.py'], cwd=root,

@@ -1,0 +1,3 @@
+Command: rg -n -i <pattern below> src/engine
+Pattern: hyangdan|향단|pkpilot|[[:alnum:]_-]+\.png|\b(1086|1448|1180|630|920|1050|828|887|850|962|747|779|872|521|428|640|493|460)\b
+Matches: 0

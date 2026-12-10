@@ -1,0 +1,897 @@
+{
+  "frames": [
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": false,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 0,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 1.15,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "",
+      "time": 3.45,
+      "strength": 1,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?expressive=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 0,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 3.5,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.35,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 4.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 5.7,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "open",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "half",
+      "changed": 0
+    },
+    {
+      "mobile": true,
+      "mode": "?gesture=1",
+      "time": 7.2,
+      "strength": 0.5,
+      "state": "closed",
+      "changed": 0
+    }
+  ],
+  "integration": {
+    "replica_changed": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "metadata_changed": 101657,
+    "static_changes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "invalid": {
+      "bad-schema": "Artwork package: unsupported schemaVersion 999",
+      "bad-rect": "Artwork package: background.rect outside stage or invalid dimensions",
+      "missing": "Artwork package: missing or invalid image master/missing.png",
+      "bad-dimensions": "Artwork package: unexpected dimensions for parts/background.png"
+    },
+    "blink": [
+      "open",
+      "half",
+      "closed",
+      "half",
+      "open"
+    ],
+    "inspector": "PASS"
+  }
+}

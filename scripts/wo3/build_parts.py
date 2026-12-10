@@ -444,7 +444,18 @@ def save_png(rgb_, alpha, path):
     Image.fromarray(cv2.cvtColor(rgba, cv2.COLOR_BGRA2RGBA)).save(path, optimize=True)
 
 
+# Keep the package rig and per-layer metadata when rebuilding the approved package.
+manifest_path = os.path.join(OUT, 'manifest.json')
+previous = {}
+if os.path.exists(manifest_path):
+    with open(manifest_path, encoding='utf-8') as f:
+        existing = json.load(f)
+    if existing.get('schemaVersion') == 1:
+        previous = existing
+previous_layers = {layer['name']: layer for layer in previous.get('layers', [])}
+
 manifest = {
+    **previous,
     'stage': {'w': W, 'h': H},
     'crownY': 250,
     'pivots': {'crown': [543, 250], 'neck': [570, 640], 'chest': [560, 760]},
@@ -475,7 +486,11 @@ for p in sorted(parts, key=lambda d: d['z']):
                  os.path.join(OUT, f"{p['name']}.png"))
         layer = {'name': p['name'], 'src': f"parts/{p['name']}.png", 'rect': rect, 'z': p['z'],
                  'sway': p['sway'], 'note': p['note']}
-    manifest['layers'].append(layer)
+    manifest['layers'].append({**previous_layers.get(layer['name'], {}), **layer})
+
+# Stage 2 excludes mouth from its base and replaces this layer's generated image.
+if 'mouth' in previous_layers:
+    manifest['layers'].append(previous_layers['mouth'])
 
 manifest['layers'].sort(key=lambda d: d['z'])
 with open(os.path.join(OUT, 'manifest.json'), 'w') as f:

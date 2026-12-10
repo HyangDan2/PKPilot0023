@@ -1,32 +1,4 @@
-/**
- * PKPilot0023 — WO-0002 idle renderer.
- *
- * Every part is one texture drawn on a grid mesh. Character layers share
- * a breathing field, while scenery is drawn with zero displacement:
- *   - breathing : chest centred expansion, the waist is pinned, the head follows
- *   - hair sway : travelling wave pinned at the crown, weighted per layer
- *                 (hair_side > hair_front > hair_back > head)
- * The manifest carries the stage size, the crop rect of every part and its sway
- * weight, so the rig is data driven.
- */
-
-export type LayerDef = {
-  name: string;
-  src: string;
-  rect: [number, number, number, number];
-  z: number;
-  sway: number;
-  motion?: { breath: number; hair: number };
-  states?: Record<string, string>;
-};
-
-export type Manifest = {
-  stage: { w: number; h: number };
-  layers: LayerDef[];
-  eyeStates: Record<string, string>;
-  crownY: number;
-  pivots: Record<string, [number, number]>;
-};
+import { ArtworkError, type Artwork, type LayerDef, type Manifest } from './artwork';
 
 type Layer = {
   def: LayerDef;
@@ -34,10 +6,20 @@ type Layer = {
   texes?: Record<string, WebGLTexture>;
   vao: WebGLVertexArrayObject;
   count: number;
-  seed: number;
 };
 
-const VERT = `#version 300 es
+// Specialize only validated numeric geometry at link time so the existing
+// shader can still fold the same constant expressions for each package.
+const literal = (n: number) => Number.isInteger(n) && !String(n).includes('e') ? `${n}.0` : String(n);
+const pair = (values: readonly number[]) => `vec${values.length}(${values.map(literal).join(', ')})`;
+
+function vertexSource({ breath, hair, gesture, expressive }: Manifest['rig']) {
+  const [anchorStart, anchorEnd] = breath.anchor;
+  const [reachX0, reachX1] = gesture?.reachX ?? [0, 1];
+  const [reachTop0, reachTop1] = gesture?.reachTop ?? [0, 1];
+  const [reachBottom0, reachBottom1] = gesture?.reachBottom ?? [0, 1];
+  const [fringeStart, fringeEnd] = expressive?.fringeY ?? [0, 1];
+  return `#version 300 es
 precision highp float;
 in vec2 aPos;
 in vec2 aUV;
@@ -62,37 +44,37 @@ void main() {
   vec2 p = aPos;
 
   /* ---- breathing: chest expansion, waist pinned, head follows ---- */
-  float yn = clamp((p.y - uBreathY) / 1180.0, 0.0, 1.0);
+  float yn = clamp((p.y - uBreathY) / ${literal(breath.span)}, 0.0, 1.0);
   float chestOffset = (yn - 0.53) / 0.23;
   float chest = exp(-chestOffset * chestOffset)
       * smoothstep(0.35, 0.48, yn) * (1.0 - smoothstep(0.72, 0.94, yn));
-  float anchor = 1.0 - smoothstep(630.0, 920.0, aPos.y);
+  float anchor = 1.0 - smoothstep(${literal(anchorStart)}, ${literal(anchorEnd)}, aPos.y);
   float headW = mix(anchor, 1.0, uFaceMotion);
-  float ph = uTime * (6.2831853 / 4.6);
+  float ph = uTime * (6.2831853 / ${literal(breath.period)});
   float s = sin(ph);
   float breath = uBreath;
   chest *= 1.0 - uFaceMotion;
 
-  p.x = uCenterX + (p.x - uCenterX) * (1.0 + 0.010 * breath * chest * s);
-  p.y -= 2.0 * breath * chest * s + 1.6 * breath * headW * sin(ph - 0.6);
+  p.x = uCenterX + (p.x - uCenterX) * (1.0 + ${literal(breath.chestWidth)} * breath * chest * s);
+  p.y -= ${literal(breath.chestLift)} * breath * chest * s + ${literal(breath.headLift)} * breath * headW * sin(ph - 0.6);
 
   /* ---- hair sway: travelling wave, zero at the crown ---- */
   float w = uSway;
   float d = max(0.0, p.y - uCrownY);
-  float fall = clamp(d / 1050.0, 0.0, 1.0);
-  float ph2 = uTime * 1.35 - d * 0.0042 + uSeed;
-  float amp = 13.0 * uHair;
+  float fall = clamp(d / ${literal(hair.span)}, 0.0, 1.0);
+  float ph2 = uTime * 1.35 - d * ${literal(hair.phasePerPixel)} + uSeed;
+  float amp = ${literal(hair.amplitude)} * uHair;
   p.x += w * amp * fall * fall * (sin(ph2) + 0.30 * sin(ph2 * 2.3 + 1.1));
   p.y += w * amp * 0.12 * fall * cos(ph2 * 0.9);
 
   // Only the fringe tips follow the gesture. The crown stays anchored.
-  p.x += uBangFollow * smoothstep(250.0, 460.0, aPos.y);
+  p.x += uBangFollow * smoothstep(${literal(fringeStart)}, ${literal(fringeEnd)}, aPos.y);
 
   // Ease the gesture to zero at the cuff and keep it off the torso.
-  float reach = smoothstep(828.0, 887.0, aPos.x)
-      * (1.0 - smoothstep(850.0, 962.0, aPos.y)) * smoothstep(747.0, 779.0, aPos.y);
+  float reach = smoothstep(${literal(reachX0)}, ${literal(reachX1)}, aPos.x)
+      * (1.0 - smoothstep(${literal(reachBottom0)}, ${literal(reachBottom1)}, aPos.y)) * smoothstep(${literal(reachTop0)}, ${literal(reachTop1)}, aPos.y);
   float angle = uRaisedArm * reach;
-  vec2 arm = aPos - vec2(872.0, 962.0);
+  vec2 arm = aPos - ${pair(gesture?.pivot ?? [0, 0])};
   float c = cos(angle), sn = sin(angle);
   p += vec2(c * arm.x - sn * arm.y, sn * arm.x + c * arm.y) - arm;
 
@@ -102,8 +84,11 @@ void main() {
   vUV = aUV;
   vStage = aPos;
 }`;
+}
 
-const FRAG = `#version 300 es
+function fragmentSource(expressive: Manifest['rig']['expressive']) {
+  const [left, right] = expressive?.iris ?? [[0, 0, 1, 1], [0, 0, 1, 1]];
+  return `#version 300 es
 precision highp float;
 in vec2 vUV;
 in vec2 vStage;
@@ -116,14 +101,15 @@ void main() {
   vec2 uv = vUV;
   if (uGaze != 0.0) {
     // Move the existing iris pixels within each eye. Fall off before the lashes.
-    float left = 1.0 - smoothstep(0.20, 1.0, length((vStage - vec2(521.0, 428.0)) / vec2(28.0, 25.0)));
-    float right = 1.0 - smoothstep(0.20, 1.0, length((vStage - vec2(640.0, 493.0)) / vec2(26.0, 23.0)));
+    float left = 1.0 - smoothstep(0.20, 1.0, length((vStage - ${pair(left.slice(0, 2))}) / ${pair(left.slice(2))}));
+    float right = 1.0 - smoothstep(0.20, 1.0, length((vStage - ${pair(right.slice(0, 2))}) / ${pair(right.slice(2))}));
     uv.x -= uGaze * max(left, right) / float(textureSize(uTex, 0).x);
   }
   vec4 c = texture(uTex, uv);
   // premultiplied output into ONE / ONE_MINUS_SRC_ALPHA
   outColor = vec4(c.rgb * c.a * uOpacity, c.a * uOpacity);
 }`;
+}
 
 function pulse(time: number, start: number, rise: number, hold: number, fall: number): number {
   const smooth = (t: number) => {
@@ -131,6 +117,10 @@ function pulse(time: number, start: number, rise: number, hold: number, fall: nu
     return x * x * (3 - 2 * x);
   };
   return smooth((time - start) / rise) * (1 - smooth((time - start - rise - hold) / fall));
+}
+
+function cue(time: number, [amount, start, rise, hold, fall]: [number, number, number, number, number]) {
+  return amount * pulse(time, start, rise, hold, fall);
 }
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
@@ -141,14 +131,6 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
     throw new Error(`shader compile failed: ${gl.getShaderInfoLog(sh)}`);
   }
   return sh;
-}
-
-async function loadImage(url: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = url;
-  await img.decode();
-  return img;
 }
 
 export class IdleScene {
@@ -164,9 +146,7 @@ export class IdleScene {
   breath = 0.5;
   hair = 0.5;
   opacity = 1;
-  private readonly params = new URLSearchParams(location.search);
-  private readonly raisedArm = this.params.get('gesture') === '1';
-  private readonly expressive = this.params.get('expressive') === '1';
+
   eyeState = 'open';
 
   private raf = 0;
@@ -183,11 +163,13 @@ export class IdleScene {
   firstFrameMs = 0;
   private bootAt = performance.now();
 
-  constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
+  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, manifest: Manifest,
+    private readonly raisedArm: boolean, private readonly expressive: boolean) {
+    this.manifest = manifest;
     this.canvas = canvas;
     this.gl = gl;
-    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest.rig));
+    const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive));
     const p = gl.createProgram()!;
     gl.attachShader(p, vs);
     gl.attachShader(p, fs);
@@ -206,10 +188,16 @@ export class IdleScene {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    this.manifest = { stage: { w: 1639, h: 2048 }, layers: [], eyeStates: {}, crownY: 200, pivots: {} };
+    const { breath } = manifest.rig;
+    gl.uniform1f(this.loc.uCenterX!, breath.centerX);
+    gl.uniform1f(this.loc.uCrownY!, manifest.crownY);
+    gl.uniform1f(this.loc.uBreathY!, breath.originY);
   }
 
-  static async create(canvas: HTMLCanvasElement): Promise<IdleScene> {
+  static create(canvas: HTMLCanvasElement, artwork: Artwork,
+    options: { gesture: boolean; expressive: boolean }): IdleScene {
+    if (options.gesture && !artwork.manifest.rig.gesture) throw new ArtworkError('gesture is unsupported');
+    if (options.expressive && !artwork.manifest.rig.expressive) throw new ArtworkError('expressive is unsupported');
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: false,
@@ -217,16 +205,15 @@ export class IdleScene {
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('webgl2-unavailable');
-    const scene = new IdleScene(canvas, gl);
-    await scene.load();
+    const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive);
+    scene.load(artwork.images);
     return scene;
   }
 
   private layerTexes: Record<string, Record<string, WebGLTexture>> = {};
 
-  private async upload(url: string): Promise<WebGLTexture> {
+  private upload(img: HTMLImageElement): WebGLTexture {
     const gl = this.gl;
-    const img = await loadImage(url);
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -238,27 +225,25 @@ export class IdleScene {
     return tex;
   }
 
-  private async load(): Promise<void> {
+  private load(images: Artwork['images']): void {
     const gl = this.gl;
-    const base = import.meta.env.BASE_URL;
-    const manifest: Manifest = await (await fetch(`${base}parts/manifest.json`)).json();
-    this.manifest = manifest;
+    const { manifest } = this;
+    const gesture = manifest.rig.gesture;
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
     for (const def of manifest.layers) {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
       const src = def.states?.['open'] ?? def.src;
-      const splitBody = (this.raisedArm || this.expressive) && def.name === 'body';
-      const img = splitBody ? null : await loadImage(`${base}${src}`);
-      const bodyPixels = splitBody ? await this.loadSplitBody(base, def) : null;
+      const bodyPixels = (this.raisedArm || this.expressive) && gesture?.layer === def.name
+        ? this.composePieces(gesture.pieces.map(path => images.get(path)!), def) : null;
       const tex = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       if (bodyPixels) {
         const [, , width, height] = def.rect;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, bodyPixels);
       } else {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img!);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images.get(src)!);
       }
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -271,27 +256,19 @@ export class IdleScene {
         this.layerTexes[def.name] = { open: tex };
         for (const st of Object.keys(def.states)) {
           if (st === 'open') continue;
-          this.layerTexes[def.name][st] = await this.upload(`${base}${def.states[st]}`);
+          this.layerTexes[def.name][st] = this.upload(images.get(def.states[st])!);
         }
       }
-      const seed = def.name === 'hair_back' ? 0.8 : def.name === 'hair_side' ? 0.35 : def.name === 'hair_front' ? 0 : 2.0;
-      const layer: Layer = { def, tex, texes: this.layerTexes[def.name], vao: null as unknown as WebGLVertexArrayObject, count: 0, seed };
+      const layer: Layer = { def, tex, texes: this.layerTexes[def.name],
+        vao: null as unknown as WebGLVertexArrayObject, count: 0 };
       this.buildMesh(layer);
       this.layers.push(layer);
     }
     this.layers.sort((a, b) => a.def.z - b.def.z || (a.def.name < b.def.name ? -1 : 1));
   }
 
-  private async loadSplitBody(base: string, def: LayerDef): Promise<Uint8Array> {
-    const directory = `${base}parts/raised-arm/`;
-    const pieces = await Promise.all([
-      loadImage(`${directory}body-without-raised-arm.png`),
-      loadImage(`${directory}raised-hand-forearm.png`),
-    ]);
+  private composePieces(pieces: HTMLImageElement[], def: LayerDef): Uint8Array {
     const [, , width, height] = def.rect;
-    if (pieces.some(img => img.naturalWidth !== width || img.naturalHeight !== height)) {
-      throw new Error('Raised arm artwork does not match the body rectangle');
-    }
 
     // Assemble straight RGBA texels before filtering, avoiding alpha rounding from Canvas 2D.
     const gl = this.gl;
@@ -398,33 +375,29 @@ export class IdleScene {
     gl.uniform2f(this.loc.uView!, this.viewW, this.viewH);
     gl.uniform2f(this.loc.uOrigin!, this.originX, this.originY);
     gl.uniform1f(this.loc.uScale!, this.scale);
-    gl.uniform1f(this.loc.uCenterX!, this.manifest.stage.w * 0.5);
-    gl.uniform1f(this.loc.uCrownY!, this.manifest.crownY);
-    gl.uniform1f(this.loc.uBreathY!, this.manifest.stage.h * 0.10);
     gl.uniform1f(this.loc.uTime!, this.time);
     gl.uniform1f(this.loc.uHair!, this.hair);
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
-    // One short performance, then ordinary idle continues.
-    const gaze = this.expressive ? 5 * pulse(this.time, 3.2, 0.30, 1.25, 0.75) : 0;
-    const arm = this.expressive ? -0.035 * pulse(this.time, 3.7, 0.65, 0.20, 1.10)
-      : this.raisedArm ? 0.035 * Math.sin(this.time * 2 * Math.PI / 5.8) : 0;
-    const bangs = this.expressive ? 3 * pulse(this.time, 4.05, 0.55, 0.30, 1.55) : 0;
+    const trial = this.expressive ? this.manifest.rig.expressive : undefined;
+    const gesture = this.manifest.rig.gesture;
+    const gaze = trial ? cue(this.time, trial.gaze) : 0;
+    const arm = trial ? cue(this.time, trial.arm) : this.raisedArm && gesture
+      ? gesture.amplitude * Math.sin(this.time * 2 * Math.PI / gesture.period) : 0;
+    const bangs = trial ? cue(this.time, trial.fringe) : 0;
     for (const layer of this.layers) {
       if (layer.def.states && !this.eyeState) continue;
       gl.bindVertexArray(layer.vao);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, layer.texes?.[this.eyeState] ?? layer.tex);
-      const { name, motion, sway } = layer.def;
-      const staticLayer = name === 'background' || name === 'foreground';
-      const faceLayer = name === 'head' || name === 'eyes' || name === 'mouth';
-      gl.uniform1f(this.loc.uFaceMotion!, Number(faceLayer));
-      gl.uniform1f(this.loc.uBreath!, this.breath * (motion?.breath ?? Number(!staticLayer)));
-      gl.uniform1f(this.loc.uSway!, motion?.hair ?? (staticLayer || faceLayer ? 0 : sway));
-      gl.uniform1f(this.loc.uSeed!, layer.seed);
-      gl.uniform1f(this.loc.uRaisedArm!, name === 'body' ? arm : 0);
-      gl.uniform1f(this.loc.uBangFollow!, name === 'hair_front' ? bangs : 0);
-      gl.uniform1f(this.loc.uGaze!, name === 'eyes' && this.eyeState === 'open' ? gaze : 0);
+      const { name, motion, faceAnchor, phase } = layer.def;
+      gl.uniform1f(this.loc.uFaceMotion!, Number(faceAnchor));
+      gl.uniform1f(this.loc.uBreath!, this.breath * motion.breath);
+      gl.uniform1f(this.loc.uSway!, motion.hair);
+      gl.uniform1f(this.loc.uSeed!, phase);
+      gl.uniform1f(this.loc.uRaisedArm!, name === gesture?.layer ? arm : 0);
+      gl.uniform1f(this.loc.uBangFollow!, name === trial?.fringeLayer ? bangs : 0);
+      gl.uniform1f(this.loc.uGaze!, name === trial?.gazeLayer && this.eyeState === 'open' ? gaze : 0);
       gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
     }
     gl.bindVertexArray(null);
