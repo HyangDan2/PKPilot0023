@@ -1,0 +1,58 @@
+{
+  "desktop": {
+    "layers": 9,
+    "textures": true,
+    "overflow": 0,
+    "webgl": true,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "mobile-emulation": {
+    "layers": 9,
+    "textures": true,
+    "overflow": 0,
+    "webgl": true,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "automatic_first_blink": [
+    {
+      "state": "open",
+      "time": 1.7
+    },
+    {
+      "state": "half",
+      "time": 2.3
+    },
+    {
+      "state": "closed",
+      "time": 2.366
+    },
+    {
+      "state": "open",
+      "time": 2.45
+    }
+  ],
+  "short_run_stats": {
+    "samples": 63,
+    "avgFrameMs": 41.79682539682539,
+    "p95FrameMs": 100.10000000000014,
+    "p99FrameMs": 199.9000000000001,
+    "avgDrawMs": 0.10156249999772626,
+    "p95DrawMs": 0.20000000001164153,
+    "firstFrameMs": 470.4999999999884,
+    "dpr": 1,
+    "buffer": [
+      820,
+      744
+    ]
+  },
+  "breath_only_changed_pixels": {
+    "background": 348710,
+    "foreground": 18786
+  },
+  "browser_errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "full_automatic_blink": false,
+  "fixed_background_and_table": false,
+  "controls_and_inspector": "PASS"
+}
