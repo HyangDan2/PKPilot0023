@@ -5,7 +5,7 @@
  *   Reference | Parts | Composite | Exploded
  * Every screen draws the exported PNGs of the INDEPENDENTLY generated parts, at
  * the rect written in the manifest — nothing is cropped out of a finished
- * artwork. The QA panel hides single parts or applies the idle displacement so
+ * artwork. The QA panel hides single parts or applies an inspection offset so
  * occlusion problems (blank space, double image, invented restoration) show up.
  */
 import './inspector.css';
@@ -63,7 +63,7 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   return img;
 }
 
-/** Idle displacement of one layer, rigidly applied (same amplitudes as the rig). */
+/** Rigid inspection offset for checking layer overlap. */
 function idleOffset(name: string, mult: number): [number, number] {
   if (!mult) return [0, 0];
   const layer = manifest.layers.find((l) => l.name === name)!;
@@ -218,7 +218,7 @@ function factsFor(kind: Mode): void {
   const rows: [string, string][] = [['캔버스', `${st.w}×${st.h}`], ['파츠', `${manifest.layers.length}개 (눈 3상태 + 입)`]];
   if (kind === 'reference') rows.push(['역할', 'Design Reference 전용 · 파츠 분리 원본 아님']);
   if (kind === 'exploded') rows.push(['분해', '0.34× 보드에 파츠별 슬롯 배치 · z순 라벨']);
-  if (idleMult) rows.push(['Idle 변위', `${idleMult}×${moveOnly ? ` · ${moveOnly}` : ''} (머리 흔들림 13px·호흡 bob 2px)`]);
+  if (idleMult) rows.push(['검수용 오프셋', `${idleMult}×${moveOnly ? ` · ${moveOnly}` : ''} (2D 합성)`]);
   if (hidden.size) rows.push(['숨김', [...hidden].join(', ')]);
   facts.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }

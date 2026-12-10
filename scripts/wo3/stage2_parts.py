@@ -18,14 +18,17 @@
   생성본은 ECC 부분 아핀으로 베이스 좌표계에 재정합한 뒤(scale ≈0.997),
   베이스와의 차분이 큰 픽셀 = 그 상태의 그림 만 알파로 남긴다.
 
-출력  public/parts/eyes_{open,half,closed}.png   (292x200 @ 452,352)
-      public/parts/mouth.png                     (80x60  @ 515,510)
+출력  public/parts/stage2-<hash>/{eyes_*,mouth}.png 및 public/parts/manifest.json
 재현   python3 scripts/wo3/stage2_parts.py
 """
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cv2
 import numpy as np
@@ -35,10 +38,14 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 ASSETS = os.path.join(ROOT, 'assets', 'wo-0003')
 GEN = os.path.join(ASSETS, 'gen')
 PARTS = os.path.join(ROOT, 'public', 'parts')
-WORK = '/workspace/tmp/pk23s2'
+WORK = os.path.join(ROOT, 'work', 'stage2')
 os.makedirs(WORK, exist_ok=True)
 
-MAN = json.load(open(os.path.join(PARTS, 'manifest.json')))
+MANIFEST = Path(PARTS, 'manifest.json')
+MAN = json.loads(MANIFEST.read_text(encoding='utf-8'))
+cv2.setNumThreads(1)
+cv2.ocl.setUseOpenCL(False)
+GENERATED = {}
 # 1단계에서 승인된 민얼굴 베이스 — 이제 정식 파츠 이름으로 들어가 있다
 BLANK = {'head': 'parts/head.png',
          'hair_front': 'parts/hair_front.png',
@@ -59,7 +66,7 @@ H, W = M.shape[:2]
 base = np.zeros((H, W, 3), np.float32)
 hair_a = np.zeros((H, W), np.float32)
 for L in MAN['layers']:
-    if L['name'] == 'eyes':
+    if L['name'] in ('eyes', 'mouth'):
         continue
     src = BLANK.get(L['name'], L['src'])
     im = rgba('public/' + src)
@@ -105,11 +112,11 @@ def border_ramp(h, w, px=1.5):
 
 
 def save_part(name, rgba_img):
-    p = os.path.join(PARTS, name + '.png')
     rgba_img = rgba_img.copy()
     rgba_img[:, :, 3] *= border_ramp(rgba_img.shape[0], rgba_img.shape[1])
-    Image.fromarray(np.clip(rgba_img, 0, 255).astype(np.uint8), 'RGBA').save(p, optimize=True)
-    return p
+    data = io.BytesIO()
+    Image.fromarray(np.clip(rgba_img, 0, 255).astype(np.uint8)).save(data, format='PNG', optimize=True)
+    GENERATED[name] = data.getvalue()
 
 
 # ------------------------------------------------------------------ open (마스터)
@@ -197,9 +204,8 @@ def composite_state(state):
     order_hair = [L for L in MAN['layers'] if L['name'] in ('hair_side', 'hair_front', 'foreground')]
     canvas = np.zeros((H, W, 3), np.float32)
 
-    def put(srcpath, rect):
+    def put(im, rect):
         nonlocal canvas
-        im = rgba('public/' + srcpath)
         x, y = rect[0], rect[1]
         layer = np.zeros((H, W, 4), np.float32)
         layer[y:y + im.shape[0], x:x + im.shape[1]] = im
@@ -207,11 +213,12 @@ def composite_state(state):
         canvas = layer[:, :, :3] * a + canvas * (1 - a)
 
     for L in order_heads:
-        put(L['src'], L['rect'])
-    put(f'parts/eyes_{state}.png', EYE_RECT)
-    put('parts/mouth.png', MOUTH_RECT)
+        put(rgba('public/' + L['src']), L['rect'])
+    for name, rect in ((f'eyes_{state}', EYE_RECT), ('mouth', MOUTH_RECT)):
+        with Image.open(io.BytesIO(GENERATED[name])) as image:
+            put(np.array(image, np.float32), rect)
     for L in order_hair:
-        put(L['src'], L['rect'])
+        put(rgba('public/' + L['src']), L['rect'])
     return np.clip(canvas, 0, 255)
 
 
@@ -239,4 +246,106 @@ cv2.imwrite(os.path.join(WORK, 'states_row.png'),
 
 json.dump({'eye_rect': EYE_RECT, 'mouth_rect': MOUTH_RECT, 'states': reports},
           open(os.path.join(WORK, 'stage2_report.json'), 'w'), ensure_ascii=False, indent=1)
-print('done')
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def asset_entry(data, rect, layer, require_rgba=False):
+    x, y, w, h = rect
+    if not (0 <= x < x + w <= W and 0 <= y < y + h <= H):
+        raise ValueError(f'{layer}: outside stage: {rect}')
+    with Image.open(io.BytesIO(data)) as image:
+        if image.format != 'PNG' or image.size != (w, h):
+            raise ValueError(f'{layer}: invalid PNG or dimensions: {image.size}')
+        if require_rgba and image.mode != 'RGBA':
+            raise ValueError(f'{layer}: generated PNG must contain RGBA channels')
+        pixels = image.convert('RGBA')
+        alpha_min, alpha_max = pixels.getchannel('A').getextrema()
+        if alpha_max == 0 or (layer != 'background' and alpha_min == 255):
+            raise ValueError(f'{layer}: unexpected alpha range: {alpha_min}, {alpha_max}')
+        return {
+            'layer': layer, 'rect': list(rect), 'pngMode': image.mode,
+            'alphaRange': [alpha_min, alpha_max],
+            'sha256': sha(data), 'rgbaSha256': sha(pixels.tobytes()),
+        }
+
+
+def publish():
+    if (MAN['stage']['w'], MAN['stage']['h']) != (W, H):
+        raise ValueError('Approved master dimensions do not match the stage')
+    generation = sha(b''.join(GENERATED[name] for name in sorted(GENERATED)))
+    directory = f'stage2-{generation}'
+    eyes = {state: f'parts/{directory}/eyes_{state}.png' for state in ('open', 'half', 'closed')}
+    mouth = f'parts/{directory}/mouth.png'
+    order = ['background', 'hair_back', 'body', 'head', 'eyes', 'mouth',
+             'hair_side', 'hair_front', 'foreground']
+    existing = {layer['name']: layer for layer in MAN['layers']}
+    if len(existing) != len(MAN['layers']) or set(existing) - set(order):
+        raise ValueError('Invalid or duplicate layer names')
+    existing['eyes'] = {**existing.get('eyes', {}), 'name': 'eyes', 'src': eyes['open'],
+                        'states': eyes, 'rect': EYE_RECT, 'sway': 0}
+    existing['mouth'] = {**existing.get('mouth', {}), 'name': 'mouth', 'src': mouth,
+                         'rect': MOUTH_RECT, 'sway': 0}
+    assets = {}
+    sources = [Path(ASSETS, 'master.png'), Path(ROOT, 'public', MAN['reference'])]
+    sources.extend(Path(GEN, plate) for plate in PLATE.values())
+    layers = []
+    for z, name in enumerate(order):
+        layer = existing[name]
+        fixed = name in ('background', 'foreground')
+        hair_weight = min(float(layer['sway']), 0.55) if name.startswith('hair_') else 0
+        layer.update(z=z, motion={'breath': int(not fixed), 'hair': hair_weight})
+        layers.append(layer)
+        for path in layer.get('states', {'default': layer['src']}).values():
+            generated = name in ('eyes', 'mouth')
+            if generated:
+                data = GENERATED[Path(path).stem]
+            else:
+                source = Path(ROOT, 'public', path)
+                sources.append(source)
+                data = source.read_bytes()
+            assets[path] = asset_entry(data, layer['rect'], name, require_rgba=generated)
+
+    script = Path(__file__)
+    manifest = {**MAN, 'eyeStates': eyes, 'layers': layers, 'assets': assets,
+                'pipeline': 'WO-0005 · B master · Stage 2 independent eyes and mouth',
+                'generation': {
+                    'sources': {str(path.resolve().relative_to(Path(ROOT))): sha(path.read_bytes())
+                                for path in sources},
+                    'script': str(script.resolve().relative_to(Path(ROOT))),
+                    'scriptSha256': sha(script.read_bytes()),
+                    'configuration': {
+                        'openAlpha': [4.0, 5.0], 'mouthAlpha': [0.8, 1.2],
+                        'ecc': {'motion': 'affine', 'iterations': 400, 'epsilon': 1e-8},
+                        'png': {'mode': 'RGBA', 'optimize': True},
+                        'workers': 1, 'opencl': False,
+                        'eyeRect': list(EYE_RECT), 'mouthRect': list(MOUTH_RECT),
+                    },
+                    'versions': {'opencv': cv2.__version__, 'numpy': np.__version__,
+                                 'pillow': Image.__version__},
+                }}
+    encoded = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
+    target = Path(PARTS, directory)
+    with TemporaryDirectory(prefix='.stage2-', dir=PARTS) as temp:
+        workspace = Path(temp)
+        staged = workspace / directory
+        staged.mkdir()
+        for name, data in GENERATED.items():
+            (staged / f'{name}.png').write_bytes(data)
+        try:
+            staged.rename(target)
+        except OSError:
+            if not target.is_dir():
+                raise
+        # Publish the manifest only after its complete immutable generation exists.
+        for name, data in GENERATED.items():
+            if (target / f'{name}.png').read_bytes() != data:
+                raise ValueError(f'Generation already exists with different content: {name}')
+        if MANIFEST.read_bytes() != encoded:
+            candidate = workspace / 'manifest.json'
+            candidate.write_bytes(encoded)
+            candidate.replace(MANIFEST)
+    print(f'Published {directory}: {len(assets)} verified PNGs; manifest SHA-256 {sha(encoded)}')
+
+
+publish()

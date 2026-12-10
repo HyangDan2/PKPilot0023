@@ -1,9 +1,8 @@
 /**
  * PKPilot0023 — WO-0002 idle renderer.
  *
- * Every part is one texture drawn as a deformed grid mesh.  All layers share one
- * displacement field, so the parts that come from the same painting stay exactly
- * registered while they move:
+ * Every part is one texture drawn on a grid mesh. Character layers share
+ * a breathing field, while scenery is drawn with zero displacement:
  *   - breathing : chest centred expansion, the waist is pinned, the head follows
  *   - hair sway : travelling wave pinned at the crown, weighted per layer
  *                 (hair_side > hair_front > hair_back > head)
@@ -17,6 +16,7 @@ export type LayerDef = {
   rect: [number, number, number, number];
   z: number;
   sway: number;
+  motion?: { breath: number; hair: number };
   states?: Record<string, string>;
 };
 
@@ -41,19 +41,18 @@ const VERT = `#version 300 es
 precision highp float;
 in vec2 aPos;
 in vec2 aUV;
-in float aSway;
 uniform vec2 uView;
 uniform vec2 uOrigin;
 uniform float uScale;
 uniform float uCenterX;
 uniform float uCrownY;
-uniform float uChestY;
 uniform float uBreathY;
 uniform float uTime;
 uniform float uBreath;
 uniform float uHair;
 uniform float uSway;
 uniform float uSeed;
+uniform float uFaceMotion;
 out vec2 vUV;
 
 void main() {
@@ -61,17 +60,21 @@ void main() {
 
   /* ---- breathing: chest expansion, waist pinned, head follows ---- */
   float yn = clamp((p.y - uBreathY) / 1180.0, 0.0, 1.0);
-  float chest = exp(-pow((yn - 0.60) / 0.26, 2.0));
-  float headW = exp(-pow((yn - 0.16) / 0.20, 2.0));
+  float chestOffset = (yn - 0.53) / 0.23;
+  float chest = exp(-chestOffset * chestOffset)
+      * smoothstep(0.35, 0.48, yn) * (1.0 - smoothstep(0.72, 0.94, yn));
+  float anchor = 1.0 - smoothstep(630.0, 920.0, aPos.y);
+  float headW = mix(anchor, 1.0, uFaceMotion);
   float ph = uTime * (6.2831853 / 4.6);
   float s = sin(ph);
   float breath = uBreath;
+  chest *= 1.0 - uFaceMotion;
 
   p.x = uCenterX + (p.x - uCenterX) * (1.0 + 0.010 * breath * chest * s);
   p.y -= 2.0 * breath * chest * s + 1.6 * breath * headW * sin(ph - 0.6);
 
   /* ---- hair sway: travelling wave, zero at the crown ---- */
-  float w = aSway * uSway;
+  float w = uSway;
   float d = max(0.0, p.y - uCrownY);
   float fall = clamp(d / 1050.0, 0.0, 1.0);
   float ph2 = uTime * 1.35 - d * 0.0042 + uSeed;
@@ -159,7 +162,7 @@ export class IdleScene {
     }
     this.program = p;
     gl.useProgram(p);
-    for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uChestY', 'uBreathY',
+    for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
       'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
@@ -245,7 +248,6 @@ export class IdleScene {
 
     const pos: number[] = [];
     const uv: number[] = [];
-    const sw: number[] = [];
     for (let j = 0; j <= segY; j++) {
       const v = j / segY;
       const y = ry + rh * v;
@@ -253,7 +255,6 @@ export class IdleScene {
         const u = i / segX;
         pos.push(rx + rw * u, y);
         uv.push(u, v);
-        sw.push(layer.def.sway);
       }
     }
     const idx: number[] = [];
@@ -275,7 +276,6 @@ export class IdleScene {
     };
     mk(pos, 2, gl.getAttribLocation(this.program, 'aPos'));
     mk(uv, 2, gl.getAttribLocation(this.program, 'aUV'));
-    mk(sw, 1, gl.getAttribLocation(this.program, 'aSway'));
     const ib = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
@@ -314,10 +314,8 @@ export class IdleScene {
     gl.uniform1f(this.loc.uScale!, this.scale);
     gl.uniform1f(this.loc.uCenterX!, this.manifest.stage.w * 0.5);
     gl.uniform1f(this.loc.uCrownY!, this.manifest.crownY);
-    gl.uniform1f(this.loc.uChestY!, this.manifest.stage.h * 0.56);
     gl.uniform1f(this.loc.uBreathY!, this.manifest.stage.h * 0.10);
     gl.uniform1f(this.loc.uTime!, this.time);
-    gl.uniform1f(this.loc.uBreath!, this.breath);
     gl.uniform1f(this.loc.uHair!, this.hair);
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
@@ -326,7 +324,12 @@ export class IdleScene {
       gl.bindVertexArray(layer.vao);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, layer.texes?.[this.eyeState] ?? layer.tex);
-      gl.uniform1f(this.loc.uSway!, layer.def.sway);
+      const { name, motion, sway } = layer.def;
+      const staticLayer = name === 'background' || name === 'foreground';
+      const faceLayer = name === 'head' || name === 'eyes' || name === 'mouth';
+      gl.uniform1f(this.loc.uFaceMotion!, Number(faceLayer));
+      gl.uniform1f(this.loc.uBreath!, this.breath * (motion?.breath ?? Number(!staticLayer)));
+      gl.uniform1f(this.loc.uSway!, motion?.hair ?? (staticLayer || faceLayer ? 0 : sway));
       gl.uniform1f(this.loc.uSeed!, layer.seed);
       gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
     }
@@ -344,6 +347,7 @@ export class IdleScene {
       }
       this.prevNow = now;
       if (!this.paused) this.time += dt;
+      this.onFrame?.(this.time);
       const t0 = performance.now();
       this.draw();
       const t1 = performance.now();
@@ -351,7 +355,6 @@ export class IdleScene {
         this.drawMs.push(t1 - t0);
         if (this.drawMs.length > 1200) this.drawMs.shift();
       }
-      this.onFrame?.(this.time);
     };
     this.raf = requestAnimationFrame(loop);
   }
