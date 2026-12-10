@@ -28,9 +28,9 @@
     ]
   },
   "eyeStates": {
-    "open": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png",
-    "half": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png",
-    "closed": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png"
+    "open": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png",
+    "half": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_half.png",
+    "closed": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_closed.png"
   },
   "reference": "master/b.png",
   "pipeline": "WO-0005 · B master · Stage 2 independent eyes and mouth",
@@ -113,7 +113,7 @@
     },
     {
       "name": "eyes",
-      "src": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png",
+      "src": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png",
       "rect": [
         452,
         352,
@@ -123,9 +123,9 @@
       "z": 4,
       "sway": 0,
       "states": {
-        "open": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png",
-        "half": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png",
-        "closed": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png"
+        "open": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png",
+        "half": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_half.png",
+        "closed": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_closed.png"
       },
       "note": "눈 3상태(open/half/closed) — 민얼굴 위에 얹는 독립 그림층, 같은 rect에서 텍스처 스왑",
       "method": "open = 승인 마스터 원본 픽셀, half/closed = 마스터 계열 생성본(ECC 재정합)에서 뽑은 눈꺼풀·속눈썹 획만. 피부·머리카락은 넣지 않는다",
@@ -138,7 +138,7 @@
     },
     {
       "name": "mouth",
-      "src": "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/mouth.png",
+      "src": "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/mouth.png",
       "rect": [
         507,
         500,
@@ -279,7 +279,7 @@
       "sha256": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
       "rgbaSha256": "993ee56781d38ec2155db4e2313eaec75a2219388423ef536ff005a0dd8844b7"
     },
-    "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png": {
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png": {
       "layer": "eyes",
       "rect": [
         452,
@@ -295,7 +295,7 @@
       "sha256": "b0083010f24a5980631cae972927d7bf077b49462b87f643f3c0320a19f79ec3",
       "rgbaSha256": "8269ada9f22b95fac5b995634baea4e148d648107e7e5c6291a9a13664bc3ddd"
     },
-    "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png": {
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_half.png": {
       "layer": "eyes",
       "rect": [
         452,
@@ -308,10 +308,10 @@
         0,
         255
       ],
-      "sha256": "b2ccbe2436abfa0fe07e20283becec7449320b7e61c5699e5783224d211fb8e9",
-      "rgbaSha256": "01c263c19bb32cdf4302b48d134cf21d84ea5c6d58e7e0c82cdfd043d3d38675"
+      "sha256": "7916b8533ef8ac808c0da735ae4ecc2b02fae57a17ddfb53e65ffdeb1ab137f1",
+      "rgbaSha256": "5790461d0133f879350545aaf7b15ddfa44d6ea044aaddadb440caf43652fe0a"
     },
-    "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png": {
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_closed.png": {
       "layer": "eyes",
       "rect": [
         452,
@@ -324,10 +324,10 @@
         0,
         255
       ],
-      "sha256": "4896d2bbe7adf484eeee2afa922cf3b1c47b7df3767ccaff5cb1824f3af70cfb",
-      "rgbaSha256": "1bbed78bb74fb0b5a0d23341dbb48025b7fc61425cccaef6d9368d3952fead52"
+      "sha256": "03d36332db624691d7f30ce98d1de5f493b6a940085c5f059c43153f02165ca4",
+      "rgbaSha256": "35ca587bf7d90b92f8ca34226485fd9cd5986024d9ac13064301d3bb60accc9c"
     },
-    "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/mouth.png": {
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/mouth.png": {
       "layer": "mouth",
       "rect": [
         507,
@@ -407,7 +407,7 @@
       "public/parts/foreground.png": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a"
     },
     "script": "scripts/wo3/stage2_parts.py",
-    "scriptSha256": "fb29a28b2036ec0ad8a8eefdd1e542c541d31ecba7883f115ebaaa32e53d7193",
+    "scriptSha256": "ee77d36fa99aab823a607da0f4c6b3cb3295b0ed29c7be9d546e21da172b9a81",
     "configuration": {
       "openAlpha": [
         4.0,
@@ -439,6 +439,36 @@
         500,
         96,
         74
+      ],
+      "sharedOuterHairPolygon": [
+        [
+          705,
+          499
+        ],
+        [
+          712,
+          501
+        ],
+        [
+          711,
+          515
+        ],
+        [
+          707,
+          532
+        ],
+        [
+          699,
+          537
+        ],
+        [
+          695,
+          530
+        ],
+        [
+          700,
+          516
+        ]
       ]
     },
     "versions": {

@@ -1,0 +1,56 @@
+{
+  "A": [
+    {
+      "strength": 0.5,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "strength": 1,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    }
+  ],
+  "B": [
+    {
+      "strength": 0.62,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "strength": 1,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    }
+  ],
+  "C": [
+    {
+      "strength": 0.74,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "strength": 1,
+      "barHandAcrossPhasesChangedPixels": 0,
+      "strandCoreOpenVsClosedChangedPixels": [
+        0,
+        0
+      ]
+    }
+  ]
+}

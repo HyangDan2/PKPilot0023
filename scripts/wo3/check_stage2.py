@@ -80,8 +80,9 @@ def main():
         for name in ('assets/wo-0003', 'public', 'scripts/wo3'):
             shutil.copytree(ROOT / name, root / name)
         # Use the current rig metadata with the legacy PNG paths as the previous publication.
-        candidate = next((root / 'public/parts').glob('stage2-*'))
         previous = json.loads((root / MANIFEST).read_bytes())
+        mouth = next(layer for layer in previous['layers'] if layer['name'] == 'mouth')
+        candidate = (root / 'public' / mouth['src']).parent
         for layer in previous['layers']:
             if layer['name'] == 'eyes':
                 layer['states'] = {state: f'parts/eyes_{state}.png' for state in layer['states']}

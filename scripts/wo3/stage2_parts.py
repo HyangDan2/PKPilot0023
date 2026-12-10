@@ -32,7 +32,7 @@ from tempfile import TemporaryDirectory
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ASSETS = os.path.join(ROOT, 'assets', 'wo-0003')
@@ -53,6 +53,10 @@ BLANK = {'head': 'parts/head.png',
 
 EYE_RECT = (452, 352, 292, 200)
 MOUTH_RECT = (507, 500, 96, 74)
+# Approved Open contains a narrow strand missing from the rebuilt hair/head overlap.
+# Preserve its exact RGBA in all eye states, away from the moving outer lashes.
+RIGHT_HAIR_PATCH = [(705, 499), (712, 501), (711, 515), (707, 532),
+                    (699, 537), (695, 530), (700, 516)]
 
 
 def rgba(path):
@@ -125,6 +129,9 @@ a_open = band_alpha(d_open, 4.0, 5.0)
 a_open[mouth_zone] = 0.0
 open_rgba = np.dstack([M[by:by + bh, bx:bx + bw], a_open * 255.0])
 save_part('eyes_open', open_rgba)
+patch = Image.new('1', (bw, bh))
+ImageDraw.Draw(patch).polygon([(x - bx, y - by) for x, y in RIGHT_HAIR_PATCH], fill=1)
+right_hair = np.asarray(patch)
 print(f'open   : alpha>0 {int((a_open > 0.02).sum())} px, full {int((a_open > 0.98).sum())}')
 
 # 눈 그림이 있을 수 있는 자리: open 파츠(마스터 원본)의 실제 눈·속눈썹 영역을 넓혀 둔 것.
@@ -185,6 +192,7 @@ for st, fn in PLATE.items():
     a *= (eye_area > 0)
     a[mouth_zone] = 0.0
     rgba_img = np.dstack([Pn, a * 255.0])
+    rgba_img[right_hair] = open_rgba[right_hair]
     save_part('eyes_' + st, rgba_img)
     reports[st] = {'ecc': float(cc), 'warp': warp.tolist(),
                    'alpha_px': int((a > 0.02).sum()), 'full_px': int((a > 0.98).sum())}
@@ -320,6 +328,7 @@ def publish():
                         'png': {'mode': 'RGBA', 'optimize': True},
                         'workers': 1, 'opencl': False,
                         'eyeRect': list(EYE_RECT), 'mouthRect': list(MOUTH_RECT),
+                        'sharedOuterHairPolygon': RIGHT_HAIR_PATCH,
                     },
                     'versions': {'opencv': cv2.__version__, 'numpy': np.__version__,
                                  'pillow': Image.__version__},
