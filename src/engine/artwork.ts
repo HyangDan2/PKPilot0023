@@ -37,7 +37,8 @@ export type Articulation = {
     preferred: number;
     left: Pulse;
     right: Pulse;
-    nod: Pulse;
+    neckBlend: Pair;
+    neckAttachments: Rect[];
   };
   arm: {
     elbow: Pair;
@@ -50,6 +51,7 @@ export type Articulation = {
     lift: Pulse;
     lower: Pulse;
     wristCue: Pulse;
+    backgroundRepair: { layer: string; src: string; roi: Rect; sha256: string; rgbaSha256: string };
   };
 };
 
@@ -234,16 +236,34 @@ function validate(data: unknown): Manifest {
     const bridge = tuple(head.bridgeX, 4, 'head.bridgeX');
     requireValid(bridge.every((v, i) => !i || v > bridge[i - 1]), 'head.bridgeX must increase');
     range(head.bridgeY, 'head.bridgeY');
+    range(head.neckBlend, 'head.neckBlend');
+    requireValid(Array.isArray(head.neckAttachments), 'head.neckAttachments must be an array');
+    for (const item of head.neckAttachments) {
+      const [x, y, rx, ry] = tuple(item, 4, 'neck attachment');
+      requireValid(rx > 0 && ry > 0 && x >= 0 && y >= 0 && x <= w && y <= h, 'neck attachment is invalid');
+    }
     requireValid(rig.gesture, 'arm articulation needs a gesture layer');
     for (const key of ['elbow', 'wrist']) tuple(arm[key], 2, `arm.${key}`);
     for (const key of ['reachX', 'reachY', 'wristY']) range(arm[key], `arm.${key}`);
+    const repair = record(arm.backgroundRepair, 'arm.backgroundRepair');
+    const repairLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === repair.layer);
+    requireValid(repairLayer, 'arm background repair layer is missing');
+    const repairMotion = record(repairLayer.motion, 'repair layer motion');
+    requireValid(repairMotion.breath === 0 && repairMotion.hair === 0, 'arm background repair requires a static layer');
+    assetPath(repair.src, 'arm.backgroundRepair.src');
+    const [x0, y0, x1, y1] = tuple(repair.roi, 4, 'arm.backgroundRepair.roi');
+    requireValid(x0 >= 0 && x1 <= w && x0 < x1 && y0 >= 0 && y1 <= h && y0 < y1, 'arm repair ROI is invalid');
+    for (const key of ['sha256', 'rgbaSha256']) {
+      const hash = repair[key];
+      requireValid(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), `arm repair ${key} is invalid`);
+    }
     for (const [config, key, max] of [[head, 'degrees', 12], [arm, 'scales', 3]] as const) {
       const values = config[key];
       requireValid(Array.isArray(values) && values.length && values.includes(config.preferred),
         `${key} candidates or preferred range is invalid`);
       values.forEach(v => number(v, key, Number.MIN_VALUE, max));
     }
-    for (const [config, keys] of [[head, ['left', 'right', 'nod']], [arm, ['lift', 'lower', 'wristCue']]] as const) {
+    for (const [config, keys] of [[head, ['left', 'right']], [arm, ['lift', 'lower', 'wristCue']]] as const) {
       for (const key of keys) {
         const [, start, rise, hold, fall] = tuple(config[key], 5, key);
         requireValid(start >= 0 && rise > 0 && hold >= 0 && fall > 0, `${key} timing is invalid`);
@@ -294,6 +314,8 @@ export async function loadArtwork(root: URL, manifestPath: string): Promise<Artw
     const layer = manifest.layers.find(l => l.name === gesture.layer)!;
     for (const path of gesture.pieces) add(path, layer.rect);
   }
+  const repair = manifest.rig.articulation?.arm.backgroundRepair;
+  if (repair) add(repair.src, manifest.layers.find(l => l.name === repair.layer)!.rect);
   if (!required.has(manifest.reference)) required.set(manifest.reference, undefined);
 
   const entries = await Promise.all([...required].map(async ([path, size]) => {

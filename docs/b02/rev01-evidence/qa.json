@@ -1,0 +1,570 @@
+{
+  "geometry": {
+    "4": [
+      {
+        "ratioDeltaPercent": {
+          "eye_span": -0.149,
+          "nose_to_eye": 0.171,
+          "mouth_to_nose": 0.831,
+          "face_width_proxy": 0.269,
+          "face_height_proxy": 0.221,
+          "jaw_to_ear": 0.067,
+          "root_to_clasp": -0.474
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.22,
+          "hair_root": 0.35,
+          "crown_clasp": 0.08,
+          "neck_cup_left": 0.14,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      },
+      {
+        "ratioDeltaPercent": {
+          "eye_span": -0.014,
+          "nose_to_eye": -0.092,
+          "mouth_to_nose": -1.369,
+          "face_width_proxy": -0.256,
+          "face_height_proxy": -0.213,
+          "jaw_to_ear": 0.09,
+          "root_to_clasp": 0.36
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.17,
+          "hair_root": 0.24,
+          "crown_clasp": 0.07,
+          "neck_cup_left": 0.23,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      }
+    ],
+    "6": [
+      {
+        "ratioDeltaPercent": {
+          "eye_span": -0.228,
+          "nose_to_eye": 0.168,
+          "mouth_to_nose": 1.514,
+          "face_width_proxy": 0.393,
+          "face_height_proxy": 0.352,
+          "jaw_to_ear": 0.025,
+          "root_to_clasp": -0.649
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.31,
+          "hair_root": 0.48,
+          "crown_clasp": 0.07,
+          "neck_cup_left": 0.21,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      },
+      {
+        "ratioDeltaPercent": {
+          "eye_span": -0.043,
+          "nose_to_eye": -0.17,
+          "mouth_to_nose": -2.016,
+          "face_width_proxy": -0.394,
+          "face_height_proxy": -0.31,
+          "jaw_to_ear": 0.11,
+          "root_to_clasp": 0.511
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.32,
+          "hair_root": 0.39,
+          "crown_clasp": 0.06,
+          "neck_cup_left": 0.4,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      }
+    ],
+    "8": [
+      {
+        "ratioDeltaPercent": {
+          "eye_span": -0.3,
+          "nose_to_eye": 0.433,
+          "mouth_to_nose": 2.637,
+          "face_width_proxy": 0.714,
+          "face_height_proxy": 0.484,
+          "jaw_to_ear": -0.031,
+          "root_to_clasp": -0.842
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.38,
+          "hair_root": 0.64,
+          "crown_clasp": 0.06,
+          "neck_cup_left": 0.27,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      },
+      {
+        "ratioDeltaPercent": {
+          "eye_span": 0.056,
+          "nose_to_eye": -0.336,
+          "mouth_to_nose": -2.68,
+          "face_width_proxy": -0.537,
+          "face_height_proxy": -0.341,
+          "jaw_to_ear": 0.16,
+          "root_to_clasp": 0.756
+        },
+        "attachmentResidualScreenPx": {
+          "ear_edge": 0.4,
+          "hair_root": 0.59,
+          "crown_clasp": 0.12,
+          "neck_cup_left": 0.62,
+          "neck_cup_right": 0.0,
+          "necklace": 0.0
+        },
+        "stageLandmarks": {
+          "eye_left": [
+            521,
+            428
+          ],
+          "eye_right": [
+            640,
+            493
+          ],
+          "nose": [
+            585,
+            499
+          ],
+          "lip": [
+            550,
+            535
+          ],
+          "chin": [
+            555,
+            584
+          ],
+          "ear_edge": [
+            452,
+            467
+          ],
+          "cheek_left": [
+            480,
+            465
+          ],
+          "cheek_right": [
+            672,
+            511
+          ],
+          "face_top": [
+            595,
+            380
+          ],
+          "hair_root": [
+            604,
+            314
+          ],
+          "crown_clasp": [
+            464,
+            263
+          ],
+          "neck_cup_left": [
+            477,
+            614
+          ],
+          "neck_cup_right": [
+            610,
+            657
+          ],
+          "necklace": [
+            562,
+            694
+          ]
+        }
+      }
+    ]
+  },
+  "regression": {
+    "?idle=b01": [
+      0,
+      0,
+      0
+    ],
+    "Profile C": [
+      0,
+      0,
+      0
+    ],
+    "?gesture=1": [
+      0,
+      0,
+      0
+    ],
+    "?expressive=1": [
+      0,
+      0,
+      0
+    ]
+  },
+  "neutral": {
+    "head": {
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnDelta": [
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "idleDelta": 0,
+      "idleDeltaOutsideRepair": 0
+    },
+    "arm": {
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnDelta": [
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "idleDelta": 3097,
+      "idleDeltaOutsideRepair": 0
+    },
+    "both": {
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnDelta": [
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "idleDelta": 3097,
+      "idleDeltaOutsideRepair": 0
+    }
+  },
+  "mobile": {
+    "head": "PASS",
+    "arm": "PASS",
+    "both": "PASS"
+  }
+}

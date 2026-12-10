@@ -39,7 +39,7 @@ async function init(): Promise<void> {
     scene = IdleScene.create(canvas, artwork, {
       gesture: params.get('gesture') === '1',
       expressive: params.get('expressive') === '1',
-      trial: trial === 'head' || trial === 'arm' ? trial : undefined,
+      trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
       range: params.has('range') ? Number(params.get('range')) : undefined,
     });
     blink = createBlink(scene, artwork.manifest.rig.blink);

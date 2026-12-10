@@ -13,44 +13,51 @@ type Layer = {
 const literal = (n: number) => Number.isInteger(n) && !String(n).includes('e') ? `${n}.0` : String(n);
 const pair = (values: readonly number[]) => `vec${values.length}(${values.map(literal).join(', ')})`;
 
-type Trial = 'head' | 'arm';
+type Trial = 'head' | 'arm' | 'both';
 type SceneOptions = { gesture: boolean; expressive: boolean; trial?: Trial; range?: number };
 
 function jointSource(manifest: Manifest, mode?: Trial): string {
   const rig = manifest.rig.articulation;
-  if (mode === 'head' && rig) {
+  if (!rig || !mode) return '';
+  const blocks: string[] = [];
+  if (mode !== 'arm') {
     const h = rig.head;
     const [x0, x1, x2, x3] = h.bridgeX;
     const [y0, y1] = h.bridgeY;
-    return `
-      if (uJointWeight != 0.0) {
+    const [neckStart, neckEnd] = h.neckBlend;
+    const anchors = h.neckAttachments.map(rect => {
+      const center = pair(rect.slice(0, 2));
+      const radius = pair(rect.slice(2));
+      return `weight *= smoothstep(0.85, 1.18, length((aPos - ${center}) / ${radius}));`;
+    }).join('\n');
+    blocks.push(`
+      if (uHeadWeight != 0.0 && uHeadAngle != 0.0) {
         vec2 pivot = ${pair(manifest.pivots[h.pivot])};
-        float weight = uJointWeight;
+        float weight = uHeadWeight * (1.0 - smoothstep(${literal(neckStart)}, ${literal(neckEnd)}, aPos.y));
+        ${anchors}
         if (uBridge != 0.0) {
           weight *= smoothstep(${literal(x0)}, ${literal(x1)}, aPos.x)
             * (1.0 - smoothstep(${literal(x2)}, ${literal(x3)}, aPos.x))
             * (1.0 - smoothstep(${literal(y0)}, ${literal(y1)}, aPos.y));
         }
         vec2 relative = p - pivot;
-        vec2 nod = relative * vec2(1.0, 1.0 + uJoint.y);
-        p += weight * (turn(nod, uJoint.x) - relative);
-      }`;
+        p += turn(relative, uHeadAngle * weight) - relative;
+      }`);
   }
-  if (mode === 'arm' && rig) {
+  if (mode !== 'head') {
     const a = rig.arm;
-    return `
-      if (uJointWeight != 0.0) {
+    blocks.push(`
+      if (uArmWeight != 0.0 && (uArmJoint.x != 0.0 || uArmJoint.y != 0.0)) {
         vec2 wrist = ${pair(a.wrist)};
         vec2 elbow = ${pair(a.elbow)};
         float reach = smoothstep(${literal(a.reachX[0])}, ${literal(a.reachX[1])}, aPos.x)
           * (1.0 - smoothstep(${literal(a.reachY[0])}, ${literal(a.reachY[1])}, aPos.y));
         float distal = 1.0 - smoothstep(${literal(a.wristY[0])}, ${literal(a.wristY[1])}, aPos.y);
-        vec2 distalPose = wrist + turn(p - wrist, uJoint.y * distal);
-        vec2 armPose = elbow + turn(distalPose - elbow, uJoint.x);
-        p += reach * (armPose - p);
-      }`;
+        vec2 distalPose = wrist + turn(p - wrist, uArmJoint.y * distal * reach);
+        p = elbow + turn(distalPose - elbow, uArmJoint.x * reach);
+      }`);
   }
-  return '';
+  return blocks.join('\n');
 }
 
 function vertexSource(manifest: Manifest, mode?: Trial) {
@@ -78,8 +85,10 @@ uniform float uSeed;
 uniform float uFaceMotion;
 uniform float uRaisedArm;
 uniform float uBangFollow;
-${mode ? `uniform vec2 uJoint;
-uniform float uJointWeight;
+${mode ? `uniform float uHeadAngle;
+uniform float uHeadWeight;
+uniform vec2 uArmJoint;
+uniform float uArmWeight;
 uniform float uBridge;
 vec2 turn(vec2 point, float angle) {
   float cs = cos(angle), sn = sin(angle);
@@ -231,7 +240,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uJoint', 'uJointWeight', 'uBridge']) {
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
     gl.uniform1i(this.loc.uTex!, 0);
@@ -252,8 +261,8 @@ export class IdleScene {
     const mode = options.gesture || options.expressive ? undefined : options.trial;
     const articulation = artwork.manifest.rig.articulation;
     let range = 0;
-    if (mode) {
-      if (!articulation) throw new ArtworkError('joint trial is unsupported');
+    if (mode && !articulation) throw new ArtworkError('joint trial is unsupported');
+    if ((mode === 'head' || mode === 'arm') && articulation) {
       const config = articulation[mode];
       range = options.range ?? config.preferred;
       const candidates = mode === 'head' ? articulation.head.degrees : articulation.arm.scales;
@@ -295,7 +304,9 @@ export class IdleScene {
     for (const def of manifest.layers) {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
-      const src = def.states?.['open'] ?? def.src;
+      const repair = this.trial === 'arm' || this.trial === 'both'
+        ? manifest.rig.articulation?.arm.backgroundRepair : undefined;
+      const src = repair?.layer === def.name ? repair.src : def.states?.['open'] ?? def.src;
       const bodyPixels = (this.raisedArm || this.expressive) && gesture?.layer === def.name
         ? this.composePieces(gesture.pieces.map(path => images.get(path)!), def) : null;
       const tex = gl.createTexture()!;
@@ -446,15 +457,18 @@ export class IdleScene {
     const arm = trial ? cue(this.time, trial.arm) : this.raisedArm && gesture
       ? gesture.amplitude * Math.sin(this.time * 2 * Math.PI / gesture.period) : 0;
     const bangs = trial ? cue(this.time, trial.fringe) : 0;
-    const head = this.trial === 'head' ? this.manifest.rig.articulation!.head : undefined;
-    const jointArm = this.trial === 'arm' ? this.manifest.rig.articulation!.arm : undefined;
+    const head = this.trial === 'head' || this.trial === 'both' ? this.manifest.rig.articulation!.head : undefined;
+    const jointArm = this.trial === 'arm' || this.trial === 'both' ? this.manifest.rig.articulation!.arm : undefined;
     if (head) {
-      const tilt = (cue(this.time, head.left) - cue(this.time, head.right)) * this.trialRange * Math.PI / 180;
-      gl.uniform2f(this.loc.uJoint!, tilt, cue(this.time, head.nod));
-    } else if (jointArm && gesture) {
+      const range = this.trial === 'both' ? head.preferred : this.trialRange;
+      const tilt = (cue(this.time, head.left) - cue(this.time, head.right)) * range * Math.PI / 180;
+      gl.uniform1f(this.loc.uHeadAngle!, tilt);
+    }
+    if (jointArm && gesture) {
+      const range = this.trial === 'both' ? jointArm.preferred : this.trialRange;
       const elbow = (cue(this.time, jointArm.lift) + cue(this.time, jointArm.lower))
-        * gesture.amplitude * this.trialRange;
-      gl.uniform2f(this.loc.uJoint!, elbow, cue(this.time, jointArm.wristCue));
+        * gesture.amplitude * range;
+      gl.uniform2f(this.loc.uArmJoint!, elbow, cue(this.time, jointArm.wristCue));
     }
     for (const layer of this.layers) {
       if (layer.def.states && !this.eyeState) continue;
@@ -472,9 +486,10 @@ export class IdleScene {
       if (head) {
         const bridge = name === head.bridgeLayer;
         gl.uniform1f(this.loc.uBridge!, Number(bridge));
-        gl.uniform1f(this.loc.uJointWeight!, Number(bridge || head.layers.includes(name)));
-      } else if (jointArm) {
-        gl.uniform1f(this.loc.uJointWeight!, Number(name === gesture?.layer));
+        gl.uniform1f(this.loc.uHeadWeight!, Number(bridge || head.layers.includes(name)));
+      }
+      if (jointArm) {
+        gl.uniform1f(this.loc.uArmWeight!, Number(name === gesture?.layer));
       }
       gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
     }
