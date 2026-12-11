@@ -1,5 +1,6 @@
 import './style.css';
 import { IdleScene } from './engine/renderer';
+import { secondaryMode } from './engine/secondary';
 import { createBlink } from './engine/blink';
 import { ArtworkError } from './engine/artwork';
 import { loadSelectedArtwork, selectIdle } from './package-selection';
@@ -41,6 +42,8 @@ async function init(): Promise<void> {
       expressive: params.get('expressive') === '1',
       trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
       range: params.has('range') ? Number(params.get('range')) : undefined,
+      secondary: secondaryMode(params.get('gateb')),
+      spring: params.get('spring') ?? undefined,
     });
     blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {

@@ -55,6 +55,19 @@ export type Articulation = {
   };
 };
 
+export type SecondaryRig = {
+  period: number;
+  finger: { layer: string; pivot: Pair; reachX: Pair; ribbonY: Rect; meshBox: Rect; cue: Pulse };
+  hair: {
+    preferred: string;
+    presets: Record<string, { stiffness: number; damping: number; maxOffset: number }>;
+    lever: number;
+    settle: Pair;
+    layers: Record<string, { tip: Pair; weight: number }>;
+    protected: Rect[];
+  };
+};
+
 export type Manifest = {
   schemaVersion: 1;
   characterId: string;
@@ -73,6 +86,7 @@ export type Manifest = {
   };
   rig: {
     articulation?: Articulation;
+    secondary?: SecondaryRig;
     breath: { originY: number; span: number; anchor: Pair; centerX: number;
       chestWidth: number; chestLift: number; headLift: number; period: number };
     hair: { span: number; amplitude: number; phasePerPixel: number };
@@ -268,6 +282,63 @@ function validate(data: unknown): Manifest {
         const [, start, rise, hold, fall] = tuple(config[key], 5, key);
         requireValid(start >= 0 && rise > 0 && hold >= 0 && fall > 0, `${key} timing is invalid`);
       }
+    }
+  }
+  if (rig.secondary !== undefined) {
+    supported.push('fingerTrial', 'hairFollow');
+    requireValid(rig.articulation, 'secondary motion requires articulation');
+    const secondary = record(rig.secondary, 'rig.secondary');
+    const period = number(secondary.period, 'secondary.period', 3, 30);
+    const finger = record(secondary.finger, 'secondary.finger');
+    const gesture = record(rig.gesture, 'rig.gesture');
+    requireValid(finger.layer === gesture.layer, 'finger layer must match the arm layer');
+    const fingerLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === finger.layer)!;
+    const [lx, ly, lw, lh] = tuple(fingerLayer.rect, 4, 'finger layer rectangle');
+    const [x0, y0, x1, y1] = tuple(finger.meshBox, 4, 'finger mesh bounds');
+    requireValid(x0 >= lx && y0 >= ly && x1 <= lx + lw && y1 <= ly + lh
+      && x1 > x0 && y1 > y0 && x1 - x0 <= 128 && y1 - y0 <= 128, 'finger mesh bounds are invalid');
+    const [fx, fy] = tuple(finger.pivot, 2, 'finger pivot');
+    requireValid(fx >= x0 && fx <= x1 && fy >= y0 && fy <= y1, 'finger pivot outside mesh bounds');
+    range(finger.reachX, 'finger.reachX');
+    const ribbon = tuple(finger.ribbonY, 4, 'finger.ribbonY');
+    requireValid(ribbon.every((v,i) => !i || v > ribbon[i - 1]), 'finger ribbon must increase');
+    const [angle, start, rise, hold, fall] = tuple(finger.cue, 5, 'finger cue');
+    requireValid(Math.abs(angle) <= 0.2 && start >= 0 && rise > 0 && fall > 0 && hold >= 0
+      && start + rise + hold + fall <= period, 'finger cue exceeds the joint or loop limits');
+    const hair = record(secondary.hair, 'secondary.hair');
+    const presets = record(hair.presets, 'secondary.hair.presets');
+    requireValid(typeof hair.preferred === 'string' && Object.prototype.hasOwnProperty.call(presets, hair.preferred),
+      'preferred hair spring is missing');
+    for (const [name,item] of Object.entries(presets)) {
+      const spring = record(item, name);
+      number(spring.stiffness, 'spring.stiffness', 1, 300);
+      number(spring.damping, 'spring.damping', 1, 40);
+      number(spring.maxOffset, 'spring.maxOffset', 0, 24);
+    }
+    number(hair.lever, 'secondary.hair.lever', 1, 1000);
+    range(hair.settle, 'secondary.hair.settle');
+    requireValid((hair.settle as Pair)[0] > 0 && (hair.settle as Pair)[1] <= period, 'hair settle exceeds loop');
+    const articulation = record(rig.articulation, 'articulation');
+    const head = record(articulation.head, 'head');
+    const arm = record(articulation.arm, 'arm');
+    for (const [owner, keys] of [[head, ['left', 'right']], [arm, ['lift', 'lower', 'wristCue']]] as const) {
+      for (const key of keys) {
+        const [, start, rise, hold, fall] = tuple(owner[key], 5, key);
+        requireValid(start + rise + hold + fall <= period, `${key} does not settle before the secondary loop ends`);
+      }
+    }
+    const followers = record(hair.layers, 'secondary.hair.layers');
+    requireValid(Object.keys(followers).length > 0, 'hair follow layers are missing');
+    for (const [name,item] of Object.entries(followers)) {
+      requireValid((head.layers as string[]).includes(name), 'hair follow layer must be attached to head');
+      const layer = record(item, name);
+      range(layer.tip, `${name}.tip`);
+      number(layer.weight, `${name}.weight`, 0, 1);
+    }
+    requireValid(Array.isArray(hair.protected) && hair.protected.length <= 16, 'hair protection is invalid');
+    for (const region of hair.protected) {
+      const [x, y, rx, ry] = tuple(region, 4, 'hair protection region');
+      requireValid(x >= 0 && x <= w && y >= 0 && y <= h && rx > 0 && ry > 0, 'hair protection region is invalid');
     }
   }
   requireValid(Array.isArray(m.capabilities) && m.capabilities.length === supported.length

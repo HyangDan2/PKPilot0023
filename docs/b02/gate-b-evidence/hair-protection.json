@@ -1,0 +1,62 @@
+{
+  "protected": {
+    "left": {
+      "open": {
+        "hf01": 0,
+        "neck": 0
+      },
+      "half": {
+        "hf01": 0,
+        "neck": 0
+      },
+      "closed": {
+        "hf01": 0,
+        "neck": 0
+      }
+    },
+    "right": {
+      "open": {
+        "hf01": 0,
+        "neck": 0
+      },
+      "half": {
+        "hf01": 0,
+        "neck": 0
+      },
+      "closed": {
+        "hf01": 0,
+        "neck": 0
+      }
+    }
+  },
+  "tipRender": [
+    {
+      "time": 2.8,
+      "delta_gt_2": 0
+    },
+    {
+      "time": 2.85,
+      "delta_gt_2": 512
+    },
+    {
+      "time": 2.9,
+      "delta_gt_2": 1471
+    },
+    {
+      "time": 3.0,
+      "delta_gt_2": 2519
+    },
+    {
+      "time": 7.2,
+      "delta_gt_2": 574
+    },
+    {
+      "time": 7.5,
+      "delta_gt_2": 947
+    },
+    {
+      "time": 7.8,
+      "delta_gt_2": 88
+    }
+  ]
+}

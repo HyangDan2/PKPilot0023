@@ -8,7 +8,9 @@
     "gesture",
     "expressive",
     "headTrial",
-    "armTrial"
+    "armTrial",
+    "fingerTrial",
+    "hairFollow"
   ],
   "stage": {
     "w": 1086,
@@ -764,6 +766,102 @@
           "rgbaSha256": "9ff360702317755763d463f7d658044c09825cb075ff4aa633429f57f96a1941",
           "changedPixels": 29656
         }
+      }
+    },
+    "secondary": {
+      "period": 10,
+      "finger": {
+        "layer": "body",
+        "pivot": [
+          989,
+          831
+        ],
+        "reachX": [
+          946,
+          985
+        ],
+        "ribbonY": [
+          818,
+          825,
+          834,
+          841
+        ],
+        "meshBox": [
+          930,
+          810,
+          1003,
+          850
+        ],
+        "cue": [
+          0.065,
+          4.1,
+          0.43,
+          0.38,
+          0.7
+        ]
+      },
+      "hair": {
+        "preferred": "damped",
+        "presets": {
+          "damped": {
+            "stiffness": 42,
+            "damping": 9,
+            "maxOffset": 5.5
+          },
+          "quick": {
+            "stiffness": 77,
+            "damping": 15,
+            "maxOffset": 4.5
+          }
+        },
+        "lever": 215,
+        "settle": [
+          8.3,
+          9.6
+        ],
+        "layers": {
+          "hair_front": {
+            "tip": [
+              350,
+              455
+            ],
+            "weight": 0.42
+          },
+          "hair_side": {
+            "tip": [
+              456,
+              710
+            ],
+            "weight": 1
+          },
+          "hair_back": {
+            "tip": [
+              395,
+              810
+            ],
+            "weight": 0.78
+          }
+        },
+        "protected": [
+          [
+            705,
+            519,
+            36,
+            50
+          ],
+          [
+            477,
+            604,
+            35,
+            43
+          ],
+          [
+            610,
+            657,
+            52,
+            52
+          ]
+        ]
       }
     }
   },
