@@ -1,4 +1,4 @@
-import { ArtworkError, loadArtwork } from './engine/artwork';
+import { ArtworkError, loadArtwork, naturalRig } from './engine/artwork';
 
 export function loadSelectedArtwork() {
   const selected = new URLSearchParams(location.search).get('package');
@@ -22,11 +22,12 @@ export function selectIdle(artwork: Awaited<ReturnType<typeof loadSelectedArtwor
   const profile = params.get('idle') === 'b01' || params.get('gesture') === '1'
     || params.get('expressive') === '1' ? undefined : manifest.idleProfile;
   if (!profile) return { artwork, strength: 0.5 };
+  const rig = params.get('idle') === 'natural' ? naturalRig(manifest) : manifest.rig;
   return {
     strength: profile.strength,
     artwork: { ...artwork, manifest: { ...manifest,
-      rig: { ...manifest.rig, breath: { ...manifest.rig.breath, ...profile.breath },
-        hair: { ...manifest.rig.hair, span: profile.hairSpan } },
+      rig: { ...rig, breath: { ...rig.breath, ...profile.breath },
+        hair: { ...rig.hair, span: profile.hairSpan } },
       layers: manifest.layers.map(layer => ({ ...layer, motion: { ...layer.motion,
         hair: profile.hairWeights[layer.name] ?? layer.motion.hair } })),
     } },

@@ -41,7 +41,7 @@
   "layers": [
     {
       "name": "background",
-      "src": "parts/background.png",
+      "src": "parts/b02-resume/background.png",
       "rect": [
         0,
         0,
@@ -60,7 +60,7 @@
     },
     {
       "name": "hair_back",
-      "src": "parts/hair_back.png",
+      "src": "parts/b02-resume/hair_back.png",
       "rect": [
         321,
         121,
@@ -79,7 +79,7 @@
     },
     {
       "name": "body",
-      "src": "parts/body.png",
+      "src": "parts/b02-resume/body.png",
       "rect": [
         0,
         512,
@@ -162,7 +162,7 @@
     },
     {
       "name": "hair_side",
-      "src": "parts/hair_side.png",
+      "src": "parts/b02-resume/hair_side.png",
       "rect": [
         281,
         350,
@@ -219,54 +219,6 @@
     }
   ],
   "assets": {
-    "parts/background.png": {
-      "layer": "background",
-      "rect": [
-        0,
-        0,
-        1086,
-        1448
-      ],
-      "pngMode": "P",
-      "alphaRange": [
-        255,
-        255
-      ],
-      "sha256": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
-      "rgbaSha256": "d9060a594a880eb46febcf57efd67a52d9292cdbe906195a12096a121329738e"
-    },
-    "parts/hair_back.png": {
-      "layer": "hair_back",
-      "rect": [
-        321,
-        121,
-        509,
-        825
-      ],
-      "pngMode": "P",
-      "alphaRange": [
-        0,
-        255
-      ],
-      "sha256": "0c1cf1dd99ffab2a5524cbb189855255f0fec29bc588a5212baa97e2faf6067b",
-      "rgbaSha256": "d181f9087b37b9912abbae661c9eac253528387e552f3efab03d79f5d821110c"
-    },
-    "parts/body.png": {
-      "layer": "body",
-      "rect": [
-        0,
-        512,
-        1086,
-        936
-      ],
-      "pngMode": "P",
-      "alphaRange": [
-        0,
-        255
-      ],
-      "sha256": "990b8bf13f6567a0674498c188082b4c328eeea63765eaadae08a1d1baaf4335",
-      "rgbaSha256": "a7123b7a038fbf8f9a7f2de9dcbd3b4403a9be8f121f0cd59f25d509164c1ec2"
-    },
     "parts/head.png": {
       "layer": "head",
       "rect": [
@@ -347,22 +299,6 @@
       "sha256": "7e6cf0a579b3bed23b4ade7e74d942dd2446ae0d527183ef0ee51bdef9b6a101",
       "rgbaSha256": "28d323b8d3accc7c8c270a9d401421a60c887af22261e6b68822d852008b1815"
     },
-    "parts/hair_side.png": {
-      "layer": "hair_side",
-      "rect": [
-        281,
-        350,
-        610,
-        604
-      ],
-      "pngMode": "RGBA",
-      "alphaRange": [
-        0,
-        255
-      ],
-      "sha256": "6b77105c61b8eefb0200a60c6cc461128f4ea905edeaaf44d918e8070fc6d246",
-      "rgbaSha256": "45ac4d3d04b91d42538b7fd86c3ea633d6ceffdef718db449a4c9ed8f0eb2df4"
-    },
     "parts/hair_front.png": {
       "layer": "hair_front",
       "rect": [
@@ -394,6 +330,70 @@
       ],
       "sha256": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a",
       "rgbaSha256": "207faf235b9bdeba856d8f1dddcb408f6b4534451b564acd6c0d5ea8b8d08de1"
+    },
+    "parts/b02-resume/background.png": {
+      "layer": "background",
+      "rect": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        255,
+        255
+      ],
+      "sha256": "eceb82d752c7956d14843421b4c95348ff6f09ed9d02b5a81f709444c72cd3d0",
+      "rgbaSha256": "3994191198ec7d1eaa8437d38c63f5e7a671cba3dcfdc0ce593234400e96d6e6"
+    },
+    "parts/b02-resume/body.png": {
+      "layer": "body",
+      "rect": [
+        0,
+        512,
+        1086,
+        936
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "66efbdf3fce58e62ad5af1c5b13673b0565c1588afaeed70024d6c3ae29fbd67",
+      "rgbaSha256": "d5e54e5c43937bc283990a8493f43ccfc4908ffedf57de0d88af4f2253cd8ffd"
+    },
+    "parts/b02-resume/hair_back.png": {
+      "layer": "hair_back",
+      "rect": [
+        321,
+        121,
+        509,
+        825
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "4e66a40df3c09a46cc4b78da754e64ed746211f357bf3839d4c1d858515e430e",
+      "rgbaSha256": "2762f55bf1bc5f9d24ed69e997b57586473c5639234abe26472357be0ab4f3b0"
+    },
+    "parts/b02-resume/hair_side.png": {
+      "layer": "hair_side",
+      "rect": [
+        281,
+        350,
+        610,
+        604
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "bc809908fd7a9f6e3799506597eee50c20443ef2ab9f31cd145877c44f29fd60",
+      "rgbaSha256": "c155aafe1925e8ee7daa5e9e5e800957abf330c832f78c28bf02aef7ac32b4b4"
     }
   },
   "generation": {
@@ -493,7 +493,11 @@
       "chestWidth": 0.01,
       "chestLift": 2,
       "headLift": 1.6,
-      "period": 4.6
+      "period": 4.6,
+      "faceBlend": [
+        590,
+        655
+      ]
     },
     "hair": {
       "span": 1050,
@@ -522,7 +526,7 @@
     "gesture": {
       "layer": "body",
       "pieces": [
-        "parts/raised-arm/body-without-raised-arm.png",
+        "parts/b02-resume/body-without-raised-arm.png",
         "parts/raised-arm/raised-hand-forearm.png"
       ],
       "pivot": [
@@ -695,77 +699,7 @@
           0.55,
           0.48,
           0.95
-        ],
-        "backgroundRepair": {
-          "layer": "background",
-          "src": "parts/b02-rev01/arm-background.png",
-          "roi": [
-            823,
-            760,
-            1060,
-            1020
-          ],
-          "polygon": [
-            [
-              958,
-              782
-            ],
-            [
-              1001,
-              780
-            ],
-            [
-              1035,
-              794
-            ],
-            [
-              1038,
-              829
-            ],
-            [
-              1005,
-              886
-            ],
-            [
-              950,
-              926
-            ],
-            [
-              912,
-              966
-            ],
-            [
-              878,
-              1000
-            ],
-            [
-              850,
-              1000
-            ],
-            [
-              843,
-              964
-            ],
-            [
-              851,
-              915
-            ],
-            [
-              870,
-              870
-            ],
-            [
-              908,
-              817
-            ]
-          ],
-          "feather": 6,
-          "baseSha256": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
-          "plateSha256": "82185873428901f984130dd99bbe03e8b22499b721c92fad49b3aeec1dfde0cd",
-          "sha256": "132f98f9ef5c3314bd6545430da04546536547514954b91c2099a6e4e50dccfa",
-          "rgbaSha256": "9ff360702317755763d463f7d658044c09825cb075ff4aa633429f57f96a1941",
-          "changedPixels": 29656
-        }
+        ]
       }
     },
     "secondary": {
@@ -924,5 +858,60 @@
       "hair_front": 0.7,
       "hair_side": 0.73
     }
+  },
+  "naturalProfile": {
+    "period": 24,
+    "head": {
+      "left": [
+        1,
+        2.4,
+        1.7,
+        2.0,
+        2.0
+      ],
+      "right": [
+        0.7,
+        12.6,
+        1.8,
+        1.4,
+        2.2
+      ]
+    },
+    "arm": {
+      "lift": [
+        -0.8,
+        8.4,
+        1.6,
+        1.5,
+        1.9
+      ],
+      "lower": [
+        0.55,
+        17.6,
+        1.5,
+        0.8,
+        2.0
+      ],
+      "wristCue": [
+        0.05,
+        8.7,
+        1.4,
+        1.3,
+        1.8
+      ]
+    },
+    "finger": {
+      "cue": [
+        0.065,
+        9.9,
+        0.7,
+        0.5,
+        1.0
+      ]
+    },
+    "hairSettle": [
+      21.0,
+      23.6
+    ]
   }
 }

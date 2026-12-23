@@ -42,7 +42,8 @@ async function init(): Promise<void> {
       expressive: params.get('expressive') === '1',
       trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
       range: params.has('range') ? Number(params.get('range')) : undefined,
-      secondary: secondaryMode(params.get('gateb')),
+      // The natural idle is the whole combined loop; ?gateb still isolates one motion.
+      secondary: secondaryMode(params.get('gateb') ?? (params.get('idle') === 'natural' ? 'combined' : null)),
       spring: params.get('spring') ?? undefined,
     });
     blink = createBlink(scene, artwork.manifest.rig.blink);

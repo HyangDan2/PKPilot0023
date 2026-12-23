@@ -1,0 +1,256 @@
+{
+  "browser": "159.0.8154.113",
+  "modes": {
+    "default": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?idle=b01": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?articulation=head": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?articulation=arm": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?articulation=both": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gesture=1": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?expressive=1": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gateb=finger": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gateb=hair": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gateb=head-hair": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gateb=arm-finger": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?gateb=combined": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?idle=natural": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?idle=natural&gateb=head-hair": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    },
+    "?idle=natural&gateb=arm-finger": {
+      "desktop": {
+        "errors": [],
+        "overflowPx": 0
+      },
+      "mobile": {
+        "errors": [],
+        "overflowPx": 0
+      }
+    }
+  },
+  "invariants": {
+    "staticLayersChangedPx": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "loopReturnChangedPx": {
+      "23.8": 0,
+      "24": 0,
+      "48": 0,
+      "72": 0
+    },
+    "poseMovesChangedPx": {
+      "4.5": 261950,
+      "10.3": 73294,
+      "14.8": 258924,
+      "19.5": 74510
+    },
+    "faceAboveY590ChangedPx": [
+      0,
+      0,
+      0
+    ],
+    "restVsMasterMean_baseline": 5.258,
+    "restVsMasterMean_candidate": 5.294
+  },
+  "controls": {
+    "pause": true,
+    "resume": true,
+    "sliders": [
+      0.2,
+      0.9
+    ]
+  },
+  "performance": {
+    "baseline default": [
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.7
+      },
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.7
+      }
+    ],
+    "candidate default": [
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.8
+      },
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.7
+      }
+    ],
+    "baseline combined": [
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.8
+      },
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.8
+      }
+    ],
+    "candidate natural": [
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.7
+      },
+      {
+        "textures": 11,
+        "bytes": 21880352,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+        "fps": 60.0,
+        "p95ms": 16.7
+      }
+    ]
+  }
+}

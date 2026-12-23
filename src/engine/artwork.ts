@@ -51,7 +51,7 @@ export type Articulation = {
     lift: Pulse;
     lower: Pulse;
     wristCue: Pulse;
-    backgroundRepair: { layer: string; src: string; roi: Rect; sha256: string; rgbaSha256: string };
+    backgroundRepair?: { layer: string; src: string; roi: Rect; sha256: string; rgbaSha256: string };
   };
 };
 
@@ -78,6 +78,14 @@ export type Manifest = {
   crownY: number;
   pivots: Record<string, Pair>;
   reference: string;
+  /** Opt-in timing for the looping combined idle. Rig geometry stays as approved. */
+  naturalProfile?: {
+    period: number;
+    head: { left: Pulse; right: Pulse };
+    arm: { lift: Pulse; lower: Pulse; wristCue: Pulse };
+    finger: { cue: Pulse };
+    hairSettle: Pair;
+  };
   idleProfile?: {
     strength: number;
     breath: { chestWidth: number; chestLift: number; headLift: number };
@@ -88,7 +96,8 @@ export type Manifest = {
     articulation?: Articulation;
     secondary?: SecondaryRig;
     breath: { originY: number; span: number; anchor: Pair; centerX: number;
-      chestWidth: number; chestLift: number; headLift: number; period: number };
+      chestWidth: number; chestLift: number; headLift: number; period: number;
+      faceBlend?: Pair };
     hair: { span: number; amplitude: number; phasePerPixel: number };
     blink: BlinkRig;
     gesture?: { layer: string; pieces: [string, string]; pivot: Pair; reachX: Pair;
@@ -141,6 +150,22 @@ function assetPath(value: unknown, label: string): asserts value is string {
     && !value.split('/').some(part => part === '.' || part === '..'), `${label} must be a relative asset path`);
 }
 
+/** The rig with the natural profile's timeline applied. */
+export function naturalRig(manifest: Manifest): Manifest['rig'] {
+  const profile = manifest.naturalProfile;
+  const { articulation, secondary } = manifest.rig;
+  requireValid(profile && articulation && secondary, 'naturalProfile needs articulation and secondary motion');
+  return { ...manifest.rig,
+    articulation: {
+      head: { ...articulation.head, ...profile.head },
+      arm: { ...articulation.arm, ...profile.arm },
+    },
+    secondary: { ...secondary, period: profile.period,
+      finger: { ...secondary.finger, ...profile.finger },
+      hair: { ...secondary.hair, settle: profile.hairSettle } },
+  };
+}
+
 function validate(data: unknown): Manifest {
   const m = record(data, 'manifest');
   requireValid(m.schemaVersion === 1, `unsupported schemaVersion ${String(m.schemaVersion)}`);
@@ -188,6 +213,7 @@ function validate(data: unknown): Manifest {
   fields(breath, ['originY', 'centerX', 'chestWidth', 'chestLift', 'headLift'], 'rig.breath');
   fields(breath, ['span', 'period'], 'rig.breath', Number.MIN_VALUE);
   range(breath.anchor, 'rig.breath.anchor');
+  if (breath.faceBlend !== undefined) range(breath.faceBlend, 'rig.breath.faceBlend');
   const hair = record(rig.hair, 'rig.hair');
   fields(hair, ['amplitude', 'phasePerPixel'], 'rig.hair');
   number(hair.span, 'rig.hair.span', Number.MIN_VALUE);
@@ -259,17 +285,19 @@ function validate(data: unknown): Manifest {
     requireValid(rig.gesture, 'arm articulation needs a gesture layer');
     for (const key of ['elbow', 'wrist']) tuple(arm[key], 2, `arm.${key}`);
     for (const key of ['reachX', 'reachY', 'wristY']) range(arm[key], `arm.${key}`);
-    const repair = record(arm.backgroundRepair, 'arm.backgroundRepair');
-    const repairLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === repair.layer);
-    requireValid(repairLayer, 'arm background repair layer is missing');
-    const repairMotion = record(repairLayer.motion, 'repair layer motion');
-    requireValid(repairMotion.breath === 0 && repairMotion.hair === 0, 'arm background repair requires a static layer');
-    assetPath(repair.src, 'arm.backgroundRepair.src');
-    const [x0, y0, x1, y1] = tuple(repair.roi, 4, 'arm.backgroundRepair.roi');
-    requireValid(x0 >= 0 && x1 <= w && x0 < x1 && y0 >= 0 && y1 <= h && y0 < y1, 'arm repair ROI is invalid');
-    for (const key of ['sha256', 'rgbaSha256']) {
-      const hash = repair[key];
-      requireValid(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), `arm repair ${key} is invalid`);
+    if (arm.backgroundRepair !== undefined) {
+      const repair = record(arm.backgroundRepair, 'arm.backgroundRepair');
+      const repairLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === repair.layer);
+      requireValid(repairLayer, 'arm background repair layer is missing');
+      const repairMotion = record(repairLayer.motion, 'repair layer motion');
+      requireValid(repairMotion.breath === 0 && repairMotion.hair === 0, 'arm background repair requires a static layer');
+      assetPath(repair.src, 'arm.backgroundRepair.src');
+      const [x0, y0, x1, y1] = tuple(repair.roi, 4, 'arm.backgroundRepair.roi');
+      requireValid(x0 >= 0 && x1 <= w && x0 < x1 && y0 >= 0 && y1 <= h && y0 < y1, 'arm repair ROI is invalid');
+      for (const key of ['sha256', 'rgbaSha256']) {
+        const hash = repair[key];
+        requireValid(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), `arm repair ${key} is invalid`);
+      }
     }
     for (const [config, key, max] of [[head, 'degrees', 12], [arm, 'scales', 3]] as const) {
       const values = config[key];
@@ -349,6 +377,11 @@ function validate(data: unknown): Manifest {
   tuple(inspector.center, 2, 'inspector.center');
   const slots = record(inspector.slots, 'inspector.slots');
   for (const name of names) tuple(slots[name], 2, `inspector.slots.${name}`);
+  if (m.naturalProfile !== undefined) {
+    record(m.naturalProfile, 'naturalProfile');
+    // The merged timeline has to pass the same joint and loop limits as the base rig.
+    validate({ ...m, naturalProfile: undefined, rig: naturalRig(data as Manifest) });
+  }
   return data as Manifest;
 }
 

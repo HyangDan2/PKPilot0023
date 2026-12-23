@@ -120,11 +120,15 @@ void main() {
   float chest = exp(-chestOffset * chestOffset)
       * smoothstep(0.35, 0.48, yn) * (1.0 - smoothstep(0.72, 0.94, yn));
   float anchor = 1.0 - smoothstep(${literal(anchorStart)}, ${literal(anchorEnd)}, aPos.y);
-  float headW = mix(anchor, 1.0, uFaceMotion);
+  // Face layers carry neck and collar pixels too. Below the face they must use the
+  // body's displacement, or the two layers part at the collar while breathing.
+  float face = uFaceMotion${breath.faceBlend
+    ? ` * (1.0 - smoothstep(${literal(breath.faceBlend[0])}, ${literal(breath.faceBlend[1])}, aPos.y))` : ''};
+  float headW = mix(anchor, 1.0, face);
   float ph = uTime * (6.2831853 / ${literal(breath.period)});
   float s = sin(ph);
   float breath = uBreath;
-  chest *= 1.0 - uFaceMotion;
+  chest *= 1.0 - face;
 
   p.x = uCenterX + (p.x - uCenterX) * (1.0 + ${literal(breath.chestWidth)} * breath * chest * s);
   p.y -= ${literal(breath.chestLift)} * breath * chest * s + ${literal(breath.headLift)} * breath * headW * sin(ph - 0.6);
