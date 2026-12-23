@@ -1,0 +1,28 @@
+{
+  "gate_a_vs_master": {
+    "mean_absolute_channel_error": 3.9165,
+    "p99_absolute_channel_error": 47,
+    "changed_pixels": 1543668
+  },
+  "gate_b_vs_master": {
+    "mean_absolute_channel_error": 3.9165,
+    "p99_absolute_channel_error": 47,
+    "changed_pixels": 1543669
+  },
+  "gate_b_vs_gate_a": {
+    "mean_absolute_channel_error": 0.0,
+    "p99_absolute_channel_error": 0,
+    "changed_pixels": 18
+  },
+  "gate_a_face_vs_master": {
+    "mean_absolute_channel_error": 2.2136,
+    "p99_absolute_channel_error": 20,
+    "changed_pixels": 65663
+  },
+  "gate_b_face_vs_master": {
+    "mean_absolute_channel_error": 2.2135,
+    "p99_absolute_channel_error": 20,
+    "changed_pixels": 65664
+  },
+  "changes_outside_eye_and_mouth_rectangles": 0
+}

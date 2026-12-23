@@ -1,0 +1,161 @@
+{
+  "runs": [
+    {
+      "manifestSha256": "4907abc8353491e4f6f434a43f412489f7333c1c8e8333c45b611f59700a383a",
+      "assets": {
+        "parts/background.png": {
+          "sha256": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
+          "rgbaSha256": "d9060a594a880eb46febcf57efd67a52d9292cdbe906195a12096a121329738e"
+        },
+        "parts/hair_back.png": {
+          "sha256": "0c1cf1dd99ffab2a5524cbb189855255f0fec29bc588a5212baa97e2faf6067b",
+          "rgbaSha256": "d181f9087b37b9912abbae661c9eac253528387e552f3efab03d79f5d821110c"
+        },
+        "parts/body.png": {
+          "sha256": "990b8bf13f6567a0674498c188082b4c328eeea63765eaadae08a1d1baaf4335",
+          "rgbaSha256": "a7123b7a038fbf8f9a7f2de9dcbd3b4403a9be8f121f0cd59f25d509164c1ec2"
+        },
+        "parts/head.png": {
+          "sha256": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
+          "rgbaSha256": "993ee56781d38ec2155db4e2313eaec75a2219388423ef536ff005a0dd8844b7"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png": {
+          "sha256": "b0083010f24a5980631cae972927d7bf077b49462b87f643f3c0320a19f79ec3",
+          "rgbaSha256": "8269ada9f22b95fac5b995634baea4e148d648107e7e5c6291a9a13664bc3ddd"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png": {
+          "sha256": "b2ccbe2436abfa0fe07e20283becec7449320b7e61c5699e5783224d211fb8e9",
+          "rgbaSha256": "01c263c19bb32cdf4302b48d134cf21d84ea5c6d58e7e0c82cdfd043d3d38675"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png": {
+          "sha256": "4896d2bbe7adf484eeee2afa922cf3b1c47b7df3767ccaff5cb1824f3af70cfb",
+          "rgbaSha256": "1bbed78bb74fb0b5a0d23341dbb48025b7fc61425cccaef6d9368d3952fead52"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/mouth.png": {
+          "sha256": "7e6cf0a579b3bed23b4ade7e74d942dd2446ae0d527183ef0ee51bdef9b6a101",
+          "rgbaSha256": "28d323b8d3accc7c8c270a9d401421a60c887af22261e6b68822d852008b1815"
+        },
+        "parts/hair_side.png": {
+          "sha256": "6b77105c61b8eefb0200a60c6cc461128f4ea905edeaaf44d918e8070fc6d246",
+          "rgbaSha256": "45ac4d3d04b91d42538b7fd86c3ea633d6ceffdef718db449a4c9ed8f0eb2df4"
+        },
+        "parts/hair_front.png": {
+          "sha256": "5aa0b73d482f05c30b0fb8c0f6ce938db252d9165c9c02637af90f46b88a8998",
+          "rgbaSha256": "3574eab7a8d7d8154e51d1fa071e663d861688dc52885dbca4eebb2e36452e64"
+        },
+        "parts/foreground.png": {
+          "sha256": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a",
+          "rgbaSha256": "207faf235b9bdeba856d8f1dddcb408f6b4534451b564acd6c0d5ea8b8d08de1"
+        }
+      }
+    },
+    {
+      "manifestSha256": "4907abc8353491e4f6f434a43f412489f7333c1c8e8333c45b611f59700a383a",
+      "assets": {
+        "parts/background.png": {
+          "sha256": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
+          "rgbaSha256": "d9060a594a880eb46febcf57efd67a52d9292cdbe906195a12096a121329738e"
+        },
+        "parts/hair_back.png": {
+          "sha256": "0c1cf1dd99ffab2a5524cbb189855255f0fec29bc588a5212baa97e2faf6067b",
+          "rgbaSha256": "d181f9087b37b9912abbae661c9eac253528387e552f3efab03d79f5d821110c"
+        },
+        "parts/body.png": {
+          "sha256": "990b8bf13f6567a0674498c188082b4c328eeea63765eaadae08a1d1baaf4335",
+          "rgbaSha256": "a7123b7a038fbf8f9a7f2de9dcbd3b4403a9be8f121f0cd59f25d509164c1ec2"
+        },
+        "parts/head.png": {
+          "sha256": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
+          "rgbaSha256": "993ee56781d38ec2155db4e2313eaec75a2219388423ef536ff005a0dd8844b7"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png": {
+          "sha256": "b0083010f24a5980631cae972927d7bf077b49462b87f643f3c0320a19f79ec3",
+          "rgbaSha256": "8269ada9f22b95fac5b995634baea4e148d648107e7e5c6291a9a13664bc3ddd"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png": {
+          "sha256": "b2ccbe2436abfa0fe07e20283becec7449320b7e61c5699e5783224d211fb8e9",
+          "rgbaSha256": "01c263c19bb32cdf4302b48d134cf21d84ea5c6d58e7e0c82cdfd043d3d38675"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png": {
+          "sha256": "4896d2bbe7adf484eeee2afa922cf3b1c47b7df3767ccaff5cb1824f3af70cfb",
+          "rgbaSha256": "1bbed78bb74fb0b5a0d23341dbb48025b7fc61425cccaef6d9368d3952fead52"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/mouth.png": {
+          "sha256": "7e6cf0a579b3bed23b4ade7e74d942dd2446ae0d527183ef0ee51bdef9b6a101",
+          "rgbaSha256": "28d323b8d3accc7c8c270a9d401421a60c887af22261e6b68822d852008b1815"
+        },
+        "parts/hair_side.png": {
+          "sha256": "6b77105c61b8eefb0200a60c6cc461128f4ea905edeaaf44d918e8070fc6d246",
+          "rgbaSha256": "45ac4d3d04b91d42538b7fd86c3ea633d6ceffdef718db449a4c9ed8f0eb2df4"
+        },
+        "parts/hair_front.png": {
+          "sha256": "5aa0b73d482f05c30b0fb8c0f6ce938db252d9165c9c02637af90f46b88a8998",
+          "rgbaSha256": "3574eab7a8d7d8154e51d1fa071e663d861688dc52885dbca4eebb2e36452e64"
+        },
+        "parts/foreground.png": {
+          "sha256": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a",
+          "rgbaSha256": "207faf235b9bdeba856d8f1dddcb408f6b4534451b564acd6c0d5ea8b8d08de1"
+        }
+      }
+    },
+    {
+      "manifestSha256": "4907abc8353491e4f6f434a43f412489f7333c1c8e8333c45b611f59700a383a",
+      "assets": {
+        "parts/background.png": {
+          "sha256": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
+          "rgbaSha256": "d9060a594a880eb46febcf57efd67a52d9292cdbe906195a12096a121329738e"
+        },
+        "parts/hair_back.png": {
+          "sha256": "0c1cf1dd99ffab2a5524cbb189855255f0fec29bc588a5212baa97e2faf6067b",
+          "rgbaSha256": "d181f9087b37b9912abbae661c9eac253528387e552f3efab03d79f5d821110c"
+        },
+        "parts/body.png": {
+          "sha256": "990b8bf13f6567a0674498c188082b4c328eeea63765eaadae08a1d1baaf4335",
+          "rgbaSha256": "a7123b7a038fbf8f9a7f2de9dcbd3b4403a9be8f121f0cd59f25d509164c1ec2"
+        },
+        "parts/head.png": {
+          "sha256": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
+          "rgbaSha256": "993ee56781d38ec2155db4e2313eaec75a2219388423ef536ff005a0dd8844b7"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_open.png": {
+          "sha256": "b0083010f24a5980631cae972927d7bf077b49462b87f643f3c0320a19f79ec3",
+          "rgbaSha256": "8269ada9f22b95fac5b995634baea4e148d648107e7e5c6291a9a13664bc3ddd"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_half.png": {
+          "sha256": "b2ccbe2436abfa0fe07e20283becec7449320b7e61c5699e5783224d211fb8e9",
+          "rgbaSha256": "01c263c19bb32cdf4302b48d134cf21d84ea5c6d58e7e0c82cdfd043d3d38675"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/eyes_closed.png": {
+          "sha256": "4896d2bbe7adf484eeee2afa922cf3b1c47b7df3767ccaff5cb1824f3af70cfb",
+          "rgbaSha256": "1bbed78bb74fb0b5a0d23341dbb48025b7fc61425cccaef6d9368d3952fead52"
+        },
+        "parts/stage2-2051aa7a40ee3046222833baf041038323f49a4b63f95c0536787abebdb47ddc/mouth.png": {
+          "sha256": "7e6cf0a579b3bed23b4ade7e74d942dd2446ae0d527183ef0ee51bdef9b6a101",
+          "rgbaSha256": "28d323b8d3accc7c8c270a9d401421a60c887af22261e6b68822d852008b1815"
+        },
+        "parts/hair_side.png": {
+          "sha256": "6b77105c61b8eefb0200a60c6cc461128f4ea905edeaaf44d918e8070fc6d246",
+          "rgbaSha256": "45ac4d3d04b91d42538b7fd86c3ea633d6ceffdef718db449a4c9ed8f0eb2df4"
+        },
+        "parts/hair_front.png": {
+          "sha256": "5aa0b73d482f05c30b0fb8c0f6ce938db252d9165c9c02637af90f46b88a8998",
+          "rgbaSha256": "3574eab7a8d7d8154e51d1fa071e663d861688dc52885dbca4eebb2e36452e64"
+        },
+        "parts/foreground.png": {
+          "sha256": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a",
+          "rgbaSha256": "207faf235b9bdeba856d8f1dddcb408f6b4534451b564acd6c0d5ea8b8d08de1"
+        }
+      }
+    }
+  ],
+  "approved_artwork": {
+    "assets/wo-0003/master.png": "29f0e70e5887eaa9581828463689b64ad1ca9e4dec01a7e79d3aff45b0108a6b",
+    "public/master/b.png": "ec9e13f328b48738d1e655467a82b5d2302081babf532800f329a2116f9db961"
+  },
+  "partial_failure": {
+    "injected": "incomplete candidate mouth PNG in a disposable copy",
+    "exit_code": 1,
+    "prior_manifest_and_assets_preserved": true,
+    "retry_matches_verified_manifest": true
+  }
+}

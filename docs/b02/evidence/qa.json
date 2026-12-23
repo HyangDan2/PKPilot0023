@@ -1,0 +1,324 @@
+{
+  "baseline": {
+    "idle": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gesture": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "expressive": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "ranges": {
+    "head-4": {
+      "features": [
+        {
+          "features": 50,
+          "median_screen_px": 7.21,
+          "median_stage_px": 14.03
+        },
+        {
+          "features": 46,
+          "median_screen_px": 6.51,
+          "median_stage_px": 12.68
+        },
+        {
+          "features": 50,
+          "median_screen_px": 3.87,
+          "median_stage_px": 7.53
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "head-8": {
+      "features": [
+        {
+          "features": 47,
+          "median_screen_px": 14.38,
+          "median_stage_px": 27.99
+        },
+        {
+          "features": 41,
+          "median_screen_px": 13.04,
+          "median_stage_px": 25.38
+        },
+        {
+          "features": 50,
+          "median_screen_px": 3.87,
+          "median_stage_px": 7.53
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "head-12": {
+      "features": [
+        {
+          "features": 44,
+          "median_screen_px": 21.17,
+          "median_stage_px": 41.2
+        },
+        {
+          "features": 40,
+          "median_screen_px": 21.29,
+          "median_stage_px": 41.43
+        },
+        {
+          "features": 50,
+          "median_screen_px": 3.87,
+          "median_stage_px": 7.53
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arm-1": {
+      "features": [
+        {
+          "features": 40,
+          "median_screen_px": 2.66,
+          "median_stage_px": 5.18
+        },
+        {
+          "features": 43,
+          "median_screen_px": 2.37,
+          "median_stage_px": 4.61
+        },
+        {
+          "features": 47,
+          "median_screen_px": 4.9,
+          "median_stage_px": 9.54
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arm-2": {
+      "features": [
+        {
+          "features": 28,
+          "median_screen_px": 9.52,
+          "median_stage_px": 18.54
+        },
+        {
+          "features": 32,
+          "median_screen_px": 7.4,
+          "median_stage_px": 14.41
+        },
+        {
+          "features": 36,
+          "median_screen_px": 10.3,
+          "median_stage_px": 20.05
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arm-3": {
+      "features": [
+        {
+          "features": 21,
+          "median_screen_px": 16.61,
+          "median_stage_px": 32.33
+        },
+        {
+          "features": 28,
+          "median_screen_px": 12.54,
+          "median_stage_px": 24.4
+        },
+        {
+          "features": 23,
+          "median_screen_px": 15.51,
+          "median_stage_px": 30.19
+        }
+      ],
+      "static": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "mobile": {
+    "head": {
+      "changed": 127112,
+      "neutralChanged": 0,
+      "overflow": 0
+    },
+    "arm": {
+      "changed": 27567,
+      "neutralChanged": 0,
+      "overflow": 0
+    }
+  }
+}

@@ -11,5 +11,11 @@ export default defineConfig({
     assetsInlineLimit: 0,
     sourcemap: false,
     cssCodeSplit: false,
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        inspector: 'inspector.html',
+      },
+    },
   },
 });

@@ -1,0 +1,62 @@
+{
+  "idle-default": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 820,
+        "height": 744,
+        "nb_read_frames": "779"
+      }
+    ],
+    "format": {
+      "duration": "32.635000"
+    }
+  },
+  "idle-max": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 820,
+        "height": 744,
+        "nb_read_frames": "461"
+      }
+    ],
+    "format": {
+      "duration": "32.719000"
+    }
+  },
+  "intensity-comparison": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1116,
+        "height": 744,
+        "nb_read_frames": "1228"
+      }
+    ],
+    "format": {
+      "duration": "32.680000"
+    }
+  },
+  "expressive": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 820,
+        "height": 744,
+        "nb_read_frames": "270"
+      }
+    ],
+    "format": {
+      "duration": "11.871000"
+    }
+  }
+}

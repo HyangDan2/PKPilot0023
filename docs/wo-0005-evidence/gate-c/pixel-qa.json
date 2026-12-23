@@ -1,0 +1,105 @@
+{
+  "gate_b_idle_mismatched_pixels": {
+    "0.5": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "1": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "scenery": [
+    {
+      "time": 1.15,
+      "idle_changes": 0,
+      "trial_changes": 0
+    },
+    {
+      "time": 3.45,
+      "idle_changes": 0,
+      "trial_changes": 0
+    },
+    {
+      "time": 4.6,
+      "idle_changes": 0,
+      "trial_changes": 0
+    },
+    {
+      "time": 6.0,
+      "idle_changes": 0,
+      "trial_changes": 0
+    }
+  ],
+  "trial_isolated_layer_changes": [
+    {
+      "time": 3.1,
+      "changes": {
+        "eyes": 0,
+        "body": 0,
+        "hair_front": 0
+      }
+    },
+    {
+      "time": 3.5,
+      "changes": {
+        "eyes": 975,
+        "body": 0,
+        "hair_front": 0
+      }
+    },
+    {
+      "time": 3.95,
+      "changes": {
+        "eyes": 975,
+        "body": 4639,
+        "hair_front": 0
+      }
+    },
+    {
+      "time": 4.35,
+      "changes": {
+        "eyes": 975,
+        "body": 5638,
+        "hair_front": 16892
+      }
+    },
+    {
+      "time": 4.7,
+      "changes": {
+        "eyes": 975,
+        "body": 5610,
+        "hair_front": 18637
+      }
+    },
+    {
+      "time": 5.7,
+      "changes": {
+        "eyes": 0,
+        "body": 0,
+        "hair_front": 16302
+      }
+    },
+    {
+      "time": 6.6,
+      "changes": {
+        "eyes": 0,
+        "body": 0,
+        "hair_front": 0
+      }
+    },
+    {
+      "time": 7.2,
+      "changes": {
+        "eyes": 0,
+        "body": 0,
+        "hair_front": 0
+      }
+    }
+  ],
+  "console_errors": []
+}

@@ -1,0 +1,76 @@
+{
+  "referencePoints": [
+    [
+      950.0,
+      830.0
+    ],
+    [
+      955.0,
+      829.0
+    ],
+    [
+      960.0,
+      826.0
+    ],
+    [
+      966.0,
+      826.0
+    ],
+    [
+      989.0,
+      831.0
+    ]
+  ],
+  "trajectorySamples": [
+    {
+      "t": 4.0,
+      "tip_stage": [
+        950.0,
+        830.0
+      ],
+      "tip_displacement_px": 0.00011234988033218652,
+      "joint_delta_px": 2.1604930472491376e-05,
+      "tracked_radius_pct": 0.0003117023391396856
+    },
+    {
+      "t": 4.33,
+      "tip_stage": [
+        949.93,
+        828.81
+      ],
+      "tip_displacement_px": 1.195813847666293,
+      "joint_delta_px": 0.0007402277166090978,
+      "tracked_radius_pct": 0.3068437358498155
+    },
+    {
+      "t": 4.66,
+      "tip_stage": [
+        949.94,
+        827.83
+      ],
+      "tip_displacement_px": 2.168652135811618,
+      "joint_delta_px": 0.000497065702681936,
+      "tracked_radius_pct": 0.44512344192360054
+    },
+    {
+      "t": 5.2,
+      "tip_stage": [
+        949.92,
+        828.64
+      ],
+      "tip_displacement_px": 1.3600701909955055,
+      "joint_delta_px": 0.0008203641303117727,
+      "tracked_radius_pct": 0.342605975519894
+    },
+    {
+      "t": 6.0,
+      "tip_stage": [
+        950.0,
+        830.0
+      ],
+      "tip_displacement_px": 0.00011234988033218652,
+      "joint_delta_px": 2.1604930472491376e-05,
+      "tracked_radius_pct": 0.0003117023391396856
+    }
+  ]
+}

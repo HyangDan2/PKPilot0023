@@ -1,0 +1,176 @@
+{
+  "regression": {
+    "idle-False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "head-False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "arm-False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "both-False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rollback-False": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "idle-True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "head-True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "arm-True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "both-True": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rollback-True": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "modes": {
+    "finger": {
+      "changed": 1044,
+      "loopNeutral": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatDelta": 0,
+      "fixed": [
+        0,
+        0,
+        0
+      ],
+      "contact": 0
+    },
+    "hair": {
+      "changed": 20969,
+      "loopNeutral": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatDelta": 0,
+      "fixed": [
+        0,
+        0,
+        0
+      ],
+      "contact": 0
+    },
+    "head-hair": {
+      "changed": 20535,
+      "loopNeutral": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatDelta": 0,
+      "fixed": [
+        0,
+        0,
+        0
+      ],
+      "contact": 0
+    },
+    "arm-finger": {
+      "changed": 933,
+      "loopNeutral": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatDelta": 0,
+      "fixed": [
+        0,
+        0,
+        0
+      ],
+      "contact": 0
+    },
+    "combined": {
+      "changed": 21974,
+      "loopNeutral": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatDelta": 0,
+      "fixed": [
+        0,
+        0,
+        0
+      ],
+      "contact": 0
+    }
+  },
+  "mobile": {
+    "finger": "PASS",
+    "hair": "PASS",
+    "head-hair": "PASS",
+    "arm-finger": "PASS",
+    "combined": "PASS"
+  },
+  "finger": {
+    "digitRegionChanged": 225,
+    "palmChanged": 0,
+    "controlNeutralRest": 0
+  },
+  "hairRender": {
+    "rootChanged": 0,
+    "tipChanged": 4794
+  },
+  "springs": {
+    "damped": {
+      "observed_offset_onset": 2.85,
+      "peak_residual_stage_px": 5.5,
+      "final_tail_sample": 7.66,
+      "at_loop_boundary": 0
+    },
+    "quick": {
+      "observed_offset_onset": 2.85,
+      "peak_residual_stage_px": 4.5,
+      "final_tail_sample": 7.27,
+      "at_loop_boundary": 0
+    }
+  }
+}

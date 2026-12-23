@@ -1,0 +1,168 @@
+{
+  "desktop": {
+    "samples": {
+      "baseline": [
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 913.7,
+          "fps": 31.94287861706126,
+          "p95": 55.04999999999995,
+          "samples": 255
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 398.5,
+          "fps": 32.19341099837154,
+          "p95": 50.09999999999955,
+          "samples": 257
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 381.7,
+          "fps": 30.564950519854694,
+          "p95": 50.09999999999984,
+          "samples": 244
+        }
+      ],
+      "current": [
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 490.318,
+          "fps": 29.938999288948764,
+          "p95": 50.100000000000364,
+          "samples": 240
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 239.8,
+          "fps": 31.246498773792773,
+          "p95": 50.0,
+          "samples": 251
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 238.6,
+          "fps": 31.860952357338558,
+          "p95": 50.09999999999955,
+          "samples": 257
+        }
+      ]
+    },
+    "summary": {
+      "baseline": {
+        "fps": 31.94287861706126,
+        "p95": 50.09999999999984,
+        "count": 11,
+        "bytes": 21880352,
+        "loading": 398.5
+      },
+      "current": {
+        "fps": 31.246498773792773,
+        "p95": 50.09999999999955,
+        "count": 11,
+        "bytes": 21880352,
+        "loading": 239.8
+      }
+    },
+    "delta_percent": {
+      "fps": -2.1800785446322912,
+      "p95": -5.773159728050814e-13
+    },
+    "passed": true
+  },
+  "mobile_emulation": {
+    "samples": {
+      "baseline": [
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 344,
+          "fps": 31.69234623575097,
+          "p95": 50.100000000000364,
+          "samples": 253
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 362.9,
+          "fps": 28.017455122483387,
+          "p95": 66.67499999999995,
+          "samples": 226
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 513.6,
+          "fps": 28.75107816543121,
+          "p95": 66.60000000000036,
+          "samples": 230
+        }
+      ],
+      "current": [
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 256.7,
+          "fps": 31.126556327816395,
+          "p95": 60.00000000000027,
+          "samples": 249
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 213.7,
+          "fps": 31.692346235750975,
+          "p95": 50.100000000000364,
+          "samples": 253
+        },
+        {
+          "count": 11,
+          "bytes": 21880352,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "loading": 178.6,
+          "fps": 30.629409254098565,
+          "p95": 50.100000000000364,
+          "samples": 244
+        }
+      ]
+    },
+    "summary": {
+      "baseline": {
+        "fps": 28.75107816543121,
+        "p95": 66.60000000000036,
+        "count": 11,
+        "bytes": 21880352,
+        "loading": 362.9
+      },
+      "current": {
+        "fps": 31.126556327816395,
+        "p95": 50.100000000000364,
+        "count": 11,
+        "bytes": 21880352,
+        "loading": 213.7
+      }
+    },
+    "delta_percent": {
+      "fps": 8.262222893753378,
+      "p95": -24.774774774774645
+    },
+    "passed": false
+  }
+}

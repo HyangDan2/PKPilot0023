@@ -1,0 +1,9 @@
+open   : alpha>0 19402 px, full 11124
+eye area: 25226 px
+half  : ecc 0.9728 scale 0.9969 shift (0.44,0.01) alpha 2842 px
+closed: ecc 0.9476 scale 0.9969 shift (0.45,-0.19) alpha 2120 px
+mouth  : alpha>0 6715 px
+open  : composite vs master in band — mean 3.13 p50 2.0 p99 27.0 max 192
+half  : composite vs master in band — mean 13.48 p50 3.0 p99 171.0 max 216
+closed: composite vs master in band — mean 15.46 p50 3.0 p99 178.0 max 218
+Published stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307: 11 verified PNGs; manifest SHA-256 94129ac39830a2d2490a72b9906fde5e9c6621f9abe8051e8d1982046ec0fa22

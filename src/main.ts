@@ -1,5 +1,9 @@
 import './style.css';
-import { IdleScene } from './renderer';
+import { IdleScene } from './engine/renderer';
+import { secondaryMode } from './engine/secondary';
+import { createBlink } from './engine/blink';
+import { ArtworkError } from './engine/artwork';
+import { loadSelectedArtwork, selectIdle } from './package-selection';
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
 const wrap = document.getElementById('stage-wrap') as HTMLElement;
@@ -13,67 +17,10 @@ const hairOut = document.getElementById('hair-out') as HTMLOutputElement;
 
 let scene: IdleScene;
 
-/* ------------------------------------------------------------------ *
- * eye blink: irregular period, occasional double blink, image swap
- * ------------------------------------------------------------------ */
-type EyeState = 'open' | 'half' | 'closed';
-type Step = { at: number; state: EyeState };
-
-let steps: Step[] = [];
-let nextBlink = 2.2;
-
-/* deterministic pseudo-random: the blink pattern is identical in every session and at
-   every capture offset, so a frame-exact recording can be captured in pieces */
-let seed = 0x2f6e2b1;
-function rnd(): number {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return seed / 4294967296;
-}
-
-function scheduleBlink(base: number): void {
-  const double = rnd() < 0.24;
-  const baseSeq = [
-    [0.06, 'half'],
-    [0.075, 'closed'],
-    [0.055, 'half'],
-    [0.0, 'open'],
-  ] as const;
-  const out: Step[] = [];
-  let at = base;
-  for (const [d, s] of baseSeq) {
-    at += d;
-    out.push({ at, state: s as EyeState });
-  }
-  if (double) {
-    at += 0.15 + rnd() * 0.06;
-    for (const [d, s] of baseSeq) {
-      at += d * 0.92;
-      out.push({ at, state: s as EyeState });
-    }
-  }
-  steps = out;
-  nextBlink = at + 2.1 + rnd() * 4.4 + (rnd() < 0.18 ? 3.4 : 0);
-}
-
-function updateBlink(t: number, force = false): void {
-  if (scene.paused && !force) return;
-  let guard = 0;
-  while (t >= nextBlink && guard++ < 40) scheduleBlink(nextBlink);
-  while (steps.length > 0 && t >= steps[0].at) {
-    scene.eyeState = steps.shift()!.state;
-  }
-}
-
-/* ------------------------------------------------------------------ */
 function setPlaying(playing: boolean): void {
   scene.paused = !playing;
   toggle.setAttribute('aria-pressed', String(playing));
   toggleLabel.textContent = playing ? '일시정지' : '재생';
-  if (!playing) {
-    steps = [];
-    scene.eyeState = 'open';
-    nextBlink = scene.time + 1.2;
-  }
 }
 
 function syncRange(el: HTMLInputElement, out: HTMLOutputElement, value: number): void {
@@ -83,17 +30,33 @@ function syncRange(el: HTMLInputElement, out: HTMLOutputElement, value: number):
 }
 
 async function init(): Promise<void> {
+  let blink: ReturnType<typeof createBlink>;
+  let initialStrength: number;
   try {
-    scene = await IdleScene.create(canvas);
+    const params = new URLSearchParams(location.search);
+    const { artwork, strength } = selectIdle(await loadSelectedArtwork(), params);
+    const trial = params.get('articulation');
+    initialStrength = strength;
+    scene = IdleScene.create(canvas, artwork, {
+      gesture: params.get('gesture') === '1',
+      expressive: params.get('expressive') === '1',
+      trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
+      range: params.has('range') ? Number(params.get('range')) : undefined,
+      // The natural idle is the whole combined loop; ?gateb still isolates one motion.
+      secondary: secondaryMode(params.get('gateb') ?? (params.get('idle') === 'natural' ? 'combined' : null)),
+      spring: params.get('spring') ?? undefined,
+    });
+    blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {
+    if (err instanceof ArtworkError) fallback.textContent = err.message;
     fallback.hidden = false;
     wrap.classList.add('no-webgl');
     console.error(err);
     return;
   }
 
-  scene.breath = Number(breath.value) / 100;
-  scene.hair = Number(hair.value) / 100;
+  scene.breath = initialStrength;
+  scene.hair = initialStrength;
   syncRange(breath, breathOut, scene.breath);
   syncRange(hair, hairOut, scene.hair);
 
@@ -119,7 +82,7 @@ async function init(): Promise<void> {
     }
   });
 
-  scene.onFrame = (t) => updateBlink(t);
+  scene.onFrame = (t) => blink.update(t);
   scene.start();
 
   // ----------------- test / measurement hooks -----------------
@@ -133,15 +96,8 @@ async function init(): Promise<void> {
     scene,
     play: () => setPlaying(true),
     pause: () => setPlaying(false),
-    blink: () => {
-      steps = [];
-      nextBlink = scene.time;
-    },
-    holdEye: (s: EyeState) => {
-      steps = [];
-      nextBlink = scene.time + 3600;
-      scene.eyeState = s;
-    },
+    blink: blink.trigger,
+    holdEye: blink.hold,
     reset: () => {
       scene.frames = [];
       scene.drawMs = [];
@@ -150,20 +106,18 @@ async function init(): Promise<void> {
     captureReset: () => {
       scene.paused = true;
       scene.time = 0;
-      scene.eyeState = 'open';
-      steps = [];
-      nextBlink = 2.2;
-      seed = 0x2f6e2b1;
+      blink.reset();
     },
     setTime: (t: number) => {
       scene.time = t;
-      updateBlink(t, true);
+      blink.update(t, true);
       scene.draw();
     },
     set: (o: { breath?: number; hair?: number }) => {
       if (o.breath !== undefined) scene.breath = o.breath;
       if (o.hair !== undefined) scene.hair = o.hair;
     },
+    setBlink: blink.configure,
     stats: () => {
       const f = scene.frames.filter((v) => v > 0);
       const d = scene.drawMs;

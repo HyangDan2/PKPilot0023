@@ -1,0 +1,5 @@
+{
+  "A": {"strength": 0.5, "breath": {"chestWidth": 0.01, "chestLift": 2, "headLift": 1.6}, "hairSpan": 1050, "frontWeight": 0.55, "sideWeight": 0.55},
+  "B": {"strength": 0.62, "breath": {"chestWidth": 0.012, "chestLift": 2.5, "headLift": 1.8}, "hairSpan": 1010, "frontWeight": 0.62, "sideWeight": 0.65},
+  "C": {"strength": 0.74, "breath": {"chestWidth": 0.015, "chestLift": 3.1, "headLift": 2.15}, "hairSpan": 980, "frontWeight": 0.70, "sideWeight": 0.73}
+}

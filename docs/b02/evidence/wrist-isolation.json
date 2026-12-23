@@ -1,0 +1,12 @@
+{
+  "wristOnly": {
+    "features": 48,
+    "median_screen_px": 3.45,
+    "median_stage_px": 6.72
+  },
+  "armBetweenPoses": {
+    "features": 36,
+    "median_screen_px": 7.47,
+    "median_stage_px": 14.55
+  }
+}
