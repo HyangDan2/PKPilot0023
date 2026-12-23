@@ -2,6 +2,8 @@
 
 [이슈 #2](https://github.com/HyangDan2/PKPilot0023/issues/2) · 기준 `beta@55abc37987719ef70c155556773e5d5f518444cb` · 작업 분기 `feature/b02-resume-chloe`. `main`과 Pages는 건드리지 않았다. 아래는 작업자 자체 검증이며 독립 QA가 아니다. **시각 수용은 PO 판정 대기다.**
 
+> **2026-12-24 갱신:** Overlord order에 따라 이 후보를 `main`에 병합하고 Pages에 배포한다. 위의 "건드리지 않았다"와 아래 "PO 판정 대기", "병합하지 않으면"은 제출 시점 기록이다. 배포 전 롤백 지점은 `main@8f2f3dd`.
+
 ## Gate A — 형상과 재현
 
 - `beta`, `main@8f2f3dd92299b579476e299b908b6c5bd96c0d04` 모두 WO 기재와 일치했다.
