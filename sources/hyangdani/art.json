@@ -133,5 +133,14 @@
       "layers": ["sleeve_right"],
       "note": "피부색 없는 소매"
     }
+  ],
+  "pending": [
+    {
+      "file": "gemini-greet/key_greet.png",
+      "use": "reference",
+      "set": "key",
+      "layers": [],
+      "note": "손 인사 T2의 완성 자세. 파츠를 나누는 기준"
+    }
   ]
 }
