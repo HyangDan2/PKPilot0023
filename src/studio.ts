@@ -22,6 +22,8 @@ let scene: IdleScene | undefined;
 let blink: ReturnType<typeof createBlink>;
 let artwork: Artwork;
 let actions: Action[] = [];
+/** A move being shown over the idle loop, if any. */
+let move: Action | undefined;
 let builtin: Promise<Artwork> | undefined;
 let request = 0;
 
@@ -53,15 +55,16 @@ function applyView(): void {
 bones.addEventListener('change', applyView);
 split.addEventListener('change', applyView);
 
-function show(action?: Action): void {
+function show(action?: Action, over?: Action): void {
   const selected = selectIdle(artwork, new URLSearchParams());
   // A canvas stays bound to its first WebGL context, so each scene gets a fresh one.
   const old = $<HTMLCanvasElement>('stage');
   const canvas = old.cloneNode() as HTMLCanvasElement;
-  const next = IdleScene.create(canvas, selected.artwork, { gesture: false, expressive: false, action });
+  const next = IdleScene.create(canvas, selected.artwork, { gesture: false, expressive: false, action, moves: over ? [over] : [] });
   scene?.dispose();
   old.replaceWith(canvas);
   scene = next;
+  move = over;
   scene.breath = scene.hair = selected.strength;
   blink = createBlink(scene, artwork.manifest.rig.blink);
   scene.onFrame = t => { blink.update(t); sync(); };
@@ -69,13 +72,15 @@ function show(action?: Action): void {
   scene.resize();
   // A loop is meant to be running; a one-shot waits for the play button.
   if (action?.def.loop) scene.actionTime = 0;
+  if (over) scene.play(over.def.id);
   scene.start();
 
   $('player').hidden = !action;
-  if (!action) return;
-  const { duration } = action.def;
+  const clip = over ?? action;
+  if (!clip) return;
+  const { duration } = clip.def;
   time.max = String(duration);
-  $('ticks').replaceChildren(...action.keyTimes.map(at => {
+  $('ticks').replaceChildren(...clip.keyTimes.map(at => {
     const tick = document.createElement('i');
     tick.style.left = `${at / duration * 100}%`;
     return tick;
@@ -84,8 +89,9 @@ function show(action?: Action): void {
 
 function sync(): void {
   if (!scene?.action) return;
-  const at = scene.actionTime ?? 0, { duration } = scene.action.def;
-  const playing = scene.actionTime !== null && !scene.paused;
+  const { duration } = (move ?? scene.action).def;
+  const at = Math.min(duration, move ? scene.move?.time ?? duration : scene.actionTime ?? 0);
+  const playing = (move ? scene.move : scene.actionTime) !== null && !scene.paused;
   time.value = String(at);
   time.style.setProperty('--fill', `${at / duration * 100}%`);
   $('time-out').textContent = `${at.toFixed(1)} / ${duration}초`;
@@ -96,13 +102,17 @@ function sync(): void {
 function seek(at: number): void {
   if (!scene) return;
   scene.paused = true;
-  scene.actionTime = at;
+  if (move) scene.move = { action: move, time: at };
+  else scene.actionTime = at;
   sync();
 }
 
 play.addEventListener('click', () => {
   if (!scene) return;
-  if (scene.actionTime === null) {
+  if (move && !scene.move) {
+    scene.play(move.def.id);
+    scene.paused = false;
+  } else if (scene.actionTime === null) {
     scene.actionTime = 0;
     scene.paused = false;
   } else scene.paused = !scene.paused;
@@ -145,7 +155,7 @@ function fail(error: unknown): void {
   say(`열지 못했습니다. ${detail}`, true);
 }
 
-async function open(name: string, read: () => Promise<{ artwork: Artwork; actions: Action[] }>, sample?: string): Promise<void> {
+async function open(name: string, read: () => Promise<{ artwork: Artwork; actions: Action[]; over?: Action }>, sample?: string): Promise<void> {
   const mine = ++request;
   say(`${name} 여는 중…`);
   try {
@@ -154,13 +164,13 @@ async function open(name: string, read: () => Promise<{ artwork: Artwork; action
     const previous = { artwork, actions };
     ({ artwork, actions } = pack);
     try {
-      show(actions[0]);
+      show(actions[0], pack.over);
     } catch (error) {
       ({ artwork, actions } = previous);
       throw error;
     }
     listActions(name, sample);
-    const temporary = actions.flatMap(action => action.def.parts ?? []).filter(part => part.placeholder).length;
+    const temporary = [...actions, ...pack.over ? [pack.over] : []].flatMap(action => action.def.parts ?? []).filter(part => part.placeholder).length;
     say([sample ? '' : name, actions.length ? '' : '동작 없음', temporary ? `임시 그림 ${temporary}장` : '']
       .filter(Boolean).join(' · '));
   } catch (error) {
@@ -183,9 +193,9 @@ const openSample = (path: string) => open(path.split('/').pop()!, async () => {
     return loadPack(await response.arrayBuffer(), loadBuiltin);
   }, path);
 const openCharacter = (id: string) => open(id, async () => {
-    const [character, motion] = id.split('/');
-    const { artwork, action } = await loadSelected({ character, motion, background: null });
-    return { artwork, actions: action ? [action] : [] };
+    const [character, motion, name] = id.split('/');
+    const { artwork, action, moves } = await loadSelected({ character, motion, background: null, actions: name ? [name] : [] });
+    return { artwork, actions: action ? [action] : [], over: moves[0] };
   }, id);
 // Phone drawer: tap the handle, or swipe the panel.
 function drawer(open: boolean): void {
@@ -211,7 +221,8 @@ new ResizeObserver(() => { scene?.resize(); applyView(); }).observe(wrap);
 
 void openSelectedLibrary().then(({ index }) => {
   library = index.characters.filter(item => item.id !== 'hyangdani-bar')
-    .flatMap(item => item.motions.map(motion => [`${item.label} · ${motion}`, `${item.id}/${motion}`]));
+    .flatMap(item => [...item.motions.map((motion): [string, string] => [`${item.label} · ${motion}`, `${item.id}/${motion}`]),
+      ...(item.actions ?? []).map((name): [string, string] => [`${item.label} · ${name}`, `${item.id}/${item.defaultMotion}/${name}`])]);
 }).catch(fail).then(() => {
   const wanted = new URLSearchParams(location.search).get('character');
   const found = library.find(([, id]) => id.split('/')[0] === wanted);

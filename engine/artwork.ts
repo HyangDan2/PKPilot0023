@@ -222,23 +222,25 @@ export function validateLayers(value: unknown, w: number, h: number): Set<string
     // Parents come first, so a chain can never loop back on itself.
     requireValid(layer.parent === undefined || names.has(layer.parent as string),
       `${name}.parent must be a layer listed earlier`);
-    if (layer.flow !== undefined) {
-      const flow = record(layer.flow, `${name}.flow`);
-      range(flow.y, `${name}.flow.y`);
-      tuple(flow.ripple, 2, `${name}.flow.ripple`);
-      number(flow.amplitude, `${name}.flow.amplitude`, 0, 60);
-      number(flow.period, `${name}.flow.period`, 0.2, 60);
-      number(flow.phase, `${name}.flow.phase`);
-      number(flow.lag, `${name}.flow.lag`, 0, 60);
-      number(flow.delay, `${name}.flow.delay`, 0, 2);
-    }
+    if (layer.flow !== undefined) validateFlow(layer.flow, name);
     names.add(name);
   }
   return names;
 }
 
-function validatePuppet(value: unknown, layers: unknown[]): void {
-  const joints = record(record(value, 'rig.puppet').joints, 'rig.puppet.joints');
+export function validateFlow(value: unknown, name: string): void {
+  const flow = record(value, `${name}.flow`);
+  range(flow.y, `${name}.flow.y`);
+  tuple(flow.ripple, 2, `${name}.flow.ripple`);
+  number(flow.amplitude, `${name}.flow.amplitude`, 0, 60);
+  number(flow.period, `${name}.flow.period`, 0.2, 60);
+  number(flow.phase, `${name}.flow.phase`);
+  number(flow.lag, `${name}.flow.lag`, 0, 60);
+  number(flow.delay, `${name}.flow.delay`, 0, 2);
+}
+
+export function validateJoints(value: unknown, label: string): Record<string, Joint> {
+  const joints = record(value, label);
   for (const [name, item] of Object.entries(joints)) {
     requireValid(/^\w+$/.test(name), `joint name ${name} is invalid`);
     const joint = record(item, `joint ${name}`);
@@ -248,7 +250,12 @@ function validatePuppet(value: unknown, layers: unknown[]): void {
     number(joint.soft, `joint ${name}.soft`, 1);
     number(joint.limit, `joint ${name}.limit`, 0, 90);
   }
-  for (const item of layers) {
+  return joints as Record<string, Joint>;
+}
+
+/** Each layer or part bends at two known joints at most. */
+export function validateBends(items: unknown[], joints: Record<string, Joint>): void {
+  for (const item of items) {
     const { name, joints: used } = item as { name: string; joints?: unknown };
     requireValid(used === undefined || (Array.isArray(used) && used.length <= 2
       && used.every(joint => Object.hasOwnProperty.call(joints, joint))), `${name}.joints must name at most two joints`);
@@ -316,7 +323,7 @@ export function validateManifest(data: unknown): Manifest {
   const supported = ['breath', 'blink', 'hair'];
   if (rig.puppet !== undefined) {
     supported.push('puppet');
-    validatePuppet(rig.puppet, m.layers as unknown[]);
+    validateBends(m.layers as unknown[], validateJoints(record(rig.puppet, 'rig.puppet').joints, 'rig.puppet.joints'));
   } else {
     requireValid(!(m.layers as RecordValue[]).some(layer => layer.joints || layer.flow || layer.parent),
       'joints, flow and parent need rig.puppet');

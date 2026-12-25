@@ -1,6 +1,6 @@
 import { ArtworkError, assetPath, buildArtwork, number, readJson, record, requireValid, tuple,
   validateLayers, validateManifest, type Artwork, type LayerDef, type Manifest, type Rect, type Resolve } from './artwork';
-import { loadAction, type Action } from './action';
+import { isMove, loadAction, type Action } from './action';
 
 /**
  * The assets folder as a library. Everything is found through index.json, which the build writes
@@ -9,6 +9,8 @@ import { loadAction, type Action } from './action';
 export type Placement = { x: number; y: number; scale: number; view?: Rect };
 export type CharacterDef = {
   format: 'hd2-character/1'; id: string; label: string; motions: string[]; defaultMotion: string;
+  /** Folders with a motion.json that plays over the default motion and returns to it. */
+  actions?: string[];
   /** Drawn with this background unless the caller picks another. */
   background?: string;
   /** Named crops of the stage without a background, [x, y, w, h]. */
@@ -19,12 +21,16 @@ export type CharacterDef = {
 export type BackgroundDef = { format: 'hd2-background/1'; id: string; label: string;
   stage: { w: number; h: number }; layers: LayerDef[] };
 export type LibraryIndex = { format: 'hd2-assets/1';
-  characters: { id: string; label: string; motions: string[]; defaultMotion: string }[];
+  characters: { id: string; label: string; motions: string[]; defaultMotion: string; actions?: string[] }[];
   backgrounds: { id: string; label: string }[] };
 export type LoadOptions = { character: string; motion?: string;
   /** A background id, null for none, or undefined for the character's own. */
-  background?: string | null; placement?: string; view?: string; reference?: boolean };
-export type Loaded = { character: CharacterDef; artwork: Artwork; action?: Action; view?: Rect };
+  background?: string | null; placement?: string; view?: string; reference?: boolean;
+  /** Which of the character's actions to load; all of them unless given. */
+  actions?: string[] };
+export type Loaded = { character: CharacterDef; artwork: Artwork; action?: Action;
+  /** Pass these to IdleScene.create as `moves`. */
+  moves: Action[]; view?: Rect };
 
 const folderName = (value: unknown, label: string): string => {
   requireValid(typeof value === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(value), `${label} must use a-z, 0-9 and -`);
@@ -46,6 +52,10 @@ export function validateCharacter(data: unknown, id: string): CharacterDef {
   requireValid(Array.isArray(c.motions) && c.motions.length, `${id}: motions are required`);
   c.motions.forEach(name => folderName(name, `${id}: motion`));
   requireValid(c.motions.includes(c.defaultMotion), `${id}: defaultMotion must be one of motions`);
+  if (c.actions !== undefined) {
+    requireValid(Array.isArray(c.actions) && c.actions.length <= 16, `${id}: actions must be a list of at most 16`);
+    c.actions.forEach(name => requireValid(!(c.motions as unknown[]).includes(folderName(name, `${id}: action`)), `${id}: ${name} is both a motion and an action`));
+  }
   if (c.background !== undefined) folderName(c.background, `${id}: background`);
   for (const [name, rect] of Object.entries(record(c.views ?? {}, `${id}: views`))) rectangle(rect, `${id}: view ${name}`);
   for (const [name, item] of Object.entries(record(c.placements ?? {}, `${id}: placements`))) {
@@ -117,6 +127,7 @@ export async function openLibrary(root: URL) {
     const folder = `characters/${id}/${motion}/`;
     const source = validateManifest(await readJson(`${folder}manifest.json`, resolve));
     let manifest = rebase(source, folder);
+    let stand: Placement | undefined;
     let view = options.view ? character.views?.[options.view] : undefined;
     requireValid(!options.view || view, `${id} has no view ${options.view}`);
 
@@ -131,6 +142,7 @@ export async function openLibrary(root: URL) {
         && backdrop.stage.h === manifest.stage.h), `${id} has no placement for ${key}`);
       requireValid(!backdrop.layers.some(({ name }) => manifest.layers.some(layer => layer.name === name)),
         `${backgroundId} and ${id} share a layer name`);
+      stand = place;
       view = place?.view ?? view;
       const slots = Object.fromEntries(backdrop.layers.map(({ name }) => [name, manifest.inspector.center]));
       manifest = { ...manifest, stage: backdrop.stage,
@@ -146,7 +158,16 @@ export async function openLibrary(root: URL) {
       assetPath(source.motion, 'motion');
       action = await loadAction(folder + source.motion, resolve, manifest);
     }
-    return { character, artwork, action, view };
+    // Actions are drawn for the default motion.
+    const wanted = motion === character.defaultMotion ? options.actions ?? character.actions ?? [] : [];
+    const moves = await Promise.all(wanted.map(async name => {
+      requireValid(character.actions?.includes(name), `${id} has no action ${name}`);
+      const move = await loadAction(`characters/${id}/${name}/motion.json`, resolve, manifest);
+      requireValid(move.def.id === name && isMove(move.def), `${id}/${name}: id must match its folder, and enter and exit are required`);
+      return move;
+    }));
+    if (stand) for (const layer of [action, ...moves].flatMap(item => item?.layers ?? [])) layer.place = stand;
+    return { character, artwork, action, moves, view };
   }
   return { index, load };
 }

@@ -1,16 +1,24 @@
 # 표준 4. Idle에서 다음 액션 만들기
 
-**상태: 순서와 묶음 규격만 정했다. 새 캐릭터에서 Idle → 액션 → Idle로 넘어가는 재생은 아직 엔진에 없다.** 첫 액션을 만들 때 함께 구현한다.
+**순서의 핵심: 뼈대 움직임을 PO가 먼저 확인한다. 확인받기 전에는 원화를 의뢰하지 않는다.**
 
 ```text
-Idle 기준 그림 + 포즈 설명
-   → ① 다음 액션 키 이미지
-   → ② Idle과 키 이미지를 비교해 파츠 나누기
-   → ③ 아트 묶음 2개 (Transient set, Next Action set)
-   → ④ 전환 패키지 조립: Idle → 액션 → Idle
+① 뼈대 영상 → PO 확인
+   → ② 다음 액션 키 이미지 → PO 확인
+   → ③ Idle과 키 이미지를 비교해 파츠 나누기
+   → ④ 아트 묶음 2개 (Next Action set, Transient set)
+   → ⑤ 전환 패키지 조립: Idle → 액션 → Idle
 ```
 
-## ① 키 이미지
+## ① 뼈대 영상
+
+- Idle에서 시작해 액션을 하고 Idle로 돌아오는 전체를 뼈대로 보여 준다.
+- 새 파츠 자리에는 임시 그림을 쓰고 `"placeholder": true`로 표시한다. 임시 그림은 공개하지 않는다.
+- 도착 자세의 관절 위치, 움직이는 폭, 속도, 전체 길이를 함께 적는다.
+- V자로 접힌 팔을 크게 움직일 때는 위팔과 아래팔을 두 파츠로 나누고 `parent`로 잇는다. 한 장짜리 팔을 관절로 크게 굽히면 어깨까지 함께 돌아 떨어진다.
+- 고칠 점이 있으면 여기서 고친다. 확인받은 관절 위치가 키 이미지의 포즈 기준이 된다.
+
+## ② 키 이미지
 
 다음 액션의 **완성 자세 전신 한 장**이다. Idle 기준 그림을 입력으로 편집한다. 엔진에는 들어가지 않는다(`use: reference`).
 
@@ -24,7 +32,7 @@ position. Change only the pose: <POSE>. Everything not involved in the pose stay
 the same pixel position. Exactly five fingers on each hand.
 ```
 
-## ② 파츠 나누기
+## ③ 파츠 나누기
 
 Idle과 키 이미지를 겹쳐 놓고 레이어마다 하나를 고른다.
 
@@ -36,7 +44,7 @@ Idle과 키 이미지를 겹쳐 놓고 레이어마다 하나를 고른다.
 
 그림을 늘이거나 비틀어 새 자세를 흉내 내지 않는다. 결과를 표로 적어 확인받은 뒤 요청한다.
 
-## ③ 아트 묶음
+## ④ 아트 묶음
 
 | 묶음 | 내용 | 받을 zip |
 | --- | --- | --- |
@@ -49,7 +57,7 @@ Idle과 키 이미지를 겹쳐 놓고 레이어마다 하나를 고른다.
 - `art.json`에는 `"set": "transient"` 또는 `"set": "action"`을 함께 적는다.
 - Next Action set을 먼저 받아 도착 자세를 조립한 뒤 Transient set의 필요 장수를 확정한다.
 
-## ④ 전환 패키지
+## ⑤ 전환 패키지
 
 | 구간 | 내용 |
 | --- | --- |
@@ -62,3 +70,30 @@ Idle과 키 이미지를 겹쳐 놓고 레이어마다 하나를 고른다.
 - 파츠가 바뀌는 앞뒤 프레임의 윤곽이 이어진다. 가려진 순간이나 빠르게 움직이는 순간에 바꾼다.
 - 물건은 가려진 동안에만 나타나고 사라진다.
 - [표준 3](asset-pipeline.md)의 확대 확인을 전환 프레임마다 한다.
+
+### 파일
+
+```text
+assets/characters/<캐릭터>/
+├── character.json          "actions": ["<액션>"]
+└── <액션>/motion.json, images/
+```
+
+`motion.json`은 Idle과 같은 `pkp-action/1`이며 다음이 다르다.
+
+| 항목 | 뜻 |
+| --- | --- |
+| `enter`, `exit` | Idle에서 섞여 들어오고 빠지는 시간(초). 둘 다 필요하고 `loop`는 쓰지 않는다 |
+| `parts` | 이 액션 동안만 나오는 파츠. `joints`, `flow`, `parent`를 쓸 수 있다 |
+| `joints` | 새 파츠 전용 관절. Idle의 관절 이름과 겹치면 안 된다 |
+| `skeleton` | 새 파츠의 뼈대. manifest의 `skeleton`과 같은 형식 |
+
+- Idle은 멈추지 않는다. 기존 레이어의 움직임은 Idle 값과 섞이고, 트랙에 없는 부위는 Idle 그대로 움직인다.
+- 새 파츠의 움직임, `opacity`, `z`는 섞지 않고 적은 값 그대로 쓴다. 새 파츠의 `opacity`는 0에서 시작해 0으로, 기존 레이어는 1에서 시작해 1로 끝나야 한다.
+
+```js
+const { artwork, action, moves } = await library.load({ character: 'hyangdani' });
+const scene = IdleScene.create(canvas, artwork, { action, moves });
+scene.play('greet');            // 이미 재생 중이면 false
+scene.onMoveEnd = (id) => {};   // Idle로 돌아온 뒤
+```

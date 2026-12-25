@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { isMove, validateAction } from '../engine/action';
 import { validateManifest } from '../engine/artwork';
 import { imagePaths, validateBackground, validateCharacter, type LibraryIndex } from '../engine/library';
 
@@ -44,12 +45,17 @@ export function scanAssets(root: string): { index: LibraryIndex; files: string[]
       const manifest = validateManifest(read(join(root, folder, 'manifest.json')));
       files.push(`${folder}/manifest.json`, ...checkImages(root, folder, manifest));
       if (manifest.motion) {
-        const action = read(join(root, folder, manifest.motion));
-        if (action.characterId !== manifest.characterId) throw new Error(`${folder}/${manifest.motion}: characterId does not match`);
-        files.push(`${folder}/${manifest.motion}`);
+        const action = validateAction(read(join(root, folder, manifest.motion)), manifest);
+        files.push(`${folder}/${manifest.motion}`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
+      }
+      if (motion !== def.defaultMotion) continue;
+      for (const name of def.actions ?? []) {
+        const folder = `characters/${id}/${name}`, action = validateAction(read(join(root, folder, 'motion.json')), manifest);
+        if (action.id !== name || !isMove(action)) throw new Error(`${folder}: id must match its folder, and enter and exit are required`);
+        files.push(`${folder}/motion.json`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
       }
     }
-    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion };
+    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion, ...(def.actions ? { actions: def.actions } : {}) };
   });
   return { index: { format: 'hd2-assets/1', characters, backgrounds }, files };
 }

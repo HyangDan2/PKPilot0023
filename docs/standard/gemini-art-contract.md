@@ -65,4 +65,4 @@ nothing showing through. Transparency is added later.
 
 지금까지의 요청서: [전신 v1](../gemini-fullbody-parts-request.md), [보완 fix1](../gemini-fullbody-fix1-request.md)
 
-다음 액션의 그림은 [표준 4](next-action.md)의 순서로 요청한다.
+다음 액션의 그림은 뼈대 영상을 확인받은 뒤에 [표준 4](next-action.md)의 순서로 요청한다.

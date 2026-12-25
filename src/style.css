@@ -119,6 +119,19 @@ body {
   gap: clamp(10px, 1.6vw, 22px);
 }
 
+.controls:has(.moves:not([hidden])) {
+  grid-template-columns: auto auto 1fr 1fr;
+}
+
+.moves {
+  display: flex;
+  gap: 8px;
+}
+
+.moves[hidden] {
+  display: none;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -138,6 +151,7 @@ body {
 }
 
 .btn:hover {
+  color: #f4f0ff;
   border-color: rgba(182, 162, 255, 0.8);
   background: linear-gradient(180deg, rgba(182, 162, 255, 0.28), rgba(182, 162, 255, 0.1));
 }
@@ -243,7 +257,8 @@ input[type='range']:focus-visible {
 }
 
 @media (max-width: 620px) {
-  .controls {
+  .controls,
+  .controls:has(.moves:not([hidden])) {
     grid-template-columns: 1fr;
     gap: 12px;
   }

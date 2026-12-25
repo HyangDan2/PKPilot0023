@@ -36,11 +36,12 @@ async function init(): Promise<void> {
     const params = new URLSearchParams(location.search);
     const loaded = await loadSelected();
     const { artwork, strength } = selectIdle(loaded.artwork, params);
-    const { action } = loaded;
+    const { action, moves } = loaded;
     const trial = params.get('articulation');
     initialStrength = strength;
     scene = IdleScene.create(canvas, artwork, {
       action,
+      moves,
       gesture: params.get('gesture') === '1',
       expressive: params.get('expressive') === '1',
       trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
@@ -51,6 +52,16 @@ async function init(): Promise<void> {
     });
     scene.view = loaded.view;
     if (action) scene.actionTime = 0;
+    const list = document.getElementById('moves') as HTMLElement;
+    list.hidden = !moves.length;
+    list.append(...moves.map(({ def }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = def.label;
+      button.addEventListener('click', () => { if (scene.paused) setPlaying(true); scene.play(def.id); });
+      return button;
+    }));
     blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {
     if (err instanceof ArtworkError) fallback.textContent = err.message;
