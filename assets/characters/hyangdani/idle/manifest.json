@@ -193,10 +193,10 @@
       "name": "sleeve_right",
       "src": "images/sleeve_right.png",
       "rect": [
-        932,
+        934,
         821,
-        302,
-        629
+        300,
+        504
       ],
       "z": 6,
       "sway": 0,
@@ -214,7 +214,7 @@
       "flow": {
         "y": [
           900,
-          1445
+          1325
         ],
         "amplitude": 8,
         "period": 4.2,
@@ -259,10 +259,10 @@
       "name": "sleeve_left_back",
       "src": "images/sleeve_left_back.png",
       "rect": [
-        444,
-        977,
-        225,
-        320
+        412,
+        824,
+        267,
+        483
       ],
       "z": 10,
       "sway": 0,
@@ -272,14 +272,14 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "팔 뒤로 지나가는 소매 천 (잘린 부분을 복원)",
+      "note": "팔 뒤로 늘어진 소매 천",
       "parent": "arm_left",
       "joints": [
         "elbow_left"
       ],
       "flow": {
         "y": [
-          930,
+          900,
           1305
         ],
         "amplitude": 7,
@@ -297,10 +297,10 @@
       "name": "sleeve_left",
       "src": "images/sleeve_left.png",
       "rect": [
-        413,
+        490,
         800,
-        305,
-        508
+        228,
+        197
       ],
       "z": 12,
       "sway": 0,
@@ -310,24 +310,24 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "내린 팔의 소매",
+      "note": "내린 팔의 소매 윗단",
       "parent": "arm_left",
       "joints": [
         "elbow_left"
       ],
       "flow": {
         "y": [
-          930,
-          1305
+          900,
+          1000
         ],
-        "amplitude": 7,
+        "amplitude": 2,
         "period": 4.2,
         "phase": 0,
         "ripple": [
           0.004,
           0.006
         ],
-        "lag": 5,
+        "lag": 1.5,
         "delay": 0.5
       }
     },

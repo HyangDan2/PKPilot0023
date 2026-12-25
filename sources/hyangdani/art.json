@@ -69,12 +69,9 @@
     },
     {
       "file": "gemini-v1/10_eyes_half.png",
-      "use": "part",
-      "layers": ["eyes_half"],
-      "region": {
-        "eyes_half": [740, 319, 263, 209]
-      },
-      "note": "전신은 위치 맞추기용이고 눈만 쓴다"
+      "use": "reference",
+      "layers": [],
+      "note": "이전 버전. gemini-fix1의 그림으로 교체됨"
     },
     {
       "file": "gemini-v1/11_eyes_closed.png",
@@ -99,48 +96,42 @@
     },
     {
       "file": "gemini-v1/14_sleeve_left.png",
-      "use": "part",
-      "layers": ["sleeve_left", "sleeve_left_back"],
-      "note": "내린 팔의 소매"
+      "use": "reference",
+      "layers": [],
+      "note": "이전 버전. gemini-fix1의 그림으로 교체됨"
     },
     {
       "file": "gemini-v1/15_sleeve_right.png",
+      "use": "reference",
+      "layers": [],
+      "note": "이전 버전. gemini-fix1의 그림으로 교체됨"
+    },
+    {
+      "file": "gemini-fix1/10_eyes_half.png",
+      "use": "part",
+      "layers": ["eyes_half"],
+      "region": {
+        "eyes_half": [740, 319, 263, 209]
+      },
+      "note": "전신은 위치 맞추기용이고 눈만 쓴다"
+    },
+    {
+      "file": "gemini-fix1/14a_sleeve_left_cuff.png",
+      "use": "part",
+      "layers": ["sleeve_left"],
+      "note": "소매 윗단"
+    },
+    {
+      "file": "gemini-fix1/14b_sleeve_left_drape.png",
+      "use": "part",
+      "layers": ["sleeve_left_back"],
+      "note": "팔 뒤로 늘어진 천"
+    },
+    {
+      "file": "gemini-fix1/15_sleeve_right.png",
       "use": "part",
       "layers": ["sleeve_right"],
-      "note": "든 팔의 소매"
+      "note": "피부색 없는 소매"
     }
-  ],
-  "pending": {
-    "request": "docs/gemini-fullbody-fix1-request.md",
-    "zip": "hyangdan-fullbody-fix1.zip",
-    "art": [
-      {
-        "file": "10_eyes_half.png",
-        "use": "part",
-        "layers": ["eyes_half"],
-        "region": {
-          "eyes_half": [740, 319, 263, 209]
-        },
-        "note": "전신은 위치 맞추기용이고 눈만 쓴다"
-      },
-      {
-        "file": "14a_sleeve_left_cuff.png",
-        "use": "part",
-        "layers": ["sleeve_left"],
-        "note": "소매 윗단"
-      },
-      {
-        "file": "14b_sleeve_left_drape.png",
-        "use": "part",
-        "layers": ["sleeve_left_back"],
-        "note": "팔 뒤로 늘어진 천"
-      },
-      {
-        "file": "15_sleeve_right.png",
-        "use": "part",
-        "layers": ["sleeve_right"],
-        "note": "피부색 없는 소매"
-      }
-    ]
-  }
+  ]
 }

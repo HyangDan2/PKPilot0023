@@ -14,7 +14,9 @@ from scipy import ndimage as nd
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'sources/hyangdani'
-ART = {Path(item['file']).name[:2]: item for item in json.loads((SRC / 'art.json').read_text())['art']}
+# By number, such as 05 or 14b. A replaced picture stays listed as reference, so parts win.
+ART = {Path(item['file']).name.split('_')[0]: item for item in sorted(
+    json.loads((SRC / 'art.json').read_text())['art'], key=lambda item: item['use'] != 'reference')}
 OUT = ROOT / 'assets/characters/hyangdani/idle'
 W, H = 1664, 2496
 PAD = 6
@@ -82,37 +84,19 @@ def face_art(full, head, mask):
     return full, np.clip(differs * mask * alpha, 0, 1)
 
 
-def back_cloth(sleeve):
-    """The left sleeve was cut around the arm. Weave the missing cloth between its two halves."""
-    colour, alpha = sleeve
-    out, cover = np.zeros_like(colour), np.zeros_like(alpha)
-    for y in range(985, 1300):
-        xs = np.flatnonzero(alpha[y] > 0.9)
-        if len(xs) < 2:
-            continue
-        gaps = np.diff(xs)
-        i = int(gaps.argmax())
-        if gaps[i] < 6:
-            continue
-        x0, x1 = xs[i], xs[i + 1]
-        # Step over the dark outline at both cut edges.
-        left = np.median(colour[y, max(0, x0 - 26):x0 - 9], 0)
-        right = np.median(colour[y, x1 + 9:x1 + 26], 0)
-        t = np.linspace(0, 1, x1 - x0 + 24)[:, None]
-        out[y, x0 - 12:x1 + 12] = left + (right - left) * t
-        cover[y, x0 - 12:x1 + 12] = 1
-    solid = cover > 0
-    weight = nd.gaussian_filter(solid.astype(np.float32), 5)
-    for c in range(3):
-        out[..., c] = nd.gaussian_filter(out[..., c], 5) / np.maximum(weight, 1e-3)
-    return out, nd.gaussian_filter(solid.astype(np.float32), 1.2)
+def sheer(part, opacity):
+    """Sleeves are painted opaque. Let the arm show through, but keep bright lace and dark lines solid."""
+    colour, alpha = part
+    light = colour.mean(-1)
+    detail = np.clip((np.abs(light - nd.gaussian_filter(light, 12)) - 10) / 30, 0, 1)
+    return colour, alpha * (opacity + (1 - opacity) * detail)
 
 
 def build():
-    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14', '15']}
+    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a', '14b', '15']}
     master, half, closed = load('00'), load('10'), load('11')
     head, phones, torso = art['08'], art['09'], art['05']
-    for name in ('06', '14', '15'):
+    for name in ('06', '14a', '14b', '15'):
         art[name] = fabric(art[name][0]), art[name][1]
 
     for name in ('01', '12', '13'):
@@ -130,8 +114,8 @@ def build():
     mouth = region([(800, 474), (872, 474), (872, 524), (800, 524)], 4)
     layers = {
         'hair_back': art['01'], 'headphone_band': phones, 'leg_left': art['03'], 'leg_right': art['04'],
-        'arm_right': art['07'], 'sleeve_right': art['15'], 'head': head, 'torso': torso, 'skirt': art['06'],
-        'sleeve_left_back': back_cloth(art['14']), 'arm_left': art['02'], 'sleeve_left': art['14'],
+        'arm_right': art['07'], 'sleeve_right': sheer(art['15'], 0.84), 'head': head, 'torso': torso, 'skirt': art['06'],
+        'sleeve_left_back': sheer(art['14b'], 0.86), 'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
         'headphone_cups': (phones[0], phones[1] * cups),
         'eyes_open': face_art(master, head, eyes), 'eyes_half': face_art(half, head, eyes),
         'eyes_closed': face_art(closed, head, eyes), 'mouth': face_art(master, head, mouth),
