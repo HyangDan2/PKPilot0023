@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAFAFD" />
+    <meta name="description" content="향단이 모션 — 동작 zip을 열어 바로 렌더링해 보는 화면" />
+    <title>HD2Lab | 향단이 모션</title>
+    <!-- HD2Lab shared theme: applies the stored hd2-theme before first paint -->
+    <script>try{var h=localStorage.getItem('hd2-theme');document.documentElement.setAttribute('data-theme',h==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%assets/hd2lab/favicon.svg" />
+    <link rel="stylesheet" href="%BASE_URL%assets/hd2lab/hd2-theme.css" />
+    <script src="%BASE_URL%assets/hd2lab/hd2-theme.js" defer></script>
+  </head>
+  <body class="studio-body">
+    <header class="st-header">
+      <a class="st-brand" href="https://hyangdan2.github.io/" aria-label="HD2Lab Web-HQ">
+        <span class="st-mark" aria-hidden="true"></span>
+        <span>HD2Lab</span>
+      </a>
+      <h1>향단이 모션</h1>
+      <span class="st-theme" data-hd2-theme-slot></span>
+    </header>
+
+    <main class="st-stage" id="stage-wrap">
+      <div class="st-cells" id="cells" hidden></div>
+      <canvas id="stage" aria-label="캐릭터 미리보기"></canvas>
+      <div class="nodered" id="fallback" hidden></div>
+    </main>
+
+    <aside class="st-panel" id="panel" aria-label="재생과 설정">
+      <button id="handle" class="st-handle" type="button" aria-expanded="false" aria-controls="more" aria-label="설정"></button>
+
+      <div class="st-player" id="player">
+        <button id="play" type="button" aria-label="재생">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5v14l11-7z" /><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+        </button>
+        <div class="st-timeline">
+          <input id="time" type="range" min="0" max="1" value="0" step="0.01" aria-label="시간" />
+          <div id="ticks" aria-hidden="true"></div>
+        </div>
+        <output id="time-out"></output>
+      </div>
+
+      <div class="st-more" id="more">
+        <select id="actions" aria-label="동작"></select>
+        <label class="st-open">
+          <input id="file" type="file" accept=".zip,application/zip" />동작 zip 열기
+        </label>
+        <label class="st-switch"><span>뼈대</span><input id="bones" type="checkbox" role="switch" checked /></label>
+        <label class="st-switch"><span>파츠별로 보기</span><input id="split" type="checkbox" role="switch" /></label>
+      </div>
+      <p id="message" role="status"></p>
+    </aside>
+    <script type="module" src="/src/studio.ts"></script>
+  </body>
+</html>

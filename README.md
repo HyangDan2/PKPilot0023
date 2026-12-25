@@ -22,6 +22,10 @@ npm run preview    # dist 미리보기
 
 빌드 산출물은 `dist/`입니다. GitHub Pages 배포용 워크플로는 `docs/ci/deploy-workflow.yml.txt`에 있고(작업 트리에는 `.github/workflows/deploy.yml`로도 두었습니다), 저장소 쪽에서 남은 설정은 `docs/ci/README.md`에 정리했습니다.
 
+## 동작 zip 확인
+
+`studio.html`에서 동작 zip을 열면 바로 재생됩니다. zip 형식과 제작 순서는 [docs/action-pack.md](docs/action-pack.md)에 있습니다.
+
 ## 구조
 
 ```

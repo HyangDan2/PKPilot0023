@@ -12,3 +12,4 @@ assets-src/verify_*.png
 __pycache__/
 work/
 package-lock.json
+samples/out/

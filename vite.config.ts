@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         inspector: 'inspector.html',
+        studio: 'studio.html',
       },
     },
   },

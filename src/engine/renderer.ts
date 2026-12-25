@@ -1,6 +1,7 @@
 import { ArtworkError, type Artwork, type LayerDef, type Manifest, type Articulation } from './artwork';
 import { makeHairSpring, secondaryFlags, type secondaryMode } from './secondary';
 import { jointIndices } from './refine-mesh';
+import { makePoser, type Action } from './action';
 
 type Layer = {
   def: LayerDef;
@@ -19,7 +20,7 @@ type Trial = 'head' | 'arm' | 'both';
 type Flags = ReturnType<typeof secondaryFlags>;
 type SceneOptions = {
   gesture: boolean; expressive: boolean; trial?: Trial; range?: number;
-  secondary?: ReturnType<typeof secondaryMode>; spring?: string;
+  secondary?: ReturnType<typeof secondaryMode>; spring?: string; action?: Action;
 };
 
 function jointSource(manifest: Manifest, mode?: Trial): string {
@@ -66,7 +67,7 @@ function jointSource(manifest: Manifest, mode?: Trial): string {
   return blocks.join('\n');
 }
 
-function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags) {
+function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags, action = false) {
   const { breath, hair, gesture, expressive } = manifest.rig;
   const [anchorStart, anchorEnd] = breath.anchor;
   const [reachX0, reachX1] = gesture?.reachX ?? [0, 1];
@@ -107,6 +108,7 @@ vec2 turn(vec2 point, float angle) {
   return vec2(cs * point.x - sn * point.y, sn * point.x + cs * point.y);
 }` : ''}
 ${finger ? 'uniform float uFingerAngle;' : ''}
+${action ? 'uniform vec4 uPose;' : ''}
 ${hairFollow ? 'uniform vec3 uFollow;' : ''}
 out vec2 vUV;
 out vec2 vStage;
@@ -175,6 +177,8 @@ void main() {
       p += lag * weight * min(1.0, abs(uFollow.x) / max(0.0001, length(lag)));
     }` : ''}
 
+  ${action ? 'p = vec2(uPose.x * p.x - uPose.y * p.y, uPose.y * p.x + uPose.x * p.y) + uPose.zw;' : ''}
+
   vec2 screen = uOrigin + p * uScale;
   vec2 clip = (screen / uView) * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -183,24 +187,26 @@ void main() {
 }`;
 }
 
-function fragmentSource(expressive: Manifest['rig']['expressive']) {
+function fragmentSource(expressive: Manifest['rig']['expressive'], action = false) {
   const [left, right] = expressive?.iris ?? [[0, 0, 1, 1], [0, 0, 1, 1]];
   return `#version 300 es
 precision highp float;
 in vec2 vUV;
 in vec2 vStage;
 uniform float uGaze;
+${action ? 'uniform float uGazeY;' : ''}
 uniform sampler2D uTex;
 uniform float uOpacity;
 out vec4 outColor;
 
 void main() {
   vec2 uv = vUV;
-  if (uGaze != 0.0) {
+  if (uGaze != 0.0${action ? ' || uGazeY != 0.0' : ''}) {
     // Move the existing iris pixels within each eye. Fall off before the lashes.
     float left = 1.0 - smoothstep(0.20, 1.0, length((vStage - ${pair(left.slice(0, 2))}) / ${pair(left.slice(2))}));
     float right = 1.0 - smoothstep(0.20, 1.0, length((vStage - ${pair(right.slice(0, 2))}) / ${pair(right.slice(2))}));
     uv.x -= uGaze * max(left, right) / float(textureSize(uTex, 0).x);
+${action ? '    uv.y -= uGazeY * max(left, right) / float(textureSize(uTex, 0).y);' : ''}
   }
   vec4 c = texture(uTex, uv);
   // premultiplied output into ONE / ONE_MINUS_SRC_ALPHA
@@ -234,6 +240,35 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
   return sh;
 }
 
+/** Triangles for lines and joint dots, dense enough to bend with the art under them. */
+function skeletonMesh(paths: [number, number][][]) {
+  const line = { pos: [] as number[], idx: [] as number[] }, dots = { pos: [] as number[], idx: [] as number[] };
+  for (const path of paths) {
+    for (const [i, [x, y]] of path.entries()) {
+      const centre = dots.pos.length / 2;
+      dots.pos.push(x, y);
+      for (let k = 0; k < 16; k++) {
+        dots.pos.push(x + 9 * Math.cos(k * Math.PI / 8), y + 9 * Math.sin(k * Math.PI / 8));
+        dots.idx.push(centre, centre + 1 + k, centre + 1 + (k + 1) % 16);
+      }
+      const next = path[i + 1];
+      if (!next) continue;
+      const dx = next[0] - x, dy = next[1] - y, length = Math.hypot(dx, dy) || 1;
+      const nx = -dy / length * 3, ny = dx / length * 3, steps = Math.max(1, Math.ceil(length / 10));
+      const first = line.pos.length / 2;
+      for (let k = 0; k <= steps; k++) {
+        const px = x + dx * k / steps, py = y + dy * k / steps;
+        line.pos.push(px + nx, py + ny, px - nx, py - ny);
+        const v = first + 2 * k;
+        if (k < steps) line.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+      }
+    }
+  }
+  return [line, dots];
+}
+
+type Bone = { layer: Layer; vao: WebGLVertexArrayObject; count: number; colour: WebGLTexture };
+
 export class IdleScene {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -258,6 +293,19 @@ export class IdleScene {
   private originY = 0;
   private scale = 1;
 
+  /** Draws the joints over darkened art. */
+  skeleton = false;
+  /** Draws every moving part alone in its own cell, in this many columns, instead of the picture. */
+  partColumns: number | null = null;
+  /** Hair moves a pixel or two; its cells enlarge that motion by this much. */
+  static readonly hairGain = 5;
+  private bones?: Bone[];
+  private shade?: { vao: WebGLVertexArrayObject; count: number; colour: WebGLTexture };
+
+  /** Seconds into the loaded action, or null while idling. */
+  actionTime: number | null = null;
+  private readonly poser?: ReturnType<typeof makePoser>;
+
   onFrame?: (t: number) => void;
   frames: number[] = [];
   drawMs: number[] = [];
@@ -268,17 +316,23 @@ export class IdleScene {
   private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, manifest: Manifest,
     private readonly raisedArm: boolean, private readonly expressive: boolean,
     private readonly trial?: Trial, private readonly trialRange = 0,
-    private readonly secondary?: Flags, preset?: string) {
+    private readonly secondary?: Flags, preset?: string, readonly action?: Action) {
+    if (action) this.poser = makePoser(action, manifest);
     this.manifest = manifest;
     this.canvas = canvas;
     this.gl = gl;
     if (secondary?.hair) {
       const head = manifest.rig.articulation!.head;
-      this.spring = makeHairSpring(manifest.rig.secondary!, preset!,
-        time => headAngle(time, head, head.preferred));
+      const rig = manifest.rig.secondary!;
+      if (action) {
+        // The hair trails the action's own head motion and comes to rest before it ends.
+        const { duration } = action.def, settle: [number, number] = [Math.max(0, duration - 3), Math.max(0.1, duration - 0.4)];
+        this.spring = makeHairSpring({ ...rig, period: duration, hair: { ...rig.hair, settle } }, preset!,
+          time => this.poser!(time).headTilt);
+      } else this.spring = makeHairSpring(rig, preset!, time => headAngle(time, head, head.preferred));
     }
-    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary));
-    const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive));
+    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary, Boolean(action)));
+    const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive, Boolean(action)));
     const p = gl.createProgram()!;
     gl.attachShader(p, vs);
     gl.attachShader(p, fs);
@@ -289,7 +343,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow']) {
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uGazeY']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
     gl.uniform1i(this.loc.uTex!, 0);
@@ -307,8 +361,12 @@ export class IdleScene {
     options: SceneOptions): IdleScene {
     if (options.gesture && !artwork.manifest.rig.gesture) throw new ArtworkError('gesture is unsupported');
     if (options.expressive && !artwork.manifest.rig.expressive) throw new ArtworkError('expressive is unsupported');
-    const flags = options.secondary ? secondaryFlags(options.secondary) : undefined;
+    if (options.action && (options.gesture || options.expressive || options.trial || options.secondary)) {
+      throw new ArtworkError('an action cannot be combined with an experiment mode');
+    }
     const secondary = artwork.manifest.rig.secondary;
+    const flags = options.secondary ? secondaryFlags(options.secondary)
+      : options.action && secondary ? secondaryFlags('combined') : undefined;
     if (flags && (!secondary || options.gesture || options.expressive || options.trial)) {
       throw new ArtworkError('secondary trial is unavailable with the selected mode');
     }
@@ -317,7 +375,8 @@ export class IdleScene {
       throw new ArtworkError('unsupported hair spring');
     }
     const mode = flags ? (flags.head && flags.arm ? 'both' : flags.head ? 'head' : flags.arm ? 'arm' : undefined)
-      : options.gesture || options.expressive ? undefined : options.trial;
+      : options.gesture || options.expressive ? undefined
+        : options.action && artwork.manifest.rig.articulation ? 'both' : options.trial;
     const articulation = artwork.manifest.rig.articulation;
     let range = 0;
     if (mode && !articulation) throw new ArtworkError('joint trial is unsupported');
@@ -334,8 +393,8 @@ export class IdleScene {
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('webgl2-unavailable');
-    const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive, mode, range, flags, preset);
-    scene.load(artwork.images);
+    const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive, mode, range, flags, preset, options.action);
+    scene.load(options.action ? new Map([...artwork.images, ...options.action.images]) : artwork.images);
     return scene;
   }
 
@@ -360,7 +419,7 @@ export class IdleScene {
     const gesture = manifest.rig.gesture;
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
-    for (const def of manifest.layers) {
+    for (const def of [...manifest.layers, ...this.action?.layers ?? []]) {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
       const repair = this.trial === 'arm' || this.trial === 'both'
@@ -435,7 +494,6 @@ export class IdleScene {
   }
 
   private buildMesh(layer: Layer): void {
-    const gl = this.gl;
     const [rx, ry, rw, rh] = layer.def.rect;
     const segX = Math.max(8, Math.min(120, Math.round(rw / 22)));
     const segY = Math.max(8, Math.min(120, Math.round(rh / 22)));
@@ -460,6 +518,13 @@ export class IdleScene {
     ];
     const idx = jointIndices(segX, segY, append, logicalBox);
     if (pos.length / 2 > 65535) throw new ArtworkError('joint mesh is too dense');
+    const vao = this.vertexArray(pos, uv, idx);
+    layer.vao = vao;
+    layer.count = idx.length;
+  }
+
+  private vertexArray(pos: number[], uv: number[], idx: number[]): WebGLVertexArrayObject {
+    const gl = this.gl;
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
     const mk = (data: number[], size: number, loc: number) => {
@@ -475,8 +540,62 @@ export class IdleScene {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    layer.vao = vao;
-    layer.count = idx.length;
+    return vao;
+  }
+
+  private buildBones(): Bone[] {
+    const gl = this.gl;
+    const colour = (...rgba: number[]) => {
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      return tex;
+    };
+    const mesh = ({ pos, idx }: { pos: number[]; idx: number[] }) =>
+      ({ vao: this.vertexArray(pos, pos.map(() => 0.5), idx), count: idx.length });
+    const { stage: { w, h }, skeleton } = this.manifest;
+    this.shade = { ...mesh({ pos: [0, 0, w, 0, 0, h, w, h], idx: [0, 1, 2, 1, 3, 2] }), colour: colour(12, 10, 16, 255) };
+
+    const paths = (skeleton?.bones ?? []).map(({ layer, path }) =>
+      ({ layer, points: path.map(name => skeleton!.joints[name]) }));
+    // Action parts: a joint at each pivot, joined to the parent part's pivot.
+    const parts = this.action?.def.parts ?? [];
+    for (const part of parts) {
+      paths.push({ layer: part.name, points: [part.pivot] });
+      const parent = parts.find(other => other.name === part.parent);
+      if (parent) paths.push({ layer: parent.name, points: [parent.pivot, part.pivot] });
+    }
+    const colours = [colour(90, 230, 255, 255), colour(255, 214, 90, 255)];
+    const byLayer = this.layers.map(layer =>
+      ({ layer, meshes: skeletonMesh(paths.filter(path => path.layer === layer.def.name).map(path => path.points)) }));
+    // Every line first, so joints stay on top.
+    const bones = colours.flatMap((tint, i) => byLayer.filter(({ meshes }) => meshes[i].idx.length)
+      .map(({ layer, meshes }): Bone => ({ layer, colour: tint, ...mesh(meshes[i]) })));
+    return bones;
+  }
+
+  /** Parts that can move, back to front. */
+  get parts(): string[] {
+    return this.layers.map(layer => layer.def)
+      .filter(({ name, motion }) => motion.breath || motion.hair || this.action?.layers.some(part => part.name === name))
+      .map(({ name }) => name);
+  }
+
+  private partCells() {
+    const names = this.parts, columns = this.partColumns!, rows = Math.ceil(names.length / columns);
+    const { stage } = this.manifest, w = this.viewW / columns, h = this.viewH / rows;
+    const label = 34 * this.viewH / Math.max(1, this.canvas.clientHeight);
+    return new Map(names.map((name, i) => {
+      const own = this.action?.layers.some(part => part.name === name);
+      // An action's part can travel anywhere, so its cell shows the whole stage.
+      const [rx, ry, rw, rh] = own ? [0, 0, stage.w, stage.h]
+        : this.layers.find(layer => layer.def.name === name)!.def.rect;
+      const x = i % columns * w, y = Math.floor(i / columns) * h;
+      const scale = Math.min(w / rw, (h - label) / rh) * 0.86;
+      return [name, { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), scale,
+        originX: x + w / 2 - (rx + rw / 2) * scale, originY: y + label + (h - label) / 2 - (ry + rh / 2) * scale }];
+    }));
   }
 
   resize(): void {
@@ -511,9 +630,23 @@ export class IdleScene {
     gl.uniform1f(this.loc.uHair!, this.hair);
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
+    const pose = this.actionTime === null ? undefined : this.poser?.(this.actionTime);
+    const eyeState = pose && pose.eyes !== 'auto' ? pose.eyes : this.eyeState;
+    const partNames = new Set(this.action?.layers.map(def => def.name));
+    const layers = pose
+      ? [...this.layers].sort((a, b) => pose.poses.get(a.def.name)!.z - pose.poses.get(b.def.name)!.z)
+      : this.layers.filter(layer => !partNames.has(layer.def.name));
+    if (this.action) {
+      // Action parts may wait outside the picture.
+      const { w, h } = this.manifest.stage;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(Math.round(this.originX), Math.round(this.viewH - this.originY - h * this.scale),
+        Math.round(w * this.scale), Math.round(h * this.scale));
+    }
+
     const trial = this.expressive ? this.manifest.rig.expressive : undefined;
     const gesture = this.manifest.rig.gesture;
-    const gaze = trial ? cue(this.time, trial.gaze) : 0;
+    const gaze = trial ? cue(this.time, trial.gaze) : pose?.gazeX ?? 0;
     const arm = trial ? cue(this.time, trial.arm) : this.raisedArm && gesture
       ? gesture.amplitude * Math.sin(this.time * 2 * Math.PI / gesture.period) : 0;
     const bangs = trial ? cue(this.time, trial.fringe) : 0;
@@ -522,24 +655,31 @@ export class IdleScene {
     const secondary = this.secondary ? this.manifest.rig.secondary : undefined;
     const jointTime = secondary ? this.time % secondary.period : this.time;
     const finger = this.secondary?.finger ? secondary?.finger : undefined;
-    const fingerAngle = finger ? cue(jointTime, finger.cue) : 0;
-    const follow = this.spring?.(jointTime) ?? 0;
+    const fingerAngle = this.action ? pose?.finger ?? 0 : finger ? cue(jointTime, finger.cue) : 0;
+    const follow = this.spring?.(this.action ? this.actionTime ?? 0 : jointTime) ?? 0;
     if (head) {
       const range = this.trial === 'both' || secondary ? head.preferred : this.trialRange;
-      const tilt = headAngle(jointTime, head, range);
+      const tilt = this.action ? pose?.headTilt ?? 0 : headAngle(jointTime, head, range);
       gl.uniform1f(this.loc.uHeadAngle!, tilt);
     }
     if (jointArm && gesture) {
       const range = this.trial === 'both' || secondary ? jointArm.preferred : this.trialRange;
       const elbow = (cue(jointTime, jointArm.lift) + cue(jointTime, jointArm.lower))
         * gesture.amplitude * range;
-      gl.uniform2f(this.loc.uArmJoint!, elbow, cue(jointTime, jointArm.wristCue));
+      if (this.action) gl.uniform2f(this.loc.uArmJoint!, pose?.elbow ?? 0, pose?.wrist ?? 0);
+      else gl.uniform2f(this.loc.uArmJoint!, elbow, cue(jointTime, jointArm.wristCue));
     }
-    for (const layer of this.layers) {
-      if (layer.def.states && !this.eyeState) continue;
-      gl.bindVertexArray(layer.vao);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, layer.texes?.[this.eyeState] ?? layer.tex);
+    /** Sets everything that moves this layer. False when the layer is not drawn. */
+    const place = (layer: Layer): boolean => {
+      if (layer.def.states && !eyeState) return false;
+      if (this.action) {
+        const p = pose?.poses.get(layer.def.name);
+        if (p?.opacity === 0) return false;
+        gl.uniform4f(this.loc.uPose!, p?.a ?? 1, p?.b ?? 0, p?.x ?? 0, p?.y ?? 0);
+        gl.uniform1f(this.loc.uOpacity!, this.opacity * (p?.opacity ?? 1));
+        gl.uniform1f(this.loc.uGazeY!, layer.def.name === this.manifest.rig.expressive?.gazeLayer
+          && eyeState === 'open' ? pose?.gazeY ?? 0 : 0);
+      }
       const { name, motion, faceAnchor, phase } = layer.def;
       gl.uniform1f(this.loc.uFaceMotion!, Number(faceAnchor));
       gl.uniform1f(this.loc.uBreath!, this.breath * motion.breath);
@@ -547,7 +687,7 @@ export class IdleScene {
       gl.uniform1f(this.loc.uSeed!, phase);
       gl.uniform1f(this.loc.uRaisedArm!, name === gesture?.layer ? arm : 0);
       gl.uniform1f(this.loc.uBangFollow!, name === trial?.fringeLayer ? bangs : 0);
-      gl.uniform1f(this.loc.uGaze!, name === trial?.gazeLayer && this.eyeState === 'open' ? gaze : 0);
+      gl.uniform1f(this.loc.uGaze!, name === this.manifest.rig.expressive?.gazeLayer && eyeState === 'open' ? gaze : 0);
       if (head) {
         const bridge = name === head.bridgeLayer;
         gl.uniform1f(this.loc.uBridge!, Number(bridge));
@@ -561,9 +701,49 @@ export class IdleScene {
         const layer = secondary?.hair.layers[name];
         gl.uniform3f(this.loc.uFollow!, layer ? follow * layer.weight : 0, ...(layer?.tip ?? [0, 1]));
       }
-      gl.drawElements(gl.TRIANGLES, layer.count, gl.UNSIGNED_SHORT, 0);
+      return true;
+    };
+    const paint = (vao: WebGLVertexArrayObject, count: number, texture: WebGLTexture) => {
+      gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    };
+    if (this.partColumns) {
+      const cells = this.partCells();
+      gl.enable(gl.SCISSOR_TEST);
+      for (const layer of layers) {
+        const cell = cells.get(layer.def.name);
+        if (!cell || !place(layer)) continue;
+        const { name, motion } = layer.def, tips = secondary?.hair.layers[name];
+        gl.uniform1f(this.loc.uSway!, motion.hair * IdleScene.hairGain);
+        if (this.spring && tips) {
+          gl.uniform3f(this.loc.uFollow!, follow * tips.weight * IdleScene.hairGain, ...tips.tip);
+        }
+        gl.uniform1f(this.loc.uScale!, cell.scale);
+        gl.uniform2f(this.loc.uOrigin!, cell.originX, cell.originY);
+        gl.scissor(cell.x, this.viewH - cell.y - cell.h, cell.w, cell.h);
+        paint(layer.vao, layer.count, layer.texes?.[eyeState] ?? layer.tex);
+      }
+    } else for (const layer of layers) {
+      if (place(layer)) paint(layer.vao, layer.count, layer.texes?.[eyeState] ?? layer.tex);
+    }
+    if (this.skeleton && !this.partColumns) {
+      this.bones ??= this.buildBones();
+      const still = layers.find(layer => !layer.def.motion.breath && !layer.def.motion.hair);
+      if (still && place(still)) {
+        gl.uniform1f(this.loc.uOpacity!, 0.45);
+        paint(this.shade!.vao, this.shade!.count, this.shade!.colour);
+      }
+      for (const bone of this.bones) {
+        if (!layers.includes(bone.layer) || !place(bone.layer)) continue;
+        gl.uniform1f(this.loc.uOpacity!, 1);
+        paint(bone.vao, bone.count, bone.colour);
+      }
+      gl.uniform1f(this.loc.uOpacity!, this.opacity);
     }
     gl.bindVertexArray(null);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   start(): void {
@@ -576,7 +756,14 @@ export class IdleScene {
         if (this.frames.length > 1200) this.frames.shift();
       }
       this.prevNow = now;
-      if (!this.paused) this.time += dt;
+      if (!this.paused) {
+        this.time += dt;
+        if (this.action && this.actionTime !== null) {
+          const { duration, loop } = this.action.def;
+          this.actionTime += dt;
+          if (this.actionTime >= duration) this.actionTime = loop ? this.actionTime % duration : null;
+        }
+      }
       this.onFrame?.(this.time);
       const t0 = performance.now();
       this.draw();
@@ -591,5 +778,11 @@ export class IdleScene {
 
   stop(): void {
     cancelAnimationFrame(this.raf);
+  }
+
+  /** Frees the GPU memory. The canvas cannot be used again. */
+  dispose(): void {
+    this.stop();
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }

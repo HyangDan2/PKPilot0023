@@ -13,7 +13,7 @@ export function loadSelectedArtwork() {
     throw new ArtworkError('invalid package root URL');
   }
   if (!root.pathname.endsWith('/')) root.pathname += '/';
-  return loadArtwork(root, 'parts/manifest.json');
+  return loadArtwork(path => new URL(path, root).href, 'parts/manifest.json');
 }
 
 /** Select the accepted legacy idle for the two existing experiments and rollback link. */

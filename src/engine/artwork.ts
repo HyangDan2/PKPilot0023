@@ -78,6 +78,10 @@ export type Manifest = {
   crownY: number;
   pivots: Record<string, Pair>;
   reference: string;
+  /** Joint positions on the approved art, drawn as lines over it. Each bone moves with its layer. */
+  skeleton?: { joints: Record<string, Pair>; bones: { layer: string; path: string[] }[] };
+  /** action.json paths inside this package. */
+  actions?: string[];
   /** Opt-in timing for the looping combined idle. Rig geometry stays as approved. */
   naturalProfile?: {
     period: number;
@@ -116,22 +120,22 @@ export class ArtworkError extends Error {
   }
 }
 
-function requireValid(condition: unknown, detail: string): asserts condition {
+export function requireValid(condition: unknown, detail: string): asserts condition {
   if (!condition) throw new ArtworkError(detail);
 }
 
-function record(value: unknown, label: string): RecordValue {
+export function record(value: unknown, label: string): RecordValue {
   requireValid(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
   return value as RecordValue;
 }
 
-function number(value: unknown, label: string, min = -Infinity, max = Infinity): number {
+export function number(value: unknown, label: string, min = -Infinity, max = Infinity): number {
   requireValid(typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max,
     `${label} must be a finite number in range`);
   return value;
 }
 
-function tuple(value: unknown, length: number, label: string): number[] {
+export function tuple(value: unknown, length: number, label: string): number[] {
   requireValid(Array.isArray(value) && value.length === length, `${label} must contain ${length} numbers`);
   return value.map((item, i) => number(item, `${label}[${i}]`));
 }
@@ -145,7 +149,7 @@ function fields(value: RecordValue, names: string[], label: string, min?: number
   for (const name of names) number(value[name], `${label}.${name}`, min);
 }
 
-function assetPath(value: unknown, label: string): asserts value is string {
+export function assetPath(value: unknown, label: string): asserts value is string {
   requireValid(typeof value === 'string' && /^(?:[\w.-]+\/)*[\w.-]+$/.test(value)
     && !value.split('/').some(part => part === '.' || part === '..'), `${label} must be a relative asset path`);
 }
@@ -179,6 +183,10 @@ function validate(data: unknown): Manifest {
     requireValid(x >= 0 && y >= 0 && x <= w && y <= h, `pivot ${name} outside stage`);
   }
   assetPath(m.reference, 'reference');
+  if (m.actions !== undefined) {
+    requireValid(Array.isArray(m.actions) && m.actions.length <= 16, 'actions must be a list of at most 16 paths');
+    m.actions.forEach((path, i) => assetPath(path, `actions[${i}]`));
+  }
   requireValid(Array.isArray(m.layers) && m.layers.length, 'layers are required');
   const names = new Set<string>();
   const eyeStates = record(m.eyeStates, 'eyeStates');
@@ -208,6 +216,18 @@ function validate(data: unknown): Manifest {
     }
   }
   requireValid(blinkLayer, 'eyeStates must match a layer');
+  if (m.skeleton !== undefined) {
+    const skeleton = record(m.skeleton, 'skeleton');
+    const joints = record(skeleton.joints, 'skeleton.joints');
+    for (const [name, point] of Object.entries(joints)) tuple(point, 2, `skeleton joint ${name}`);
+    requireValid(Array.isArray(skeleton.bones) && skeleton.bones.length <= 64, 'skeleton.bones must be a list');
+    for (const item of skeleton.bones) {
+      const bone = record(item, 'skeleton bone');
+      requireValid(names.has(bone.layer as string), `skeleton bone layer ${String(bone.layer)} is missing`);
+      requireValid(Array.isArray(bone.path) && bone.path.length > 1
+        && bone.path.every(name => Object.hasOwnProperty.call(joints, name)), 'skeleton bone path names an unknown joint');
+    }
+  }
   const rig = record(m.rig, 'rig');
   const breath = record(rig.breath, 'rig.breath');
   fields(breath, ['originY', 'centerX', 'chestWidth', 'chestLift', 'headLift'], 'rig.breath');
@@ -390,16 +410,38 @@ export type Artwork = {
   images: ReadonlyMap<string, HTMLImageElement>;
 };
 
-export async function loadArtwork(root: URL, manifestPath: string): Promise<Artwork> {
+/** Turns a path inside a package into something fetch and <img> can read. */
+export type Resolve = (path: string) => string;
+
+export async function loadImages(required: ReadonlyMap<string, readonly [number, number] | undefined>,
+  resolve: Resolve): Promise<ReadonlyMap<string, HTMLImageElement>> {
+  return new Map(await Promise.all([...required].map(async ([path, size]) => {
+    const image = new Image();
+    image.decoding = 'async';
+    const url = resolve(path);
+    if (new URL(url).origin !== location.origin) image.crossOrigin = 'anonymous';
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      throw new ArtworkError(`missing or invalid image ${path}`);
+    }
+    requireValid(!size || (image.naturalWidth === size[0] && image.naturalHeight === size[1]),
+      `unexpected dimensions for ${path}: ${image.naturalWidth}x${image.naturalHeight}, expected ${size?.join('x')}`);
+    return [path, image] as const;
+  })));
+}
+
+export async function loadArtwork(resolve: Resolve, manifestPath: string): Promise<Artwork> {
   assetPath(manifestPath, 'manifest path');
-  const url = new URL(manifestPath, root);
+  const url = resolve(manifestPath);
   let data: unknown;
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     data = await response.json();
   } catch (error) {
-    throw new ArtworkError(`cannot read ${url.href} (${String(error)})`);
+    throw new ArtworkError(`cannot read ${url} (${String(error)})`);
   }
   const manifest = validate(data);
   const required = new Map<string, readonly [number, number] | undefined>();
@@ -422,19 +464,5 @@ export async function loadArtwork(root: URL, manifestPath: string): Promise<Artw
   if (repair) add(repair.src, manifest.layers.find(l => l.name === repair.layer)!.rect);
   if (!required.has(manifest.reference)) required.set(manifest.reference, undefined);
 
-  const entries = await Promise.all([...required].map(async ([path, size]) => {
-    const image = new Image();
-    image.decoding = 'async';
-    if (root.origin !== location.origin) image.crossOrigin = 'anonymous';
-    image.src = new URL(path, root).href;
-    try {
-      await image.decode();
-    } catch {
-      throw new ArtworkError(`missing or invalid image ${path}`);
-    }
-    requireValid(!size || (image.naturalWidth === size[0] && image.naturalHeight === size[1]),
-      `unexpected dimensions for ${path}`);
-    return [path, image] as const;
-  }));
-  return { manifest, images: new Map(entries) };
+  return { manifest, images: await loadImages(required, resolve) };
 }
