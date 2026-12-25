@@ -785,6 +785,8 @@ export class IdleScene {
       this.bones ??= this.buildBones();
       const still = layers.find(layer => !layer.def.motion.breath && !layer.def.motion.hair);
       if (still && place(still)) {
+        // The shade covers the stage, whatever an action does to the layer it borrows its settings from.
+        if (this.action) gl.uniform4f(this.loc.uPose!, 1, 0, 0, 0);
         gl.uniform1f(this.loc.uOpacity!, 0.45);
         paint(this.shade!.vao, this.shade!.count, this.shade!.colour);
       }
