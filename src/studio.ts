@@ -22,7 +22,7 @@ let scene: IdleScene | undefined;
 let blink: ReturnType<typeof createBlink>;
 let artwork: Artwork;
 let actions: Action[] = [];
-/** A move being shown over the idle loop, if any. */
+/** The action with states being shown, if any. */
 let move: Action | undefined;
 let builtin: Promise<Artwork> | undefined;
 let request = 0;
@@ -94,7 +94,7 @@ function sync(): void {
   const playing = (move ? scene.move : scene.actionTime) !== null && !scene.paused;
   time.value = String(at);
   time.style.setProperty('--fill', `${at / duration * 100}%`);
-  $('time-out').textContent = `${at.toFixed(1)} / ${duration}초`;
+  $('time-out').textContent = `${move ? `${scene.state.replace('R', '′')} · ` : ''}${at.toFixed(1)} / ${duration}초`;
   play.classList.toggle('is-playing', playing);
   play.setAttribute('aria-label', playing ? '일시정지' : '재생');
 }

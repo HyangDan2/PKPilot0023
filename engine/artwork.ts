@@ -22,6 +22,8 @@ export type LayerDef = {
   front?: boolean;
   /** Set by the library when the character stands in a background's stage. */
   place?: { x: number; y: number; scale: number };
+  /** Set by the library on a background's layers. */
+  backdrop?: boolean;
   method?: string;
   note?: string;
 };

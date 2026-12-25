@@ -1,6 +1,6 @@
 import { ArtworkError, assetPath, buildArtwork, number, readJson, record, requireValid, tuple,
   validateLayers, validateManifest, type Artwork, type LayerDef, type Manifest, type Rect, type Resolve } from './artwork';
-import { isMove, loadAction, type Action } from './action';
+import { loadAction, type Action } from './action';
 
 /**
  * The assets folder as a library. Everything is found through index.json, which the build writes
@@ -9,7 +9,7 @@ import { isMove, loadAction, type Action } from './action';
 export type Placement = { x: number; y: number; scale: number; view?: Rect };
 export type CharacterDef = {
   format: 'hd2-character/1'; id: string; label: string; motions: string[]; defaultMotion: string;
-  /** Folders with a motion.json that plays over the default motion and returns to it. */
+  /** Folders with a motion.json whose states start from the default motion and return to it. */
   actions?: string[];
   /** Drawn with this background unless the caller picks another. */
   background?: string;
@@ -149,7 +149,7 @@ export async function openLibrary(root: URL) {
         inspector: { ...manifest.inspector, slots: { ...slots, ...manifest.inspector.slots } },
         // A placed character fits between the back and front layers, whatever z values it uses itself.
         layers: [...backdrop.layers.map(layer => rebaseLayer(place
-          ? { ...layer, z: layer.z + (layer.front ? 1000 : -1000) } : layer, `background/${backgroundId}/`)),
+          ? { ...layer, z: layer.z + (layer.front ? 1000 : -1000), backdrop: true } : { ...layer, backdrop: true }, `background/${backgroundId}/`)),
           ...manifest.layers.map(layer => place ? { ...layer, place } : layer)] };
     }
     const artwork = await buildArtwork(manifest, resolve, options.reference);
@@ -163,7 +163,7 @@ export async function openLibrary(root: URL) {
     const moves = await Promise.all(wanted.map(async name => {
       requireValid(character.actions?.includes(name), `${id} has no action ${name}`);
       const move = await loadAction(`characters/${id}/${name}/motion.json`, resolve, manifest);
-      requireValid(move.def.id === name && isMove(move.def), `${id}/${name}: id must match its folder, and enter and exit are required`);
+      requireValid(move.def.id === name && move.def.states, `${id}/${name}: id must match its folder, and states are required`);
       return move;
     }));
     if (stand) for (const layer of [action, ...moves].flatMap(item => item?.layers ?? [])) layer.place = stand;

@@ -1,7 +1,7 @@
 import { ArtworkError, type Artwork, type LayerDef, type Manifest, type Articulation } from './artwork';
 import { makeHairSpring, secondaryFlags, type secondaryMode } from './secondary';
 import { jointIndices } from './refine-mesh';
-import { makePoser, type Action } from './action';
+import { makePoser, stateAt, type Action, type ActionState } from './action';
 
 type Layer = {
   def: LayerDef;
@@ -18,10 +18,13 @@ const pair = (values: readonly number[]) => `vec${values.length}(${values.map(li
 
 type Trial = 'head' | 'arm' | 'both';
 type Flags = ReturnType<typeof secondaryFlags>;
+/** T0 is the idle loop. T1R is T1', the way back. */
+export type SceneState = 'T0' | ActionState;
+
 type SceneOptions = {
   gesture: boolean; expressive: boolean; trial?: Trial; range?: number;
   secondary?: ReturnType<typeof secondaryMode>; spring?: string; action?: Action;
-  /** One-shots that can play over a looping action. */
+  /** Actions with their own states, which start from and return to a looping action. */
   moves?: Action[];
 };
 
@@ -333,11 +336,10 @@ export class IdleScene {
 
   /** Seconds into the loaded action, or null while idling. */
   actionTime: number | null = null;
-  /** The move playing over the idle loop. It stays a moment past its end while cloth settles. */
+  /** The action whose states replace the idle loop for now, and its time. Null in T0. */
   move: { action: Action; time: number } | null = null;
-  /** Called when a move has blended back into the idle loop. */
-  onMoveEnd?: (id: string) => void;
-  private readonly settle: number;
+  /** Called when the state changes. T0 is the idle loop. */
+  onState?: (state: SceneState, action: string) => void;
   private readonly poser?: ReturnType<typeof makePoser>;
 
   onFrame?: (t: number) => void;
@@ -351,9 +353,8 @@ export class IdleScene {
     private readonly raisedArm: boolean, private readonly expressive: boolean,
     private readonly trial?: Trial, private readonly trialRange = 0,
     private readonly secondary?: Flags, preset?: string, readonly action?: Action, readonly moves: Action[] = []) {
-    if (moves.length && !action?.def.loop) throw new ArtworkError('moves need a looping idle action');
+    if (moves.length && !action?.def.loop) throw new ArtworkError('actions with states need a looping idle');
     if (action) this.poser = makePoser(action, manifest, moves);
-    this.settle = Math.max(0, ...manifest.layers.map(layer => layer.flow?.delay ?? 0));
     this.manifest = manifest;
     this.canvas = canvas;
     this.gl = gl;
@@ -853,10 +854,14 @@ export class IdleScene {
           this.actionTime += dt;
           if (this.actionTime >= duration) this.actionTime = loop ? this.actionTime % duration : null;
           if (this.move) {
-            const { def } = this.move.action, before = this.move.time;
+            const { def } = this.move.action, before = this.state;
             this.move.time += dt;
-            if (this.move.time >= def.duration + this.settle) this.move = null;
-            if (before < def.duration && (this.move?.time ?? Infinity) >= def.duration) this.onMoveEnd?.(def.id);
+            if (this.move.time >= def.duration) {
+              // T1' was drawn to meet the idle loop's first pose, so the loop starts over.
+              this.actionTime = this.move.time - def.duration;
+              this.move = null;
+            }
+            if (this.state !== before) this.onState?.(this.state, def.id);
           }
         }
       }
@@ -872,12 +877,18 @@ export class IdleScene {
     this.raf = requestAnimationFrame(loop);
   }
 
-  /** Plays a move over the idle loop. False while another one is still playing or settling. */
+  /** T0 while idling, else the state of the action being played. */
+  get state(): SceneState {
+    return this.move ? stateAt(this.move.action.def, this.move.time)?.state ?? 'T0' : 'T0';
+  }
+
+  /** Leaves T0 for an action. False while another action has not returned to T0. */
   play(id: string): boolean {
     const action = this.moves.find(move => move.def.id === id);
-    if (!action) throw new ArtworkError(`unknown move ${id}`);
-    if (this.move || this.actionTime === null) return false;
+    if (!action) throw new ArtworkError(`unknown action ${id}`);
+    if (this.state !== 'T0' || this.actionTime === null) return false;
     this.move = { action, time: 0 };
+    this.onState?.('T1', id);
     return true;
   }
 

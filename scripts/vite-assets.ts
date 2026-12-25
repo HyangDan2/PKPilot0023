@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { isMove, validateAction } from '../engine/action';
+import { validateAction } from '../engine/action';
 import { validateManifest } from '../engine/artwork';
 import { imagePaths, validateBackground, validateCharacter, type LibraryIndex } from '../engine/library';
 
@@ -51,7 +51,7 @@ export function scanAssets(root: string): { index: LibraryIndex; files: string[]
       if (motion !== def.defaultMotion) continue;
       for (const name of def.actions ?? []) {
         const folder = `characters/${id}/${name}`, action = validateAction(read(join(root, folder, 'motion.json')), manifest);
-        if (action.id !== name || !isMove(action)) throw new Error(`${folder}: id must match its folder, and enter and exit are required`);
+        if (action.id !== name || !action.states) throw new Error(`${folder}: id must match its folder, and states are required`);
         files.push(`${folder}/motion.json`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
       }
     }
