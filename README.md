@@ -1,30 +1,52 @@
-# PKPilot0023 — Idle Animation PoC
+# PKPilot0023 — 향단이 모션 엔진
 
-한 장의 2D 일러스트를 투명 PNG 파츠로 분리해, **호흡 / 눈 깜빡임 / 머리카락 흔들림** 세 가지 유휴 모션만 재생하는 PoC입니다.
+투명 PNG 파츠로 나눈 2D 캐릭터를 WebGL2로 움직입니다. 숨쉬기, 눈 깜빡임, 팔·고개 움직임, 옷과 머리카락의 흔들림을 재생합니다.
 
-화면에는 네 가지만 있습니다.
-
-1. 캐릭터 미리보기 (WebGL2)
-2. Play / Pause 버튼
-3. 호흡 강도 슬라이더
-4. 머리카락 움직임 강도 슬라이더
-
-편집기·대시보드·범용 엔진·리깅(IK)·AI 연동은 넣지 않았습니다.
+- 공개 페이지: https://hyangdan2.github.io/PKPilot0023/
+- 동작과 뼈대 보기: https://hyangdan2.github.io/PKPilot0023/studio.html?character=hyangdani
 
 ## 실행
 
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5183
-npm run build      # dist/ (base: './' — GitHub Pages 하위 경로에서 그대로 동작)
-npm run preview    # dist 미리보기
+npm run build      # dist/, 에셋 검사 포함
+npm run export -- --character hyangdani --to <사이트 경로>
 ```
 
-빌드 산출물은 `dist/`입니다. GitHub Pages 배포용 워크플로는 `docs/ci/deploy-workflow.yml.txt`에 있고(작업 트리에는 `.github/workflows/deploy.yml`로도 두었습니다), 저장소 쪽에서 남은 설정은 `docs/ci/README.md`에 정리했습니다.
+## 폴더
 
-## 동작 zip 확인
+```text
+engine/              구동 엔진
+assets/background/   배경
+assets/characters/   캐릭터별 동작, manifest, 그림
+sources/             원화와 용도 표기(art.json)
+src/                 미리보기, 파츠 검사, Studio 화면
+scripts/             원화 가공, 에셋 빌드, 내보내기
+```
 
-`studio.html`에서 동작 zip을 열면 바로 재생됩니다. zip 형식과 제작 순서는 [docs/action-pack.md](docs/action-pack.md)에 있습니다.
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [표준 1. Manifest](docs/standard/manifest.md) | 폴더 구조와 JSON 항목 |
+| [표준 2. 원화 의뢰 계약](docs/standard/gemini-art-contract.md) | 제미나이에 요청하는 방법 |
+| [표준 3. 원화 처리](docs/standard/asset-pipeline.md) | 받은 그림을 파츠로 만들고 확인하는 방법 |
+| [표준 4. 다음 액션](docs/standard/next-action.md) | Idle에서 다음 액션으로 넘어가는 그림과 패키지 |
+| [배포 가이드](docs/deployment-guide.md) | 다른 사이트에 넣고 업데이트하는 방법 |
+| [에이전트 가이드](AGENTS.md) | 작업 규칙 |
+
+## 알려진 제한
+
+- 바 배경에서 새 향단이의 조명이 주변보다 밝고, 전신 배치의 바닥 그림자가 약합니다.
+- `scripts/action_pack`의 `pack.py --character`, `idle_sample.py`는 옛 경로를 읽어 지금은 실행되지 않습니다.
+- WebGL2가 없는 브라우저에서는 안내 문구만 나옵니다.
+
+---
+
+# 첫 상반신 향단이 제작 기록 (`hyangdani-bar`)
+
+아래는 2026-12-26 이전 기록입니다. 경로는 당시 기준이며, 지금은 파츠가 `assets/characters/hyangdani-bar/`, 원화가 `sources/hyangdani-bar/`에 있습니다. 옛 스크립트는 그대로 실행되지 않습니다.
 
 ## 구조
 

@@ -1,0 +1,68 @@
+# 표준 2. 제미나이 원화 의뢰 계약
+
+그림은 제미나이가 그리고, 자르기·마스크·앞뒤 순서·투명도는 조립하는 쪽에서 한다.
+
+## 1. 요청 묶음
+
+보내는 것: `<캐릭터>-<묶음>-input.zip`
+
+- `REQUEST.md`: 요청서
+- `00_fullbody_master.png`: 유일한 기준 그림
+- `ref_*.png`: 참고 그림
+- `art.json`: 파일별 용도 표기([AGENTS.md](../../AGENTS.md))
+
+받는 것: `<캐릭터>-<묶음>.zip`. 하위 폴더 없이 PNG만, 요청서와 똑같은 파일 이름.
+
+요청서의 파일 표에는 이름, **용도**(참고용 / 엔진 파츠), **실제로 쓰는 부분**을 적는다.
+
+## 2. 모든 그림의 조건
+
+- 기준 그림과 같은 픽셀 크기, 같은 위치와 비율
+- 단색 초록 `#00FF00` 배경. 그림자, 번짐, 글자, 워터마크 없음
+- 매번 기준 그림을 입력으로 편집한다. 결과물을 다시 편집하지 않는다
+- left / right는 **보는 사람 기준**
+
+```text
+Edit the input image 00_fullbody_master.png. Keep the exact same canvas size,
+framing, scale and position. Do not crop, zoom, rotate, re-center or re-pose.
+Keep the same line art style, colors and lighting.
+Background: perfectly flat solid green #00FF00, with no shadow, glow, gradient,
+texture or checkerboard. No text, watermark, sparkle mark or border.
+```
+
+## 3. 파츠의 조건
+
+- 다른 파츠에 가려진 곳까지 **온전하게** 그린다. 다른 파츠 모양대로 파거나 가르지 않는다.
+- 맞닿는 곳은 그림 폭의 8% 이상 넉넉히 겹친다.
+- 비치는 천은 **불투명하게** 받는다. 비치게 그리면 초록이나 피부색이 섞인다.
+- 소매처럼 팔의 앞뒤로 지나가는 천은 앞쪽과 뒤쪽을 **두 장**으로 받는다.
+- 헤드폰처럼 목을 감는 물건은 뒤로 가는 부분과 앞에 오는 부분을 나눌 수 있게 전체를 받는다.
+
+```text
+Show only the requested part and replace everything else with the green background.
+Paint it as one complete, uninterrupted object, as if no other layer existed. Never
+cut it along the outline of another layer, and leave no holes, notches or gaps.
+Where it goes under another part, continue well past the visible edge by at least 8%
+of the image width, with finished line art and color. Too much is fine; a gap is not.
+```
+
+천에는 다음을 더한다.
+
+```text
+Remove all skin and any arm outline. Paint the cloth fully opaque: no transparency and
+nothing showing through. Transparency is added later.
+```
+
+## 4. 표정
+
+눈 그림은 `use: part`에 `region`을 적는다. 위치를 맞추려고 전신으로 받아도 눈만 쓴다. 눈동자가 가려지는 정도가 중요하면 얼굴 확대본을 기준으로 요청하고, 잘라 낸 자리를 `art.json`의 `note`에 적는다.
+
+## 5. 받는 순서
+
+1. 가장 어려운 파츠 한 장을 먼저 보고 확인한다.
+2. 나머지를 한 장씩 만든다.
+3. zip으로 묶는다. 못 만든 그림은 대신하지 말고 이름을 알린다.
+
+지금까지의 요청서: [전신 v1](../gemini-fullbody-parts-request.md), [보완 fix1](../gemini-fullbody-fix1-request.md)
+
+다음 액션의 그림은 [표준 4](next-action.md)의 순서로 요청한다.

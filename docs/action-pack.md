@@ -1,5 +1,7 @@
 # 동작 zip 만들기
 
+> 첫 상반신 향단이(`hyangdani-bar`)용 안내다. 전신 향단이의 다음 액션은 [표준 4](standard/next-action.md)를 따른다. `public/parts/`로 적힌 파일은 `assets/characters/hyangdani-bar/idle/`로, `assets/wo-0003/`은 `sources/hyangdani-bar/wo-0003/`으로 옮겼다.
+
 동작을 설계하는 에이전트(또는 사람)를 위한 안내. 엔진 코드는 고치지 않는다. 동작 폴더 하나를 만들어 zip으로 올리면 `studio.html`이 렌더링한다.
 
 ## 순서

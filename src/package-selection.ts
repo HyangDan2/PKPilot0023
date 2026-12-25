@@ -19,12 +19,18 @@ function libraryRoot(params: URLSearchParams): URL {
 
 export const openSelectedLibrary = () => openLibrary(libraryRoot(new URLSearchParams(location.search)));
 
+/** Switches of the first, upper-body Hyangdan. Links that use them keep opening her. */
+const barSwitches = ['idle', 'gesture', 'expressive', 'articulation', 'gateb'];
+
 /** ?character= &motion= &background=<id|none> &placement= &view= */
 export async function loadSelected(options: Partial<LoadOptions> = {}) {
   const params = new URLSearchParams(location.search);
-  const background = params.get('background');
+  const character = params.get('character')
+    ?? (barSwitches.some(name => params.has(name)) ? 'hyangdani-bar' : 'hyangdani');
+  const background = params.get('background')
+    ?? (character === 'hyangdani' && !params.has('view') ? 'bar' : null);
   return (await openSelectedLibrary()).load({
-    character: params.get('character') ?? 'hyangdani-bar',
+    character,
     motion: params.get('motion') ?? undefined,
     background: background === 'none' ? null : background ?? undefined,
     placement: params.get('placement') ?? undefined,
