@@ -60,7 +60,8 @@ function validateAction(data: unknown, manifest: Manifest): ActionDef {
   const duration = number(a.duration, `${at}: duration`, 0.2, 60);
 
   const base = new Set(manifest.layers.map(layer => layer.name));
-  const names = new Set([...base, 'rig']);
+  const joints = manifest.rig.puppet?.joints ?? {};
+  const names = new Set([...base, 'rig', 'joint']);
   const parts = a.parts ?? [];
   requireValid(Array.isArray(parts) && parts.length <= maxParts, `${at}: parts must be a list of at most ${maxParts}`);
   for (const item of parts) {
@@ -77,7 +78,7 @@ function validateAction(data: unknown, manifest: Manifest): ActionDef {
     tuple(part.pivot, 2, `${at}: ${name}.pivot`);
     if (part.breath !== undefined) number(part.breath, `${at}: ${name}.breath`, 0, 1);
     // Parents come first, so a chain can never loop back on itself.
-    requireValid(part.parent === undefined || (part.parent !== 'rig' && names.has(part.parent as string)),
+    requireValid(part.parent === undefined || (part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
       `${at}: ${name}.parent ${String(part.parent)} must be a layer or a part listed earlier`);
     names.add(name);
   }
@@ -92,10 +93,10 @@ function validateAction(data: unknown, manifest: Manifest): ActionDef {
   for (const [id, keys] of tracks) {
     const label = `${at}: track ${id}`;
     const [target, property, extra] = id.split('.');
-    const rig = target === 'rig', eyes = id === 'rig.eyes';
+    const rig = target === 'rig', eyes = id === 'rig.eyes', joint = target === 'joint';
     requireValid(extra === undefined && names.has(target), `${label} has no such target`);
-    requireValid(rig ? eyes || Object.hasOwnProperty.call(limits, property) : partMotion.includes(property),
-      `${label} is not animatable (use ${rig ? ['eyes', ...Object.keys(limits)].join(', ') : partMotion.join(', ')})`);
+    requireValid(joint ? Object.hasOwnProperty.call(joints, property) : rig ? eyes || Object.hasOwnProperty.call(limits, property) : partMotion.includes(property),
+      `${label} is not animatable (use ${joint ? Object.keys(joints).join(', ') : rig ? ['eyes', ...Object.keys(limits)].join(', ') : partMotion.join(', ')})`);
     requireValid(Array.isArray(keys) && keys.length, `${label} needs keys`);
     let previous = -1;
     for (const key of keys) {
@@ -105,15 +106,15 @@ function validateAction(data: unknown, manifest: Manifest): ActionDef {
       previous = time;
       if (eyes) requireValid(['auto', 'open', 'half', 'closed'].includes(key[1]), `${label}: unknown eye state ${String(key[1])}`);
       else {
-        const limit = rig ? limits[property] : Infinity;
+        const limit = joint ? joints[property].limit : rig ? limits[property] : Infinity;
         const [low, high] = property === 'opacity' ? [0, 1] : property === 'scale' ? [0.05, 5] : [-limit, limit];
         number(key[1], `${label} at ${time}s (allowed ${low} to ${high})`, low, high);
       }
       requireValid(key[2] === undefined || ['smooth', 'linear', 'step'].includes(key[2]), `${label}: unknown ease ${String(key[2])}`);
     }
     // Idle takes over at both ends, so whatever idle also draws must be back in place there.
-    if (rig || (base.has(target) && property !== 'opacity' && property !== 'z')) {
-      const still = eyes ? 'auto' : rig ? 0 : rest[property as keyof typeof rest];
+    if (rig || joint || (base.has(target) && property !== 'opacity' && property !== 'z')) {
+      const still = eyes ? 'auto' : rig || joint ? 0 : rest[property as keyof typeof rest];
       requireValid(keys[0][1] === still && keys[keys.length - 1][1] === still,
         `${label} must start and end at ${still}, or idle will jump`);
     }
@@ -163,9 +164,11 @@ export function sample<T extends number | string>(keys: Key<T>[], time: number):
 export function makePoser(action: Action, manifest: Manifest) {
   const { tracks, pivots, parts } = action.def;
   const layers = [...manifest.layers, ...action.layers];
-  const pivotOf = new Map<string, Point>(layers.map(({ name, rect: [x, y, w, h] }) =>
-    [name, pivots?.[name] ?? [x + w / 2, y + h / 2]]));
+  const pivotOf = new Map<string, Point>(layers.map(({ name, pivot, rect: [x, y, w, h] }) =>
+    [name, pivots?.[name] ?? pivot ?? [x + w / 2, y + h / 2]]));
   const parentOf = new Map<string, string>();
+  for (const { name, parent } of manifest.layers) if (parent) parentOf.set(name, parent);
+  const joints = Object.keys(manifest.rig.puppet?.joints ?? {});
   for (const part of parts ?? []) {
     pivotOf.set(part.name, part.pivot);
     if (part.parent) parentOf.set(part.name, part.parent);
@@ -190,7 +193,9 @@ export function makePoser(action: Action, manifest: Manifest) {
     }
     const eyes = tracks['rig.eyes'] ? sample(tracks['rig.eyes'] as Key<EyeCue>[], time) : 'auto';
     const rig = (name: string) => value(`rig.${name}`, time, 0);
-    return { poses, eyes, headTilt: rig('headTilt') * Math.PI / 180, elbow: rig('elbow') * Math.PI / 180,
+    return { poses, eyes,
+      joints: Object.fromEntries(joints.map(name => [name, value(`joint.${name}`, time, 0) * Math.PI / 180])),
+      headTilt: rig('headTilt') * Math.PI / 180, elbow: rig('elbow') * Math.PI / 180,
       wrist: rig('wrist') * Math.PI / 180, finger: rig('finger') * Math.PI / 180, gazeX: rig('gazeX'), gazeY: rig('gazeY') };
   };
 }

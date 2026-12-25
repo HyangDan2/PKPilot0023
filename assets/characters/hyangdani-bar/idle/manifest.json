@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "characterId": "hyangdan",
+  "capabilities": [
+    "breath",
+    "blink",
+    "hair",
+    "gesture",
+    "expressive",
+    "headTrial",
+    "armTrial",
+    "fingerTrial",
+    "hairFollow"
+  ],
+  "stage": {
+    "w": 1086,
+    "h": 1448
+  },
+  "crownY": 250,
+  "pivots": {
+    "crown": [
+      543,
+      250
+    ],
+    "neck": [
+      570,
+      640
+    ],
+    "chest": [
+      560,
+      760
+    ]
+  },
+  "eyeStates": {
+    "open": "images/eyes_open.png",
+    "half": "images/eyes_half.png",
+    "closed": "images/eyes_closed.png"
+  },
+  "reference": "images/reference.png",
+  "layers": [
+    {
+      "name": "hair_back",
+      "src": "images/hair_back.png",
+      "rect": [
+        321,
+        121,
+        509,
+        825
+      ],
+      "z": 1,
+      "sway": 0.35,
+      "note": "뒤에서 본 뒷머리(더블번·긴 웨이브) — 앞머리 뒤에서만 보임",
+      "motion": {
+        "breath": 1,
+        "hair": 0.35
+      },
+      "faceAnchor": false,
+      "phase": 0.8
+    },
+    {
+      "name": "body",
+      "src": "images/body.png",
+      "rect": [
+        0,
+        512,
+        1086,
+        936
+      ],
+      "z": 2,
+      "sway": 0.0,
+      "note": "목·어깨·팔·양손·홀터넥 드레스 — 머리카락이 덮던 부분은 생성 플레이트로 복원",
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "faceAnchor": false,
+      "phase": 2
+    },
+    {
+      "name": "head",
+      "src": "images/head.png",
+      "rect": [
+        438,
+        198,
+        292,
+        500
+      ],
+      "z": 3,
+      "sway": 0.08,
+      "note": "얼굴·두상·귀 — 눈·눈썹·속눈썹·입 없이 지운 민얼굴 베이스(코·볼터치·윤곽은 마스터 그대로)",
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "faceAnchor": true,
+      "phase": 2
+    },
+    {
+      "name": "eyes",
+      "src": "images/eyes_open.png",
+      "rect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "z": 4,
+      "sway": 0,
+      "states": {
+        "open": "images/eyes_open.png",
+        "half": "images/eyes_half.png",
+        "closed": "images/eyes_closed.png"
+      },
+      "note": "눈 3상태(open/half/closed) — 민얼굴 위에 얹는 독립 그림층, 같은 rect에서 텍스처 스왑",
+      "method": "open = 승인 마스터 원본 픽셀, half/closed = 마스터 계열 생성본(ECC 재정합)에서 뽑은 눈꺼풀·속눈썹 획만. 피부·머리카락은 넣지 않는다",
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "faceAnchor": true,
+      "phase": 2
+    },
+    {
+      "name": "mouth",
+      "src": "images/mouth.png",
+      "rect": [
+        507,
+        500,
+        96,
+        74
+      ],
+      "z": 5,
+      "sway": 0,
+      "note": "입 — 민얼굴 위에 얹는 독립 그림층(입술·입꼬리·아랫입술 음영)",
+      "method": "승인 마스터 원본 픽셀 − 민얼굴 베이스 차분",
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "faceAnchor": true,
+      "phase": 2
+    },
+    {
+      "name": "hair_side",
+      "src": "images/hair_side.png",
+      "rect": [
+        281,
+        350,
+        610,
+        604
+      ],
+      "z": 6,
+      "sway": 0.9,
+      "note": "좌우로 흘러내리는 긴 옆머리 — 반투명 가닥이 눈·입 위를 덮는다",
+      "motion": {
+        "breath": 1,
+        "hair": 0.55
+      },
+      "faceAnchor": false,
+      "phase": 0.35
+    },
+    {
+      "name": "hair_front",
+      "src": "images/hair_front.png",
+      "rect": [
+        262,
+        121,
+        627,
+        354
+      ],
+      "z": 7,
+      "sway": 0.7,
+      "note": "앞머리·정수리·더블번·발광 밴드 — 반투명 가닥이 눈썹·눈 위를 덮는다",
+      "motion": {
+        "breath": 1,
+        "hair": 0.55
+      },
+      "faceAnchor": false,
+      "phase": 0
+    }
+  ],
+  "rig": {
+    "breath": {
+      "originY": 144.8,
+      "span": 1180,
+      "anchor": [
+        630,
+        920
+      ],
+      "centerX": 543,
+      "chestWidth": 0.01,
+      "chestLift": 2,
+      "headLift": 1.6,
+      "period": 4.6,
+      "faceBlend": [
+        590,
+        655
+      ]
+    },
+    "hair": {
+      "span": 1050,
+      "amplitude": 13,
+      "phasePerPixel": 0.0042
+    },
+    "blink": {
+      "start": 2.2,
+      "durations": [
+        0.06,
+        0.075,
+        0.055
+      ],
+      "doubleChance": 0.24,
+      "doubleInterval": [
+        0.15,
+        0.06
+      ],
+      "interval": [
+        2.1,
+        4.4
+      ],
+      "longChance": 0.18,
+      "longDelay": 3.4
+    },
+    "gesture": {
+      "layer": "body",
+      "pieces": [
+        "images/body_without_raised_arm.png",
+        "images/raised_hand_forearm.png"
+      ],
+      "pivot": [
+        872,
+        962
+      ],
+      "reachX": [
+        828,
+        887
+      ],
+      "reachTop": [
+        747,
+        779
+      ],
+      "reachBottom": [
+        850,
+        962
+      ],
+      "amplitude": 0.035,
+      "period": 5.8
+    },
+    "expressive": {
+      "gazeLayer": "eyes",
+      "fringeLayer": "hair_front",
+      "iris": [
+        [
+          521,
+          428,
+          28,
+          25
+        ],
+        [
+          640,
+          493,
+          26,
+          23
+        ]
+      ],
+      "fringeY": [
+        250,
+        460
+      ],
+      "gaze": [
+        5,
+        3.2,
+        0.3,
+        1.25,
+        0.75
+      ],
+      "arm": [
+        -0.035,
+        3.7,
+        0.65,
+        0.2,
+        1.1
+      ],
+      "fringe": [
+        3,
+        4.05,
+        0.55,
+        0.3,
+        1.55
+      ]
+    },
+    "articulation": {
+      "head": {
+        "pivot": "neck",
+        "layers": [
+          "head",
+          "eyes",
+          "mouth",
+          "hair_front",
+          "hair_back",
+          "hair_side"
+        ],
+        "bridgeLayer": "body",
+        "bridgeX": [
+          448,
+          500,
+          644,
+          700
+        ],
+        "bridgeY": [
+          635,
+          743
+        ],
+        "degrees": [
+          4,
+          6,
+          8
+        ],
+        "preferred": 4,
+        "left": [
+          1,
+          2.8,
+          0.75,
+          0.45,
+          0.8
+        ],
+        "right": [
+          1,
+          5,
+          0.75,
+          0.45,
+          0.8
+        ],
+        "neckBlend": [
+          590,
+          644
+        ],
+        "neckAttachments": [
+          [
+            477,
+            604,
+            26,
+            32
+          ],
+          [
+            610,
+            657,
+            46,
+            42
+          ]
+        ]
+      },
+      "arm": {
+        "elbow": [
+          780,
+          1168
+        ],
+        "wrist": [
+          878,
+          947
+        ],
+        "reachX": [
+          765,
+          850
+        ],
+        "reachY": [
+          1080,
+          1174
+        ],
+        "wristY": [
+          880,
+          950
+        ],
+        "scales": [
+          1,
+          1.5,
+          2
+        ],
+        "preferred": 1.5,
+        "lift": [
+          -1,
+          3.2,
+          0.95,
+          0.6,
+          0.95
+        ],
+        "lower": [
+          0.72,
+          6.15,
+          0.78,
+          0.35,
+          0.9
+        ],
+        "wristCue": [
+          0.061,
+          3.65,
+          0.55,
+          0.48,
+          0.95
+        ]
+      }
+    },
+    "secondary": {
+      "period": 10,
+      "finger": {
+        "layer": "body",
+        "pivot": [
+          989,
+          831
+        ],
+        "reachX": [
+          946,
+          985
+        ],
+        "ribbonY": [
+          818,
+          825,
+          834,
+          841
+        ],
+        "meshBox": [
+          930,
+          810,
+          1003,
+          850
+        ],
+        "cue": [
+          0.065,
+          4.1,
+          0.43,
+          0.38,
+          0.7
+        ]
+      },
+      "hair": {
+        "preferred": "damped",
+        "presets": {
+          "damped": {
+            "stiffness": 42,
+            "damping": 9,
+            "maxOffset": 5.5
+          },
+          "quick": {
+            "stiffness": 77,
+            "damping": 15,
+            "maxOffset": 4.5
+          }
+        },
+        "lever": 215,
+        "settle": [
+          8.3,
+          9.6
+        ],
+        "layers": {
+          "hair_front": {
+            "tip": [
+              350,
+              455
+            ],
+            "weight": 0.42
+          },
+          "hair_side": {
+            "tip": [
+              456,
+              710
+            ],
+            "weight": 1
+          },
+          "hair_back": {
+            "tip": [
+              395,
+              810
+            ],
+            "weight": 0.78
+          }
+        },
+        "protected": [
+          [
+            705,
+            519,
+            36,
+            50
+          ],
+          [
+            477,
+            604,
+            35,
+            43
+          ],
+          [
+            610,
+            657,
+            52,
+            52
+          ]
+        ]
+      }
+    }
+  },
+  "inspector": {
+    "w": 1800,
+    "h": 1200,
+    "scale": 0.34,
+    "center": [
+      1345,
+      1105
+    ],
+    "slots": {
+      "background": [
+        380,
+        560
+      ],
+      "hair_back": [
+        980,
+        320
+      ],
+      "body": [
+        980,
+        700
+      ],
+      "head": [
+        1500,
+        300
+      ],
+      "eyes": [
+        1500,
+        450
+      ],
+      "mouth": [
+        1500,
+        560
+      ],
+      "hair_side": [
+        380,
+        1010
+      ],
+      "hair_front": [
+        980,
+        960
+      ],
+      "foreground": [
+        1500,
+        900
+      ]
+    }
+  },
+  "idleProfile": {
+    "strength": 0.74,
+    "breath": {
+      "chestWidth": 0.015,
+      "chestLift": 3.1,
+      "headLift": 2.15
+    },
+    "hairSpan": 980,
+    "hairWeights": {
+      "hair_front": 0.7,
+      "hair_side": 0.73
+    }
+  },
+  "naturalProfile": {
+    "period": 24,
+    "head": {
+      "left": [
+        1,
+        2.4,
+        1.7,
+        2.0,
+        2.0
+      ],
+      "right": [
+        0.7,
+        12.6,
+        1.8,
+        1.4,
+        2.2
+      ]
+    },
+    "arm": {
+      "lift": [
+        -0.8,
+        8.4,
+        1.6,
+        1.5,
+        1.9
+      ],
+      "lower": [
+        0.55,
+        17.6,
+        1.5,
+        0.8,
+        2.0
+      ],
+      "wristCue": [
+        0.05,
+        8.7,
+        1.4,
+        1.3,
+        1.8
+      ]
+    },
+    "finger": {
+      "cue": [
+        0.065,
+        9.9,
+        0.7,
+        0.5,
+        1.0
+      ]
+    },
+    "hairSettle": [
+      21.0,
+      23.6
+    ]
+  },
+  "skeleton": {
+    "joints": {
+      "crown": [
+        620,
+        215
+      ],
+      "face": [
+        585,
+        450
+      ],
+      "neck": [
+        570,
+        640
+      ],
+      "collar": [
+        572,
+        700
+      ],
+      "chest": [
+        560,
+        790
+      ],
+      "waist": [
+        625,
+        1010
+      ],
+      "hip": [
+        640,
+        1270
+      ],
+      "shoulder_l": [
+        330,
+        690
+      ],
+      "elbow_l": [
+        300,
+        1090
+      ],
+      "wrist_l": [
+        150,
+        1300
+      ],
+      "hand_l": [
+        45,
+        1400
+      ],
+      "shoulder_r": [
+        722,
+        775
+      ],
+      "elbow_r": [
+        780,
+        1168
+      ],
+      "wrist_r": [
+        878,
+        947
+      ],
+      "eye_l": [
+        521,
+        428
+      ],
+      "eye_r": [
+        640,
+        493
+      ],
+      "hand_r": [
+        960,
+        850
+      ]
+    },
+    "bones": [
+      {
+        "layer": "head",
+        "path": [
+          "crown",
+          "face",
+          "neck"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "neck",
+          "collar",
+          "chest",
+          "waist",
+          "hip"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "collar",
+          "shoulder_l",
+          "elbow_l",
+          "wrist_l",
+          "hand_l"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "collar",
+          "shoulder_r",
+          "elbow_r",
+          "wrist_r",
+          "hand_r"
+        ]
+      },
+      {
+        "layer": "eyes",
+        "path": [
+          "eye_l",
+          "eye_r"
+        ]
+      }
+    ]
+  }
+}

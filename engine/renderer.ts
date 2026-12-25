@@ -67,6 +67,27 @@ function jointSource(manifest: Manifest, mode?: Trial): string {
   return blocks.join('\n');
 }
 
+// Generic joints and cloth. Uniform-driven, so any number of layers can use them.
+const puppetHead = `
+uniform vec4 uJoint[2];
+uniform vec2 uJointBend[2];
+uniform vec4 uFlow;
+uniform vec3 uFlowWave;
+vec2 bend(vec2 p, vec4 joint, vec2 amount) {
+  float angle = amount.x * smoothstep(-amount.y, amount.y, dot(aPos - joint.xy, joint.zw));
+  vec2 v = p - joint.xy;
+  return joint.xy + vec2(cos(angle) * v.x - sin(angle) * v.y, sin(angle) * v.x + cos(angle) * v.y);
+}`;
+const puppetBody = `
+  if (uFlow.y > uFlow.x) {
+    float free = pow(clamp((aPos.y - uFlow.x) / (uFlow.y - uFlow.x), 0.0, 1.0), 1.6);
+    float wave = uFlowWave.x - dot(aPos, uFlowWave.yz);
+    p.x += free * (uFlow.z * (sin(wave) + 0.30 * sin(wave * 2.0 + 1.1)) + uFlow.w);
+    p.y += free * uFlow.z * 0.15 * cos(wave);
+  }
+  if (uJointBend[0].x != 0.0) p = bend(p, uJoint[0], uJointBend[0]);
+  if (uJointBend[1].x != 0.0) p = bend(p, uJoint[1], uJointBend[1]);`;
+
 function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags, action = false) {
   const { breath, hair, gesture, expressive } = manifest.rig;
   const [anchorStart, anchorEnd] = breath.anchor;
@@ -109,6 +130,7 @@ vec2 turn(vec2 point, float angle) {
 }` : ''}
 ${finger ? 'uniform float uFingerAngle;' : ''}
 ${action ? 'uniform vec4 uPose;' : ''}
+${manifest.rig.puppet ? puppetHead : ''}
 ${hairFollow ? 'uniform vec3 uFollow;' : ''}
 out vec2 vUV;
 out vec2 vStage;
@@ -176,6 +198,8 @@ void main() {
       vec2 lag = turn(relative, uFollow.x / ${literal(hairFollow.lever)}) - relative;
       p += lag * weight * min(1.0, abs(uFollow.x) / max(0.0001, length(lag)));
     }` : ''}
+
+  ${manifest.rig.puppet ? puppetBody : ''}
 
   ${action ? 'p = vec2(uPose.x * p.x - uPose.y * p.y, uPose.y * p.x + uPose.x * p.y) + uPose.zw;' : ''}
 
@@ -293,6 +317,9 @@ export class IdleScene {
   private originY = 0;
   private scale = 1;
 
+  /** The part of the stage to show, [x, y, w, h]. The whole stage when unset. */
+  view?: [number, number, number, number];
+
   /** Draws the joints over darkened art. */
   skeleton = false;
   /** Draws every moving part alone in its own cell, in this many columns, instead of the picture. */
@@ -343,7 +370,8 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uGazeY']) {
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uGazeY',
+      'uJoint', 'uJointBend', 'uFlow', 'uFlowWave']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
     gl.uniform1i(this.loc.uTex!, 0);
@@ -611,10 +639,11 @@ export class IdleScene {
     this.viewW = w;
     this.viewH = h;
     const st = this.manifest.stage;
-    const fit = Math.min(w / st.w, h / st.h);
+    const [vx, vy, vw, vh] = this.view ?? [0, 0, st.w, st.h];
+    const fit = Math.min(w / vw, h / vh);
     this.scale = fit;
-    this.originX = (w - st.w * fit) / 2;
-    this.originY = (h - st.h * fit) / 2;
+    this.originX = (w - vw * fit) / 2 - vx * fit;
+    this.originY = (h - vh * fit) / 2 - vy * fit;
   }
 
   draw(): void {
@@ -669,6 +698,8 @@ export class IdleScene {
       if (this.action) gl.uniform2f(this.loc.uArmJoint!, pose?.elbow ?? 0, pose?.wrist ?? 0);
       else gl.uniform2f(this.loc.uArmJoint!, elbow, cue(jointTime, jointArm.wristCue));
     }
+    const puppet = this.manifest.rig.puppet;
+    const placed = this.layers.some(layer => layer.def.place);
     /** Sets everything that moves this layer. False when the layer is not drawn. */
     const place = (layer: Layer): boolean => {
       if (layer.def.states && !eyeState) return false;
@@ -680,7 +711,12 @@ export class IdleScene {
         gl.uniform1f(this.loc.uGazeY!, layer.def.name === this.manifest.rig.expressive?.gazeLayer
           && eyeState === 'open' ? pose?.gazeY ?? 0 : 0);
       }
-      const { name, motion, faceAnchor, phase } = layer.def;
+      const { name, motion, faceAnchor, phase, place: at } = layer.def;
+      if (placed) {
+        gl.uniform2f(this.loc.uOrigin!, this.originX + (at?.x ?? 0) * this.scale, this.originY + (at?.y ?? 0) * this.scale);
+        gl.uniform1f(this.loc.uScale!, this.scale * (at?.scale ?? 1));
+      }
+      if (puppet) this.setPuppet(layer.def, pose);
       gl.uniform1f(this.loc.uFaceMotion!, Number(faceAnchor));
       gl.uniform1f(this.loc.uBreath!, this.breath * motion.breath);
       gl.uniform1f(this.loc.uSway!, motion.hair);
@@ -744,6 +780,38 @@ export class IdleScene {
     }
     gl.bindVertexArray(null);
     gl.disable(gl.SCISSOR_TEST);
+  }
+
+  private setPuppet(def: LayerDef, pose?: ReturnType<ReturnType<typeof makePoser>>): void {
+    const gl = this.gl;
+    const { joints } = this.manifest.rig.puppet!;
+    const at = [0, 0, 0, 0, 0, 0, 0, 0], bend = [0, 1, 0, 1];
+    (def.joints ?? []).forEach((name, i) => {
+      const { pivot, toward: [x, y], soft } = joints[name], length = Math.hypot(x, y);
+      at.splice(i * 4, 4, ...pivot, x / length, y / length);
+      bend.splice(i * 2, 2, pose?.joints[name] ?? 0, soft);
+    });
+    gl.uniform4fv(this.loc.uJoint!, at);
+    gl.uniform2fv(this.loc.uJointBend!, bend);
+    const { flow } = def;
+    if (!flow) {
+      gl.uniform4f(this.loc.uFlow!, 0, 0, 0, 0);
+      return;
+    }
+    gl.uniform4f(this.loc.uFlow!, ...flow.y, flow.amplitude * this.hair, flow.lag ? this.trail(def.name, flow.delay) * flow.lag : 0);
+    gl.uniform3f(this.loc.uFlowWave!, this.time * 2 * Math.PI / flow.period + flow.phase, ...flow.ripple);
+  }
+
+  /** Degrees a layer has turned lately, still to be followed by its free end. A pure function of time. */
+  private trail(name: string, delay: number): number {
+    if (this.actionTime === null || !this.poser) return 0;
+    const { duration, loop } = this.action!.def;
+    const angle = (time: number) => {
+      const { a, b } = this.poser!(loop ? (time + duration) % duration : Math.max(0, time)).poses.get(name)!;
+      return Math.atan2(b, a) * 180 / Math.PI;
+    };
+    const past = [0.4, 0.7, 1].map(part => angle(this.actionTime! - delay * part));
+    return angle(this.actionTime) - past.reduce((sum, value) => sum + value, 0) / past.length;
   }
 
   start(): void {

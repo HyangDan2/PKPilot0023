@@ -1,0 +1,50 @@
+{
+  "format": "hd2-background/1",
+  "id": "bar",
+  "label": "초차원 바",
+  "stage": {
+    "w": 1086,
+    "h": 1448
+  },
+  "layers": [
+    {
+      "name": "background",
+      "src": "images/background.png",
+      "rect": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "z": 0,
+      "sway": 0.0,
+      "note": "캐릭터가 빠진 초차원 주점 — 병 선반·앰버 라운지·우주 창(성운·고리 행성)",
+      "motion": {
+        "breath": 0,
+        "hair": 0
+      },
+      "faceAnchor": false,
+      "phase": 2
+    },
+    {
+      "name": "table",
+      "src": "images/table.png",
+      "rect": [
+        0,
+        1279,
+        1086,
+        169
+      ],
+      "z": 1,
+      "sway": 0.0,
+      "note": "앞쪽 대리석 테이블 전체",
+      "motion": {
+        "breath": 0,
+        "hair": 0
+      },
+      "faceAnchor": false,
+      "phase": 2,
+      "front": true
+    }
+  ]
+}

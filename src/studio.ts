@@ -1,11 +1,11 @@
 import './style.css';
 import './studio.css';
-import { rigLimits, type Action } from './engine/action';
-import { ArtworkError, type Artwork } from './engine/artwork';
-import { createBlink } from './engine/blink';
-import { loadPack } from './engine/pack';
-import { IdleScene } from './engine/renderer';
-import { loadSelectedArtwork, selectIdle } from './package-selection';
+import { rigLimits, type Action } from '../engine/action';
+import { ArtworkError, type Artwork } from '../engine/artwork';
+import { createBlink } from '../engine/blink';
+import { loadPack } from '../engine/pack';
+import { IdleScene } from '../engine/renderer';
+import { loadSelected, openSelectedLibrary, selectIdle } from './package-selection';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const wrap = $('stage-wrap'), panel = $('panel'), handle = $('handle'), more = $('more'), message = $('message');
@@ -15,6 +15,8 @@ const bones = $<HTMLInputElement>('bones'), split = $<HTMLInputElement>('split')
 const partNames: Record<string, string> = { hair_back: '뒷머리', hair_side: '옆머리', hair_front: '앞머리',
   head: '얼굴', eyes: '눈', mouth: '입', body: '몸' };
 const samples = [['Idle', 'samples/idle.zip'], ['인사', 'samples/greet.zip']];
+/** Characters in the asset library whose motion is an action, as character/motion. */
+let library: string[][] = [];
 
 let scene: IdleScene | undefined;
 let blink: ReturnType<typeof createBlink>;
@@ -23,7 +25,7 @@ let actions: Action[] = [];
 let builtin: Promise<Artwork> | undefined;
 let request = 0;
 
-const loadBuiltin = () => builtin ??= loadSelectedArtwork().catch(error => { builtin = undefined; throw error; });
+const loadBuiltin = () => builtin ??= loadSelected({ character: 'hyangdani-bar' }).then(loaded => loaded.artwork).catch(error => { builtin = undefined; throw error; });
 
 function say(text: string, error = false): void {
   message.textContent = text;
@@ -110,7 +112,8 @@ time.addEventListener('input', () => seek(Number(time.value)));
 select.addEventListener('change', () => {
   const index = Number(select.value);
   if (Number.isInteger(index)) attempt(() => show(actions[index]));
-  else void openSample(select.value);
+  else if (select.value.endsWith('.zip')) void openSample(select.value);
+  else void openCharacter(select.value);
 });
 
 /** The two samples are always there; an opened zip adds its own actions above them. */
@@ -123,6 +126,7 @@ function listActions(name: string, sample?: string): void {
   };
   select.replaceChildren(
     ...sample || !actions.length ? [] : [group(name, actions.map((action, i) => new Option(action.def.label, String(i))))],
+    ...library.length ? [group('캐릭터', library.map(([label, id]) => new Option(label, id)))] : [],
     group('샘플', samples.map(([label, path]) => new Option(label, path))));
   select.value = sample ?? (actions.length ? '0' : '');
 }
@@ -141,11 +145,11 @@ function fail(error: unknown): void {
   say(`열지 못했습니다. ${detail}`, true);
 }
 
-async function open(name: string, read: () => Promise<ArrayBuffer>, sample?: string): Promise<void> {
+async function open(name: string, read: () => Promise<{ artwork: Artwork; actions: Action[] }>, sample?: string): Promise<void> {
   const mine = ++request;
   say(`${name} 여는 중…`);
   try {
-    const pack = await loadPack(await read(), loadBuiltin);
+    const pack = await read();
     if (mine !== request) return;
     const previous = { artwork, actions };
     ({ artwork, actions } = pack);
@@ -164,7 +168,7 @@ async function open(name: string, read: () => Promise<ArrayBuffer>, sample?: str
   }
 }
 
-const openFile = (picked?: File | null) => { if (picked) void open(picked.name, () => picked.arrayBuffer()); };
+const openFile = (picked?: File | null) => { if (picked) void open(picked.name, async () => loadPack(await picked.arrayBuffer(), loadBuiltin)); };
 file.addEventListener('change', () => { openFile(file.files?.[0]); file.value = ''; });
 for (const type of ['dragover', 'dragleave', 'drop']) {
   window.addEventListener(type, event => {
@@ -176,8 +180,13 @@ for (const type of ['dragover', 'dragleave', 'drop']) {
 const openSample = (path: string) => open(path.split('/').pop()!, async () => {
     const response = await fetch(new URL(path, new URL(import.meta.env.BASE_URL, document.baseURI)));
     if (!response.ok) throw new ArtworkError(`cannot read ${path} (HTTP ${response.status})`);
-    return response.arrayBuffer();
+    return loadPack(await response.arrayBuffer(), loadBuiltin);
   }, path);
+const openCharacter = (id: string) => open(id, async () => {
+    const [character, motion] = id.split('/');
+    const { artwork, action } = await loadSelected({ character, motion, background: null });
+    return { artwork, actions: action ? [action] : [] };
+  }, id);
 // Phone drawer: tap the handle, or swipe the panel.
 function drawer(open: boolean): void {
   panel.style.setProperty('--more', `${more.scrollHeight}px`);
@@ -200,7 +209,14 @@ window.addEventListener('pointerup', event => {
 
 new ResizeObserver(() => { scene?.resize(); applyView(); }).observe(wrap);
 
-void openSample('samples/idle.zip').finally(() => {
+void openSelectedLibrary().then(({ index }) => {
+  library = index.characters.filter(item => item.id !== 'hyangdani-bar')
+    .flatMap(item => item.motions.map(motion => [`${item.label} · ${motion}`, `${item.id}/${motion}`]));
+}).catch(fail).then(() => {
+  const wanted = new URLSearchParams(location.search).get('character');
+  const found = library.find(([, id]) => id.split('/')[0] === wanted);
+  return found ? openCharacter(found[1]) : openSample('samples/idle.zip');
+}).finally(() => {
   if (!scene) {
     $('player').hidden = true;
     $('fallback').hidden = false;

@@ -1,0 +1,10 @@
+{
+  "format": "hd2-character/1",
+  "id": "hyangdani-bar",
+  "label": "향단이 (바, 상반신)",
+  "motions": [
+    "idle"
+  ],
+  "defaultMotion": "idle",
+  "background": "bar-classic"
+}

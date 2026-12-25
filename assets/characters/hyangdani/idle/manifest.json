@@ -1,0 +1,863 @@
+{
+  "schemaVersion": 1,
+  "characterId": "hyangdani",
+  "capabilities": [
+    "breath",
+    "blink",
+    "hair",
+    "puppet"
+  ],
+  "stage": {
+    "w": 1664,
+    "h": 2496
+  },
+  "crownY": 200,
+  "pivots": {
+    "crown": [
+      850,
+      200
+    ],
+    "neck": [
+      800,
+      610
+    ],
+    "chest": [
+      835,
+      800
+    ]
+  },
+  "eyeStates": {
+    "open": "images/eyes_open.png",
+    "half": "images/eyes_half.png",
+    "closed": "images/eyes_closed.png"
+  },
+  "reference": "images/reference.png",
+  "motion": "motion.json",
+  "layers": [
+    {
+      "name": "shadow",
+      "src": "images/shadow.png",
+      "rect": [
+        498,
+        2341,
+        656,
+        142
+      ],
+      "z": 0,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 0,
+        "hair": 0
+      },
+      "note": "바닥 그림자"
+    },
+    {
+      "name": "leg_left",
+      "src": "images/leg_left.png",
+      "rect": [
+        572,
+        1203,
+        300,
+        1230
+      ],
+      "z": 3,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "화면 왼쪽 다리와 구두",
+      "pivot": [
+        735,
+        1290
+      ]
+    },
+    {
+      "name": "leg_right",
+      "src": "images/leg_right.png",
+      "rect": [
+        816,
+        1227,
+        278,
+        1215
+      ],
+      "z": 4,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "화면 오른쪽 다리와 구두",
+      "pivot": [
+        950,
+        1290
+      ]
+    },
+    {
+      "name": "torso",
+      "src": "images/torso.png",
+      "rect": [
+        635,
+        543,
+        464,
+        870
+      ],
+      "z": 8,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "목·어깨·드레스 상의·속바지",
+      "pivot": [
+        835,
+        1290
+      ]
+    },
+    {
+      "name": "skirt",
+      "src": "images/skirt.png",
+      "rect": [
+        499,
+        890,
+        710,
+        662
+      ],
+      "z": 9,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "치마",
+      "parent": "torso",
+      "pivot": [
+        835,
+        1040
+      ],
+      "flow": {
+        "y": [
+          1090,
+          1550
+        ],
+        "amplitude": 5,
+        "period": 3.8,
+        "phase": 0.4,
+        "ripple": [
+          0.006,
+          0.004
+        ],
+        "lag": 7,
+        "delay": 0.55
+      }
+    },
+    {
+      "name": "arm_right",
+      "src": "images/arm_right.png",
+      "rect": [
+        929,
+        639,
+        358,
+        470
+      ],
+      "z": 5,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "들고 있는 팔",
+      "parent": "torso",
+      "pivot": [
+        985,
+        700
+      ],
+      "joints": [
+        "wrist_right",
+        "elbow_right"
+      ]
+    },
+    {
+      "name": "sleeve_right",
+      "src": "images/sleeve_right.png",
+      "rect": [
+        932,
+        821,
+        302,
+        629
+      ],
+      "z": 6,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "들고 있는 팔의 소매",
+      "parent": "arm_right",
+      "joints": [
+        "elbow_right"
+      ],
+      "flow": {
+        "y": [
+          900,
+          1445
+        ],
+        "amplitude": 8,
+        "period": 4.2,
+        "phase": 1.1,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "arm_left",
+      "src": "images/arm_left.png",
+      "rect": [
+        325,
+        586,
+        419,
+        866
+      ],
+      "z": 11,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "내린 팔",
+      "parent": "torso",
+      "pivot": [
+        657,
+        665
+      ],
+      "joints": [
+        "wrist_left",
+        "elbow_left"
+      ]
+    },
+    {
+      "name": "sleeve_left_back",
+      "src": "images/sleeve_left_back.png",
+      "rect": [
+        444,
+        977,
+        225,
+        320
+      ],
+      "z": 10,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "팔 뒤로 지나가는 소매 천 (잘린 부분을 복원)",
+      "parent": "arm_left",
+      "joints": [
+        "elbow_left"
+      ],
+      "flow": {
+        "y": [
+          930,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "sleeve_left",
+      "src": "images/sleeve_left.png",
+      "rect": [
+        413,
+        800,
+        305,
+        508
+      ],
+      "z": 12,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "내린 팔의 소매",
+      "parent": "arm_left",
+      "joints": [
+        "elbow_left"
+      ],
+      "flow": {
+        "y": [
+          930,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "headphone_band",
+      "src": "images/headphone_band.png",
+      "rect": [
+        698,
+        523,
+        228,
+        140
+      ],
+      "z": 2,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "목 뒤로 지나가는 헤드폰 밴드",
+      "parent": "torso"
+    },
+    {
+      "name": "headphone_cups",
+      "src": "images/headphone_cups.png",
+      "rect": [
+        698,
+        523,
+        228,
+        140
+      ],
+      "z": 13,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "옷깃 앞의 헤드폰 양쪽",
+      "parent": "torso"
+    },
+    {
+      "name": "head",
+      "src": "images/head.png",
+      "rect": [
+        658,
+        196,
+        377,
+        494
+      ],
+      "z": 7,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "민얼굴과 목",
+      "parent": "torso",
+      "pivot": [
+        800,
+        610
+      ]
+    },
+    {
+      "name": "hair_back",
+      "src": "images/hair_back.png",
+      "rect": [
+        548,
+        171,
+        538,
+        729
+      ],
+      "z": 1,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "뒷머리",
+      "parent": "head",
+      "flow": {
+        "y": [
+          330,
+          900
+        ],
+        "amplitude": 7,
+        "period": 5.2,
+        "phase": 0.8,
+        "ripple": [
+          0.002,
+          0.005
+        ],
+        "lag": 5,
+        "delay": 0.6
+      }
+    },
+    {
+      "name": "eyes",
+      "src": "images/eyes_open.png",
+      "rect": [
+        740,
+        319,
+        263,
+        209
+      ],
+      "z": 14,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "눈·눈썹 3상태",
+      "states": {
+        "open": "images/eyes_open.png",
+        "half": "images/eyes_half.png",
+        "closed": "images/eyes_closed.png"
+      },
+      "parent": "head"
+    },
+    {
+      "name": "mouth",
+      "src": "images/mouth.png",
+      "rect": [
+        786,
+        470,
+        86,
+        60
+      ],
+      "z": 15,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "입",
+      "parent": "head"
+    },
+    {
+      "name": "hair_side",
+      "src": "images/hair_side.png",
+      "rect": [
+        599,
+        223,
+        487,
+        633
+      ],
+      "z": 16,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "옆머리",
+      "parent": "head",
+      "flow": {
+        "y": [
+          330,
+          856
+        ],
+        "amplitude": 6,
+        "period": 4.8,
+        "phase": 0.2,
+        "ripple": [
+          0.003,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.55
+      }
+    },
+    {
+      "name": "hair_front",
+      "src": "images/hair_front.png",
+      "rect": [
+        572,
+        120,
+        576,
+        515
+      ],
+      "z": 17,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "앞머리·번·머리띠",
+      "parent": "head",
+      "flow": {
+        "y": [
+          330,
+          640
+        ],
+        "amplitude": 2,
+        "period": 4.8,
+        "phase": 0,
+        "ripple": [
+          0.003,
+          0.006
+        ],
+        "lag": 1.5,
+        "delay": 0.4
+      }
+    }
+  ],
+  "rig": {
+    "breath": {
+      "originY": 287,
+      "span": 967,
+      "anchor": [
+        640,
+        1040
+      ],
+      "centerX": 835,
+      "chestWidth": 0.012,
+      "chestLift": 2.6,
+      "headLift": 2.6,
+      "period": 4.6
+    },
+    "hair": {
+      "span": 900,
+      "amplitude": 0,
+      "phasePerPixel": 0.004
+    },
+    "blink": {
+      "start": 2.2,
+      "durations": [
+        0.06,
+        0.075,
+        0.055
+      ],
+      "doubleChance": 0.24,
+      "doubleInterval": [
+        0.15,
+        0.06
+      ],
+      "interval": [
+        2.1,
+        4.4
+      ],
+      "longChance": 0.18,
+      "longDelay": 3.4
+    },
+    "puppet": {
+      "joints": {
+        "elbow_left": {
+          "pivot": [
+            619,
+            998
+          ],
+          "toward": [
+            -145,
+            283
+          ],
+          "soft": 70,
+          "limit": 12
+        },
+        "wrist_left": {
+          "pivot": [
+            482,
+            1268
+          ],
+          "toward": [
+            -80,
+            100
+          ],
+          "soft": 30,
+          "limit": 12
+        },
+        "elbow_right": {
+          "pivot": [
+            1068,
+            1082
+          ],
+          "toward": [
+            85,
+            -220
+          ],
+          "soft": 60,
+          "limit": 12
+        },
+        "wrist_right": {
+          "pivot": [
+            1150,
+            872
+          ],
+          "toward": [
+            45,
+            -110
+          ],
+          "soft": 30,
+          "limit": 15
+        }
+      }
+    }
+  },
+  "skeleton": {
+    "joints": {
+      "crown": [
+        850,
+        215
+      ],
+      "face": [
+        850,
+        440
+      ],
+      "neck": [
+        800,
+        610
+      ],
+      "chest": [
+        830,
+        800
+      ],
+      "hip": [
+        835,
+        1290
+      ],
+      "shoulder_left": [
+        657,
+        665
+      ],
+      "elbow_left": [
+        619,
+        998
+      ],
+      "wrist_left": [
+        482,
+        1268
+      ],
+      "hand_left": [
+        390,
+        1400
+      ],
+      "shoulder_right": [
+        985,
+        700
+      ],
+      "elbow_right": [
+        1068,
+        1082
+      ],
+      "wrist_right": [
+        1150,
+        872
+      ],
+      "hand_right": [
+        1225,
+        775
+      ],
+      "hip_left": [
+        735,
+        1290
+      ],
+      "knee_left": [
+        765,
+        1760
+      ],
+      "ankle_left": [
+        640,
+        2200
+      ],
+      "hip_right": [
+        950,
+        1290
+      ],
+      "knee_right": [
+        935,
+        1760
+      ],
+      "ankle_right": [
+        900,
+        2210
+      ]
+    },
+    "bones": [
+      {
+        "layer": "head",
+        "path": [
+          "crown",
+          "face",
+          "neck"
+        ]
+      },
+      {
+        "layer": "torso",
+        "path": [
+          "neck",
+          "chest",
+          "hip"
+        ]
+      },
+      {
+        "layer": "torso",
+        "path": [
+          "shoulder_left",
+          "chest",
+          "shoulder_right"
+        ]
+      },
+      {
+        "layer": "arm_left",
+        "path": [
+          "shoulder_left",
+          "elbow_left",
+          "wrist_left",
+          "hand_left"
+        ]
+      },
+      {
+        "layer": "arm_right",
+        "path": [
+          "shoulder_right",
+          "elbow_right",
+          "wrist_right",
+          "hand_right"
+        ]
+      },
+      {
+        "layer": "leg_left",
+        "path": [
+          "hip_left",
+          "knee_left",
+          "ankle_left"
+        ]
+      },
+      {
+        "layer": "leg_right",
+        "path": [
+          "hip_right",
+          "knee_right",
+          "ankle_right"
+        ]
+      }
+    ]
+  },
+  "inspector": {
+    "w": 2400,
+    "h": 1600,
+    "scale": 0.3,
+    "center": [
+      2050,
+      1350
+    ],
+    "slots": {
+      "shadow": [
+        200,
+        260
+      ],
+      "leg_left": [
+        600,
+        260
+      ],
+      "leg_right": [
+        1000,
+        260
+      ],
+      "torso": [
+        1400,
+        260
+      ],
+      "skirt": [
+        1800,
+        260
+      ],
+      "arm_right": [
+        2200,
+        260
+      ],
+      "sleeve_right": [
+        200,
+        780
+      ],
+      "arm_left": [
+        600,
+        780
+      ],
+      "sleeve_left_back": [
+        1000,
+        780
+      ],
+      "sleeve_left": [
+        1400,
+        780
+      ],
+      "headphone_band": [
+        1800,
+        780
+      ],
+      "headphone_cups": [
+        2200,
+        780
+      ],
+      "head": [
+        200,
+        1300
+      ],
+      "hair_back": [
+        600,
+        1300
+      ],
+      "eyes": [
+        1000,
+        1300
+      ],
+      "mouth": [
+        1400,
+        1300
+      ],
+      "hair_side": [
+        1800,
+        1300
+      ],
+      "hair_front": [
+        2200,
+        1300
+      ]
+    }
+  }
+}

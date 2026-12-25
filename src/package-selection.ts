@@ -1,11 +1,12 @@
-import { ArtworkError, loadArtwork, naturalRig } from './engine/artwork';
+import { ArtworkError, naturalRig, type Artwork } from '../engine/artwork';
+import { openLibrary, type LoadOptions } from '../engine/library';
 
-export function loadSelectedArtwork() {
-  const selected = new URLSearchParams(location.search).get('package');
+/** The library beside the page, or another one given as ?package=<url>. */
+function libraryRoot(params: URLSearchParams): URL {
   const base = new URL(import.meta.env.BASE_URL, document.baseURI);
   let root: URL;
   try {
-    root = new URL(selected ?? './', base);
+    root = new URL(params.get('package') ?? 'assets/', base);
   } catch {
     throw new ArtworkError('invalid package root URL');
   }
@@ -13,15 +14,31 @@ export function loadSelectedArtwork() {
     throw new ArtworkError('invalid package root URL');
   }
   if (!root.pathname.endsWith('/')) root.pathname += '/';
-  return loadArtwork(path => new URL(path, root).href, 'parts/manifest.json');
+  return root;
+}
+
+export const openSelectedLibrary = () => openLibrary(libraryRoot(new URLSearchParams(location.search)));
+
+/** ?character= &motion= &background=<id|none> &placement= &view= */
+export async function loadSelected(options: Partial<LoadOptions> = {}) {
+  const params = new URLSearchParams(location.search);
+  const background = params.get('background');
+  return (await openSelectedLibrary()).load({
+    character: params.get('character') ?? 'hyangdani-bar',
+    motion: params.get('motion') ?? undefined,
+    background: background === 'none' ? null : background ?? undefined,
+    placement: params.get('placement') ?? undefined,
+    view: params.get('view') ?? undefined,
+    ...options,
+  });
 }
 
 /** Select the accepted legacy idle for the two existing experiments and rollback link. */
-export function selectIdle(artwork: Awaited<ReturnType<typeof loadSelectedArtwork>>, params: URLSearchParams) {
+export function selectIdle(artwork: Artwork, params: URLSearchParams) {
   const { manifest } = artwork;
   const profile = params.get('idle') === 'b01' || params.get('gesture') === '1'
     || params.get('expressive') === '1' ? undefined : manifest.idleProfile;
-  if (!profile) return { artwork, strength: 0.5 };
+  if (!profile) return { artwork, strength: manifest.rig.puppet ? 1 : 0.5 };
   const rig = params.get('idle') === 'natural' ? naturalRig(manifest) : manifest.rig;
   return {
     strength: profile.strength,

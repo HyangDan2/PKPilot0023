@@ -13,3 +13,6 @@ __pycache__/
 work/
 package-lock.json
 samples/out/
+
+# Original Gemini art (45 MB), kept on this Mac only
+sources/hyangdani/gemini-v1/

@@ -1,9 +1,9 @@
 import './style.css';
-import { IdleScene } from './engine/renderer';
-import { secondaryMode } from './engine/secondary';
-import { createBlink } from './engine/blink';
-import { ArtworkError } from './engine/artwork';
-import { loadSelectedArtwork, selectIdle } from './package-selection';
+import { IdleScene } from '../engine/renderer';
+import { secondaryMode } from '../engine/secondary';
+import { createBlink } from '../engine/blink';
+import { ArtworkError } from '../engine/artwork';
+import { loadSelected, selectIdle } from './package-selection';
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
 const wrap = document.getElementById('stage-wrap') as HTMLElement;
@@ -34,10 +34,13 @@ async function init(): Promise<void> {
   let initialStrength: number;
   try {
     const params = new URLSearchParams(location.search);
-    const { artwork, strength } = selectIdle(await loadSelectedArtwork(), params);
+    const loaded = await loadSelected();
+    const { artwork, strength } = selectIdle(loaded.artwork, params);
+    const { action } = loaded;
     const trial = params.get('articulation');
     initialStrength = strength;
     scene = IdleScene.create(canvas, artwork, {
+      action,
       gesture: params.get('gesture') === '1',
       expressive: params.get('expressive') === '1',
       trial: trial === 'head' || trial === 'arm' || trial === 'both' ? trial : undefined,
@@ -46,6 +49,8 @@ async function init(): Promise<void> {
       secondary: secondaryMode(params.get('gateb') ?? (params.get('idle') === 'natural' ? 'combined' : null)),
       spring: params.get('spring') ?? undefined,
     });
+    scene.view = loaded.view;
+    if (action) scene.actionTime = 0;
     blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {
     if (err instanceof ArtworkError) fallback.textContent = err.message;
@@ -106,10 +111,12 @@ async function init(): Promise<void> {
     captureReset: () => {
       scene.paused = true;
       scene.time = 0;
+      if (scene.action) scene.actionTime = 0;
       blink.reset();
     },
     setTime: (t: number) => {
       scene.time = t;
+      if (scene.action) scene.actionTime = t % scene.action.def.duration;
       blink.update(t, true);
       scene.draw();
     },

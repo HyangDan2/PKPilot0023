@@ -9,8 +9,8 @@
  * occlusion problems (blank space, double image, invented restoration) show up.
  */
 import './inspector.css';
-import type { Manifest } from './engine/artwork';
-import { loadSelectedArtwork } from './package-selection';
+import type { Manifest } from '../engine/artwork';
+import { loadSelected } from './package-selection';
 
 const CANVAS_BG = '#100d16';
 
@@ -290,7 +290,7 @@ function readQuery(): void {
 }
 
 async function boot(): Promise<void> {
-  ({ manifest, images } = await loadSelectedArtwork());
+  ({ manifest, images } = (await loadSelected({ reference: true })).artwork);
   document.body.style.setProperty('--canvas-bg', CANVAS_BG);
   readQuery();
   syncButtons();
