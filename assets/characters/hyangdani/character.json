@@ -1,0 +1,35 @@
+{
+  "format": "hd2-character/1",
+  "id": "hyangdani",
+  "label": "향단이 (전신)",
+  "motions": [
+    "idle"
+  ],
+  "defaultMotion": "idle",
+  "views": {
+    "full": [
+      290,
+      90,
+      1040,
+      2380
+    ],
+    "bust": [
+      430,
+      90,
+      840,
+      1120
+    ]
+  },
+  "placements": {
+    "bar": {
+      "x": -500,
+      "y": -73,
+      "scale": 1.22
+    },
+    "bar:full": {
+      "x": 190,
+      "y": 252,
+      "scale": 0.42
+    }
+  }
+}

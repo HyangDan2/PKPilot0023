@@ -1,0 +1,49 @@
+{
+  "format": "hd2-background/1",
+  "id": "bar-classic",
+  "label": "초차원 바 (기존 상반신 전용)",
+  "stage": {
+    "w": 1086,
+    "h": 1448
+  },
+  "layers": [
+    {
+      "name": "background",
+      "src": "images/background.png",
+      "rect": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "z": 0,
+      "sway": 0.0,
+      "note": "캐릭터가 빠진 초차원 주점 — 병 선반·앰버 라운지·우주 창(성운·고리 행성)",
+      "motion": {
+        "breath": 0,
+        "hair": 0
+      },
+      "faceAnchor": false,
+      "phase": 2
+    },
+    {
+      "name": "foreground",
+      "src": "images/foreground.png",
+      "rect": [
+        0,
+        1285,
+        1086,
+        163
+      ],
+      "z": 8,
+      "sway": 0.0,
+      "note": "대리석 바 테이블 (손 제외)",
+      "motion": {
+        "breath": 0,
+        "hair": 0
+      },
+      "faceAnchor": false,
+      "phase": 2
+    }
+  ]
+}

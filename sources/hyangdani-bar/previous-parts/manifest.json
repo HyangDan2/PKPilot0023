@@ -913,5 +913,124 @@
       21.0,
       23.6
     ]
+  },
+  "skeleton": {
+    "joints": {
+      "crown": [
+        620,
+        215
+      ],
+      "face": [
+        585,
+        450
+      ],
+      "neck": [
+        570,
+        640
+      ],
+      "collar": [
+        572,
+        700
+      ],
+      "chest": [
+        560,
+        790
+      ],
+      "waist": [
+        625,
+        1010
+      ],
+      "hip": [
+        640,
+        1270
+      ],
+      "shoulder_l": [
+        330,
+        690
+      ],
+      "elbow_l": [
+        300,
+        1090
+      ],
+      "wrist_l": [
+        150,
+        1300
+      ],
+      "hand_l": [
+        45,
+        1400
+      ],
+      "shoulder_r": [
+        722,
+        775
+      ],
+      "elbow_r": [
+        780,
+        1168
+      ],
+      "wrist_r": [
+        878,
+        947
+      ],
+      "eye_l": [
+        521,
+        428
+      ],
+      "eye_r": [
+        640,
+        493
+      ],
+      "hand_r": [
+        960,
+        850
+      ]
+    },
+    "bones": [
+      {
+        "layer": "head",
+        "path": [
+          "crown",
+          "face",
+          "neck"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "neck",
+          "collar",
+          "chest",
+          "waist",
+          "hip"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "collar",
+          "shoulder_l",
+          "elbow_l",
+          "wrist_l",
+          "hand_l"
+        ]
+      },
+      {
+        "layer": "body",
+        "path": [
+          "collar",
+          "shoulder_r",
+          "elbow_r",
+          "wrist_r",
+          "hand_r"
+        ]
+      },
+      {
+        "layer": "eyes",
+        "path": [
+          "eye_l",
+          "eye_r"
+        ]
+      }
+    ]
   }
 }

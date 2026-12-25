@@ -1,5 +1,5 @@
 type Pair = [number, number];
-type Rect = [number, number, number, number];
+export type Rect = [number, number, number, number];
 type Pulse = [number, number, number, number, number];
 
 export type LayerDef = {
@@ -12,9 +12,35 @@ export type LayerDef = {
   faceAnchor: boolean;
   motion: { breath: number; hair: number };
   states?: Record<string, string>;
+  /** Turning point for motion tracks, and the layer it is attached to. */
+  pivot?: Pair;
+  parent?: string;
+  /** Bends of rig.puppet.joints that shape this layer, the outermost first. */
+  joints?: string[];
+  flow?: Flow;
+  /** Backgrounds only: drawn in front of a placed character, like a table. */
+  front?: boolean;
+  /** Set by the library when the character stands in a background's stage. */
+  place?: { x: number; y: number; scale: number };
   method?: string;
   note?: string;
 };
+
+/** Cloth or hair: still at y[0], loosest at y[1]. */
+export type Flow = {
+  y: Pair;
+  amplitude: number;
+  period: number;
+  phase: number;
+  /** Wave phase per pixel across and down the layer. */
+  ripple: Pair;
+  /** Pixels the free end trails per degree the layer has just turned, over `delay` seconds. */
+  lag: number;
+  delay: number;
+};
+
+/** A soft bend: everything past `pivot` in the direction of `toward` turns with it. */
+export type Joint = { pivot: Pair; toward: Pair; soft: number; limit: number };
 
 export type BlinkRig = {
   start: number;
@@ -78,6 +104,12 @@ export type Manifest = {
   crownY: number;
   pivots: Record<string, Pair>;
   reference: string;
+  /** Looping action.json that plays as this motion, beside the manifest. */
+  motion?: string;
+  /** Joint positions on the approved art, drawn as lines over it. Each bone moves with its layer. */
+  skeleton?: { joints: Record<string, Pair>; bones: { layer: string; path: string[] }[] };
+  /** action.json paths inside this package. */
+  actions?: string[];
   /** Opt-in timing for the looping combined idle. Rig geometry stays as approved. */
   naturalProfile?: {
     period: number;
@@ -95,6 +127,7 @@ export type Manifest = {
   rig: {
     articulation?: Articulation;
     secondary?: SecondaryRig;
+    puppet?: { joints: Record<string, Joint> };
     breath: { originY: number; span: number; anchor: Pair; centerX: number;
       chestWidth: number; chestLift: number; headLift: number; period: number;
       faceBlend?: Pair };
@@ -116,22 +149,22 @@ export class ArtworkError extends Error {
   }
 }
 
-function requireValid(condition: unknown, detail: string): asserts condition {
+export function requireValid(condition: unknown, detail: string): asserts condition {
   if (!condition) throw new ArtworkError(detail);
 }
 
-function record(value: unknown, label: string): RecordValue {
+export function record(value: unknown, label: string): RecordValue {
   requireValid(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
   return value as RecordValue;
 }
 
-function number(value: unknown, label: string, min = -Infinity, max = Infinity): number {
+export function number(value: unknown, label: string, min = -Infinity, max = Infinity): number {
   requireValid(typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max,
     `${label} must be a finite number in range`);
   return value;
 }
 
-function tuple(value: unknown, length: number, label: string): number[] {
+export function tuple(value: unknown, length: number, label: string): number[] {
   requireValid(Array.isArray(value) && value.length === length, `${label} must contain ${length} numbers`);
   return value.map((item, i) => number(item, `${label}[${i}]`));
 }
@@ -145,7 +178,7 @@ function fields(value: RecordValue, names: string[], label: string, min?: number
   for (const name of names) number(value[name], `${label}.${name}`, min);
 }
 
-function assetPath(value: unknown, label: string): asserts value is string {
+export function assetPath(value: unknown, label: string): asserts value is string {
   requireValid(typeof value === 'string' && /^(?:[\w.-]+\/)*[\w.-]+$/.test(value)
     && !value.split('/').some(part => part === '.' || part === '..'), `${label} must be a relative asset path`);
 }
@@ -166,7 +199,63 @@ export function naturalRig(manifest: Manifest): Manifest['rig'] {
   };
 }
 
-function validate(data: unknown): Manifest {
+/** Shared by characters and backgrounds. Returns the layer names. */
+export function validateLayers(value: unknown, w: number, h: number): Set<string> {
+  requireValid(Array.isArray(value) && value.length, 'layers are required');
+  const names = new Set<string>();
+  for (const item of value) {
+    const layer = record(item, 'layer');
+    const name = layer.name;
+    requireValid(typeof name === 'string' && /^[\w-]+$/.test(name) && !Object.hasOwnProperty.call(Object.prototype, name) && !names.has(name), 'layer names must be unique');
+    assetPath(layer.src, `${name}.src`);
+    for (const key of ['method', 'note']) {
+      requireValid(layer[key] === undefined || typeof layer[key] === 'string', `${name}.${key} must be text`);
+    }
+    const [x, y, width, height] = tuple(layer.rect, 4, `${name}.rect`);
+    requireValid([x, y, width, height].every(Number.isInteger)
+      && x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= w && y + height <= h,
+    `${name}.rect outside stage or invalid dimensions`);
+    fields(layer, ['z', 'sway', 'phase'], name);
+    requireValid(typeof layer.faceAnchor === 'boolean', `${name}.faceAnchor must be boolean`);
+    fields(record(layer.motion, `${name}.motion`), ['breath', 'hair'], `${name}.motion`, 0);
+    if (layer.pivot !== undefined) tuple(layer.pivot, 2, `${name}.pivot`);
+    // Parents come first, so a chain can never loop back on itself.
+    requireValid(layer.parent === undefined || names.has(layer.parent as string),
+      `${name}.parent must be a layer listed earlier`);
+    if (layer.flow !== undefined) {
+      const flow = record(layer.flow, `${name}.flow`);
+      range(flow.y, `${name}.flow.y`);
+      tuple(flow.ripple, 2, `${name}.flow.ripple`);
+      number(flow.amplitude, `${name}.flow.amplitude`, 0, 60);
+      number(flow.period, `${name}.flow.period`, 0.2, 60);
+      number(flow.phase, `${name}.flow.phase`);
+      number(flow.lag, `${name}.flow.lag`, 0, 60);
+      number(flow.delay, `${name}.flow.delay`, 0, 2);
+    }
+    names.add(name);
+  }
+  return names;
+}
+
+function validatePuppet(value: unknown, layers: unknown[]): void {
+  const joints = record(record(value, 'rig.puppet').joints, 'rig.puppet.joints');
+  for (const [name, item] of Object.entries(joints)) {
+    requireValid(/^\w+$/.test(name), `joint name ${name} is invalid`);
+    const joint = record(item, `joint ${name}`);
+    tuple(joint.pivot, 2, `joint ${name}.pivot`);
+    const [x, y] = tuple(joint.toward, 2, `joint ${name}.toward`);
+    requireValid(Math.hypot(x, y) > 0, `joint ${name}.toward needs a direction`);
+    number(joint.soft, `joint ${name}.soft`, 1);
+    number(joint.limit, `joint ${name}.limit`, 0, 90);
+  }
+  for (const item of layers) {
+    const { name, joints: used } = item as { name: string; joints?: unknown };
+    requireValid(used === undefined || (Array.isArray(used) && used.length <= 2
+      && used.every(joint => Object.hasOwnProperty.call(joints, joint))), `${name}.joints must name at most two joints`);
+  }
+}
+
+export function validateManifest(data: unknown): Manifest {
   const m = record(data, 'manifest');
   requireValid(m.schemaVersion === 1, `unsupported schemaVersion ${String(m.schemaVersion)}`);
   requireValid(typeof m.characterId === 'string' && Boolean(m.characterId.trim()), 'characterId is required');
@@ -179,35 +268,36 @@ function validate(data: unknown): Manifest {
     requireValid(x >= 0 && y >= 0 && x <= w && y <= h, `pivot ${name} outside stage`);
   }
   assetPath(m.reference, 'reference');
-  requireValid(Array.isArray(m.layers) && m.layers.length, 'layers are required');
-  const names = new Set<string>();
+  if (m.motion !== undefined) assetPath(m.motion, 'motion');
+  if (m.actions !== undefined) {
+    requireValid(Array.isArray(m.actions) && m.actions.length <= 16, 'actions must be a list of at most 16 paths');
+    m.actions.forEach((path, i) => assetPath(path, `actions[${i}]`));
+  }
+  const names = validateLayers(m.layers, w, h);
   const eyeStates = record(m.eyeStates, 'eyeStates');
   for (const state of ['open', 'half', 'closed']) assetPath(eyeStates[state], `eyeStates.${state}`);
   let blinkLayer: string | undefined;
-  for (const item of m.layers) {
-    const layer = record(item, 'layer');
-    const name = layer.name;
-    requireValid(typeof name === 'string' && /^[\w-]+$/.test(name) && !Object.hasOwnProperty.call(Object.prototype, name) && !names.has(name), 'layer names must be unique');
-    names.add(name);
-    assetPath(layer.src, `${name}.src`);
-    for (const key of ['method', 'note']) {
-      requireValid(layer[key] === undefined || typeof layer[key] === 'string', `${name}.${key} must be text`);
-    }
-    const [x, y, width, height] = tuple(layer.rect, 4, `${name}.rect`);
-    requireValid([x, y, width, height].every(Number.isInteger)
-      && x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= w && y + height <= h,
-    `${name}.rect outside stage or invalid dimensions`);
-    fields(layer, ['z', 'sway', 'phase'], name);
-    requireValid(typeof layer.faceAnchor === 'boolean', `${name}.faceAnchor must be boolean`);
-    fields(record(layer.motion, `${name}.motion`), ['breath', 'hair'], `${name}.motion`, 0);
-    if (layer.states !== undefined) {
-      const states = record(layer.states, `${name}.states`);
-      requireValid(states.open === layer.src, `${name}.states.open must match src`);
-      for (const [key, path] of Object.entries(states)) assetPath(path, `${name}.states.${key}`);
-      if (['open', 'half', 'closed'].every(key => states[key] === eyeStates[key])) blinkLayer = name;
-    }
+  for (const layer of m.layers as RecordValue[]) {
+    if (layer.states === undefined) continue;
+    const name = layer.name as string;
+    const states = record(layer.states, `${name}.states`);
+    requireValid(states.open === layer.src, `${name}.states.open must match src`);
+    for (const [key, path] of Object.entries(states)) assetPath(path, `${name}.states.${key}`);
+    if (['open', 'half', 'closed'].every(key => states[key] === eyeStates[key])) blinkLayer = name;
   }
   requireValid(blinkLayer, 'eyeStates must match a layer');
+  if (m.skeleton !== undefined) {
+    const skeleton = record(m.skeleton, 'skeleton');
+    const joints = record(skeleton.joints, 'skeleton.joints');
+    for (const [name, point] of Object.entries(joints)) tuple(point, 2, `skeleton joint ${name}`);
+    requireValid(Array.isArray(skeleton.bones) && skeleton.bones.length <= 64, 'skeleton.bones must be a list');
+    for (const item of skeleton.bones) {
+      const bone = record(item, 'skeleton bone');
+      requireValid(names.has(bone.layer as string), `skeleton bone layer ${String(bone.layer)} is missing`);
+      requireValid(Array.isArray(bone.path) && bone.path.length > 1
+        && bone.path.every(name => Object.hasOwnProperty.call(joints, name)), 'skeleton bone path names an unknown joint');
+    }
+  }
   const rig = record(m.rig, 'rig');
   const breath = record(rig.breath, 'rig.breath');
   fields(breath, ['originY', 'centerX', 'chestWidth', 'chestLift', 'headLift'], 'rig.breath');
@@ -224,6 +314,13 @@ function validate(data: unknown): Manifest {
     requireValid(tuple(blink[key], length, `rig.blink.${key}`).every(n => n > 0), `rig.blink.${key} must be positive`);
   }
   const supported = ['breath', 'blink', 'hair'];
+  if (rig.puppet !== undefined) {
+    supported.push('puppet');
+    validatePuppet(rig.puppet, m.layers as unknown[]);
+  } else {
+    requireValid(!(m.layers as RecordValue[]).some(layer => layer.joints || layer.flow || layer.parent),
+      'joints, flow and parent need rig.puppet');
+  }
   if (rig.gesture !== undefined) {
     supported.push('gesture');
     const g = record(rig.gesture, 'rig.gesture');
@@ -287,7 +384,7 @@ function validate(data: unknown): Manifest {
     for (const key of ['reachX', 'reachY', 'wristY']) range(arm[key], `arm.${key}`);
     if (arm.backgroundRepair !== undefined) {
       const repair = record(arm.backgroundRepair, 'arm.backgroundRepair');
-      const repairLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === repair.layer);
+      const repairLayer = (m.layers as unknown[]).map(item => record(item, 'layer')).find(item => item.name === repair.layer);
       requireValid(repairLayer, 'arm background repair layer is missing');
       const repairMotion = record(repairLayer.motion, 'repair layer motion');
       requireValid(repairMotion.breath === 0 && repairMotion.hair === 0, 'arm background repair requires a static layer');
@@ -320,7 +417,7 @@ function validate(data: unknown): Manifest {
     const finger = record(secondary.finger, 'secondary.finger');
     const gesture = record(rig.gesture, 'rig.gesture');
     requireValid(finger.layer === gesture.layer, 'finger layer must match the arm layer');
-    const fingerLayer = m.layers.map(item => record(item, 'layer')).find(item => item.name === finger.layer)!;
+    const fingerLayer = (m.layers as unknown[]).map(item => record(item, 'layer')).find(item => item.name === finger.layer)!;
     const [lx, ly, lw, lh] = tuple(fingerLayer.rect, 4, 'finger layer rectangle');
     const [x0, y0, x1, y1] = tuple(finger.meshBox, 4, 'finger mesh bounds');
     requireValid(x0 >= lx && y0 >= ly && x1 <= lx + lw && y1 <= ly + lh
@@ -380,7 +477,7 @@ function validate(data: unknown): Manifest {
   if (m.naturalProfile !== undefined) {
     record(m.naturalProfile, 'naturalProfile');
     // The merged timeline has to pass the same joint and loop limits as the base rig.
-    validate({ ...m, naturalProfile: undefined, rig: naturalRig(data as Manifest) });
+    validateManifest({ ...m, naturalProfile: undefined, rig: naturalRig(data as Manifest) });
   }
   return data as Manifest;
 }
@@ -390,18 +487,46 @@ export type Artwork = {
   images: ReadonlyMap<string, HTMLImageElement>;
 };
 
-export async function loadArtwork(root: URL, manifestPath: string): Promise<Artwork> {
-  assetPath(manifestPath, 'manifest path');
-  const url = new URL(manifestPath, root);
-  let data: unknown;
+/** Turns a path inside a package into something fetch and <img> can read. */
+export type Resolve = (path: string) => string;
+
+export async function loadImages(required: ReadonlyMap<string, readonly [number, number] | undefined>,
+  resolve: Resolve): Promise<ReadonlyMap<string, HTMLImageElement>> {
+  return new Map(await Promise.all([...required].map(async ([path, size]) => {
+    const image = new Image();
+    image.decoding = 'async';
+    const url = resolve(path);
+    if (new URL(url).origin !== location.origin) image.crossOrigin = 'anonymous';
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      throw new ArtworkError(`missing or invalid image ${path}`);
+    }
+    requireValid(!size || (image.naturalWidth === size[0] && image.naturalHeight === size[1]),
+      `unexpected dimensions for ${path}: ${image.naturalWidth}x${image.naturalHeight}, expected ${size?.join('x')}`);
+    return [path, image] as const;
+  })));
+}
+
+export async function readJson(path: string, resolve: Resolve): Promise<unknown> {
+  assetPath(path, 'path');
   try {
-    const response = await fetch(url);
+    const response = await fetch(resolve(path));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    data = await response.json();
+    return await response.json();
   } catch (error) {
-    throw new ArtworkError(`cannot read ${url.href} (${String(error)})`);
+    if (error instanceof ArtworkError) throw error;
+    throw new ArtworkError(`cannot read ${path} (${String(error)})`);
   }
-  const manifest = validate(data);
+}
+
+export async function loadArtwork(resolve: Resolve, manifestPath: string): Promise<Artwork> {
+  return buildArtwork(validateManifest(await readJson(manifestPath, resolve)), resolve);
+}
+
+/** Loads the images of an already checked manifest. The reference is only for the inspector. */
+export async function buildArtwork(manifest: Manifest, resolve: Resolve, reference = false): Promise<Artwork> {
   const required = new Map<string, readonly [number, number] | undefined>();
   const add = (path: string, rect: Rect) => {
     const [, , w, h] = rect;
@@ -420,21 +545,7 @@ export async function loadArtwork(root: URL, manifestPath: string): Promise<Artw
   }
   const repair = manifest.rig.articulation?.arm.backgroundRepair;
   if (repair) add(repair.src, manifest.layers.find(l => l.name === repair.layer)!.rect);
-  if (!required.has(manifest.reference)) required.set(manifest.reference, undefined);
+  if (reference && !required.has(manifest.reference)) required.set(manifest.reference, undefined);
 
-  const entries = await Promise.all([...required].map(async ([path, size]) => {
-    const image = new Image();
-    image.decoding = 'async';
-    if (root.origin !== location.origin) image.crossOrigin = 'anonymous';
-    image.src = new URL(path, root).href;
-    try {
-      await image.decode();
-    } catch {
-      throw new ArtworkError(`missing or invalid image ${path}`);
-    }
-    requireValid(!size || (image.naturalWidth === size[0] && image.naturalHeight === size[1]),
-      `unexpected dimensions for ${path}`);
-    return [path, image] as const;
-  }));
-  return { manifest, images: new Map(entries) };
+  return { manifest, images: await loadImages(required, resolve) };
 }

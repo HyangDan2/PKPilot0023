@@ -1,0 +1,283 @@
+{
+  "note": "Hashes and build record as written before the 2026-12-25 folder split. Paths are the old ones.",
+  "moved": {
+    "parts/b02-resume/background.png": "images/background.png",
+    "parts/b02-resume/hair_back.png": "images/hair_back.png",
+    "parts/b02-resume/body.png": "images/body.png",
+    "parts/head.png": "images/head.png",
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png": "images/eyes_open.png",
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_half.png": "images/eyes_half.png",
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_closed.png": "images/eyes_closed.png",
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/mouth.png": "images/mouth.png",
+    "parts/b02-resume/hair_side.png": "images/hair_side.png",
+    "parts/hair_front.png": "images/hair_front.png",
+    "parts/foreground.png": "images/foreground.png",
+    "parts/b02-resume/body-without-raised-arm.png": "images/body_without_raised_arm.png",
+    "parts/raised-arm/raised-hand-forearm.png": "images/raised_hand_forearm.png",
+    "master/b.png": "images/reference.png"
+  },
+  "assets": {
+    "parts/head.png": {
+      "layer": "head",
+      "rect": [
+        438,
+        198,
+        292,
+        500
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
+      "rgbaSha256": "993ee56781d38ec2155db4e2313eaec75a2219388423ef536ff005a0dd8844b7"
+    },
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_open.png": {
+      "layer": "eyes",
+      "rect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "b0083010f24a5980631cae972927d7bf077b49462b87f643f3c0320a19f79ec3",
+      "rgbaSha256": "8269ada9f22b95fac5b995634baea4e148d648107e7e5c6291a9a13664bc3ddd"
+    },
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_half.png": {
+      "layer": "eyes",
+      "rect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "7916b8533ef8ac808c0da735ae4ecc2b02fae57a17ddfb53e65ffdeb1ab137f1",
+      "rgbaSha256": "5790461d0133f879350545aaf7b15ddfa44d6ea044aaddadb440caf43652fe0a"
+    },
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/eyes_closed.png": {
+      "layer": "eyes",
+      "rect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "03d36332db624691d7f30ce98d1de5f493b6a940085c5f059c43153f02165ca4",
+      "rgbaSha256": "35ca587bf7d90b92f8ca34226485fd9cd5986024d9ac13064301d3bb60accc9c"
+    },
+    "parts/stage2-06a0995ba29944de79741fb2f677789c8201e9b580dce5acc4ca6d9532231307/mouth.png": {
+      "layer": "mouth",
+      "rect": [
+        507,
+        500,
+        96,
+        74
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "7e6cf0a579b3bed23b4ade7e74d942dd2446ae0d527183ef0ee51bdef9b6a101",
+      "rgbaSha256": "28d323b8d3accc7c8c270a9d401421a60c887af22261e6b68822d852008b1815"
+    },
+    "parts/hair_front.png": {
+      "layer": "hair_front",
+      "rect": [
+        262,
+        121,
+        627,
+        354
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "5aa0b73d482f05c30b0fb8c0f6ce938db252d9165c9c02637af90f46b88a8998",
+      "rgbaSha256": "3574eab7a8d7d8154e51d1fa071e663d861688dc52885dbca4eebb2e36452e64"
+    },
+    "parts/foreground.png": {
+      "layer": "foreground",
+      "rect": [
+        0,
+        1285,
+        1086,
+        163
+      ],
+      "pngMode": "P",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a",
+      "rgbaSha256": "207faf235b9bdeba856d8f1dddcb408f6b4534451b564acd6c0d5ea8b8d08de1"
+    },
+    "parts/b02-resume/background.png": {
+      "layer": "background",
+      "rect": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        255,
+        255
+      ],
+      "sha256": "eceb82d752c7956d14843421b4c95348ff6f09ed9d02b5a81f709444c72cd3d0",
+      "rgbaSha256": "3994191198ec7d1eaa8437d38c63f5e7a671cba3dcfdc0ce593234400e96d6e6"
+    },
+    "parts/b02-resume/body.png": {
+      "layer": "body",
+      "rect": [
+        0,
+        512,
+        1086,
+        936
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "66efbdf3fce58e62ad5af1c5b13673b0565c1588afaeed70024d6c3ae29fbd67",
+      "rgbaSha256": "d5e54e5c43937bc283990a8493f43ccfc4908ffedf57de0d88af4f2253cd8ffd"
+    },
+    "parts/b02-resume/hair_back.png": {
+      "layer": "hair_back",
+      "rect": [
+        321,
+        121,
+        509,
+        825
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "4e66a40df3c09a46cc4b78da754e64ed746211f357bf3839d4c1d858515e430e",
+      "rgbaSha256": "2762f55bf1bc5f9d24ed69e997b57586473c5639234abe26472357be0ab4f3b0"
+    },
+    "parts/b02-resume/hair_side.png": {
+      "layer": "hair_side",
+      "rect": [
+        281,
+        350,
+        610,
+        604
+      ],
+      "pngMode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "bc809908fd7a9f6e3799506597eee50c20443ef2ab9f31cd145877c44f29fd60",
+      "rgbaSha256": "c155aafe1925e8ee7daa5e9e5e800957abf330c832f78c28bf02aef7ac32b4b4"
+    }
+  },
+  "generation": {
+    "sources": {
+      "assets/wo-0003/master.png": "29f0e70e5887eaa9581828463689b64ad1ca9e4dec01a7e79d3aff45b0108a6b",
+      "public/master/b.png": "ec9e13f328b48738d1e655467a82b5d2302081babf532800f329a2116f9db961",
+      "assets/wo-0003/gen/eyes_half.png": "45c8ddd10508d409447edb14902d3d2d47a10c2af0e97e22802e3e697e32153f",
+      "assets/wo-0003/gen/eyes_closed.png": "ea219dd4a587012b130006b8f9200cdbc39c11b4ecabe7c5013eec2a5e8cf030",
+      "public/parts/background.png": "cc68fc067f6483067487b2aabdfe08917fadd8ffe71478b418c59fdd5109ee73",
+      "public/parts/hair_back.png": "0c1cf1dd99ffab2a5524cbb189855255f0fec29bc588a5212baa97e2faf6067b",
+      "public/parts/body.png": "990b8bf13f6567a0674498c188082b4c328eeea63765eaadae08a1d1baaf4335",
+      "public/parts/head.png": "d80e98f9a93fa0ff0fb986454b7825f8c61ae9155cf81e5c42dcc952c89ed735",
+      "public/parts/hair_side.png": "6b77105c61b8eefb0200a60c6cc461128f4ea905edeaaf44d918e8070fc6d246",
+      "public/parts/hair_front.png": "5aa0b73d482f05c30b0fb8c0f6ce938db252d9165c9c02637af90f46b88a8998",
+      "public/parts/foreground.png": "949c4289059a60cd6f4e940ae12b3147382c0a8dcc7385e962958606bd91479a"
+    },
+    "script": "scripts/wo3/stage2_parts.py",
+    "scriptSha256": "ee77d36fa99aab823a607da0f4c6b3cb3295b0ed29c7be9d546e21da172b9a81",
+    "configuration": {
+      "openAlpha": [
+        4.0,
+        5.0
+      ],
+      "mouthAlpha": [
+        0.8,
+        1.2
+      ],
+      "ecc": {
+        "motion": "affine",
+        "iterations": 400,
+        "epsilon": 1e-08
+      },
+      "png": {
+        "mode": "RGBA",
+        "optimize": true
+      },
+      "workers": 1,
+      "opencl": false,
+      "eyeRect": [
+        452,
+        352,
+        292,
+        200
+      ],
+      "mouthRect": [
+        507,
+        500,
+        96,
+        74
+      ],
+      "sharedOuterHairPolygon": [
+        [
+          705,
+          499
+        ],
+        [
+          712,
+          501
+        ],
+        [
+          711,
+          515
+        ],
+        [
+          707,
+          532
+        ],
+        [
+          699,
+          537
+        ],
+        [
+          695,
+          530
+        ],
+        [
+          700,
+          516
+        ]
+      ]
+    },
+    "versions": {
+      "opencv": "4.13.0",
+      "numpy": "2.3.5",
+      "pillow": "13.0.0"
+    }
+  },
+  "pipeline": "WO-0005 · B master · Stage 2 independent eyes and mouth"
+}

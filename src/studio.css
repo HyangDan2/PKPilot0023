@@ -1,0 +1,290 @@
+/* HD2Lab tokens from Web-HQ style.css: Soft Iris (light), Navy & Lavender (dark).
+   The build joins every page's CSS, so everything here stays under .studio-body. */
+html[data-theme='light'] { color-scheme: light; }
+
+.studio-body {
+  --bg: #FAFAFD;
+  --surface: #FFFFFF;
+  --soft: #F4F1FC;
+  --border: #E8E4F2;
+  --text: #1D192B;
+  --muted: #68627A;
+  --accent: #8B6CE8;
+  --accent-text: #6B4CD6;
+  --error: #B3261E;
+
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 320px;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+[data-theme='dark'] .studio-body {
+  --bg: #0B1020;
+  --surface: #12192E;
+  --soft: #1A2340;
+  --border: #253154;
+  --text: #EEF2FF;
+  --muted: #94A3C4;
+  --accent: #A78BFA;
+  --accent-text: #C4B5FD;
+  --error: #FFB4AB;
+}
+
+.studio-body :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- header ---------- */
+.st-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 68px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.st-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+/* HD2Lab Skew Mark, same geometry as Web-HQ */
+.st-mark {
+  position: relative;
+  width: 17px;
+  height: 22px;
+  border: 3px solid var(--accent);
+  transform: skewY(-23deg);
+}
+
+.st-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px -8px -7px 4px;
+  border: 2px solid var(--accent);
+}
+
+.st-header h1 {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.st-theme { margin-left: auto; display: inline-flex; }
+
+/* ---------- stage ---------- */
+.st-stage {
+  position: relative;
+  min-height: 0;
+  margin: 20px;
+}
+
+/* Cells sit behind the transparent canvas, which draws one part into each. */
+.st-cells { position: absolute; inset: 0; display: grid; grid-auto-rows: 1fr; }
+.st-cells span {
+  padding: 8px 12px;
+  border: 1px solid var(--bg);
+  background: #262F52;
+  color: #EEF2FF;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- controls ---------- */
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.st-handle { display: none; }
+
+.st-player {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+#play {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-text);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+#play svg { display: block; width: 22px; margin: auto; fill: currentColor; }
+#play .ic-pause,
+#play.is-playing .ic-play { display: none; }
+#play.is-playing .ic-pause { display: inline; }
+
+.st-timeline { position: relative; }
+.st-timeline input { appearance: none; display: block; height: 22px; background: transparent; }
+
+.studio-body input[type='range']::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+
+.studio-body input[type='range']::-moz-range-track { background: var(--border); }
+.studio-body input[type='range']::-moz-range-progress { background: var(--accent); }
+
+.studio-body input[type='range']::-webkit-slider-thumb {
+  background: var(--accent);
+  border-color: var(--surface);
+  box-shadow: none;
+}
+
+.studio-body input[type='range']::-moz-range-thumb { background: var(--accent); border-color: var(--surface); }
+
+/* Key times. The thumb's centre travels 7.5px inside both ends of the track. */
+#ticks { position: absolute; inset: auto 7.5px -2px; height: 4px; pointer-events: none; }
+#ticks i { position: absolute; width: 1px; height: 4px; background: var(--muted); }
+
+#time-out { min-width: 5.5em; color: var(--muted); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.st-more { display: grid; gap: 12px; }
+
+.st-panel select,
+.st-open {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.st-open {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent-text);
+}
+
+.st-open:hover,
+.is-dropping .st-open { background: var(--soft); }
+.st-open:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.st-open input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+.st-switch { display: flex; justify-content: space-between; align-items: center; min-height: 44px; cursor: pointer; }
+.st-switch span { display: inline-flex; align-items: center; gap: 10px; }
+.st-switch:has(:disabled) { opacity: 0.45; cursor: default; }
+
+.st-switch input {
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.st-switch input::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 0.2s;
+}
+
+.st-switch input:checked { background: var(--accent); }
+.st-switch input:checked::after { transform: translateX(18px); }
+
+#message { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+#message:empty { display: none; }
+#message.is-error { color: var(--error); }
+
+/* ---------- phone: controls become a bottom drawer ---------- */
+@media (max-width: 760px) {
+  .studio-body { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .st-header { min-height: 60px; padding: 0 16px; gap: 14px; }
+  .st-stage { margin: 0; }
+
+  /* The closed drawer takes this row; opening it slides over the picture. */
+  .st-panel {
+    position: relative;
+    z-index: 2;
+    gap: 0;
+    padding: 0 16px max(12px, env(safe-area-inset-bottom));
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    margin-top: -18px;
+    touch-action: none;
+  }
+
+  .st-handle {
+    display: block;
+    width: 100%;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .st-handle::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: auto;
+    border-radius: 2px;
+    background: var(--muted);
+  }
+
+  .st-more {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: height 0.24s ease, visibility 0.24s;
+  }
+
+  .st-panel.is-open { margin-top: calc(-18px - var(--more, 0px)); }
+  .st-panel { transition: margin-top 0.24s ease; }
+  .st-panel.is-open .st-more { height: var(--more, auto); visibility: visible; }
+  .st-more > :first-child { margin-top: 14px; }
+  #message { padding-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-panel, .st-more, .st-switch input, .st-switch input::after { transition: none; }
+}

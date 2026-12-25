@@ -12,3 +12,7 @@ assets-src/verify_*.png
 __pycache__/
 work/
 package-lock.json
+samples/out/
+
+# Original Gemini art (45 MB), kept on this Mac only
+sources/*/gemini-*/
