@@ -1,0 +1,146 @@
+{
+  "format": "hd2-art/1",
+  "character": "hyangdani",
+  "canvas": [1664, 2496],
+  "art": [
+    {
+      "file": "gemini-v1/00_fullbody_master.png",
+      "use": "both",
+      "layers": ["eyes_open", "mouth"],
+      "region": {
+        "eyes_open": [740, 319, 263, 209],
+        "mouth": [786, 470, 86, 60]
+      },
+      "note": "모든 그림의 위치 기준. 뜬 눈과 입만 잘라 엔진에 쓴다"
+    },
+    {
+      "file": "gemini-v1/01_hair_back.png",
+      "use": "part",
+      "layers": ["hair_back"],
+      "note": "뒷머리"
+    },
+    {
+      "file": "gemini-v1/02_arm_left.png",
+      "use": "part",
+      "layers": ["arm_left"],
+      "note": "내린 팔"
+    },
+    {
+      "file": "gemini-v1/03_leg_left.png",
+      "use": "part",
+      "layers": ["leg_left"],
+      "note": "화면 왼쪽 다리"
+    },
+    {
+      "file": "gemini-v1/04_leg_right.png",
+      "use": "part",
+      "layers": ["leg_right"],
+      "note": "화면 오른쪽 다리"
+    },
+    {
+      "file": "gemini-v1/05_torso.png",
+      "use": "part",
+      "layers": ["torso"],
+      "note": "몸통"
+    },
+    {
+      "file": "gemini-v1/06_skirt.png",
+      "use": "part",
+      "layers": ["skirt"],
+      "note": "치마"
+    },
+    {
+      "file": "gemini-v1/07_arm_right.png",
+      "use": "part",
+      "layers": ["arm_right"],
+      "note": "든 팔"
+    },
+    {
+      "file": "gemini-v1/08_head_blank.png",
+      "use": "part",
+      "layers": ["head"],
+      "note": "민얼굴"
+    },
+    {
+      "file": "gemini-v1/09_headphones.png",
+      "use": "part",
+      "layers": ["headphone_band", "headphone_cups"],
+      "note": "헤드폰. 밴드와 양쪽을 나눠 쓴다"
+    },
+    {
+      "file": "gemini-v1/10_eyes_half.png",
+      "use": "part",
+      "layers": ["eyes_half"],
+      "region": {
+        "eyes_half": [740, 319, 263, 209]
+      },
+      "note": "전신은 위치 맞추기용이고 눈만 쓴다"
+    },
+    {
+      "file": "gemini-v1/11_eyes_closed.png",
+      "use": "part",
+      "layers": ["eyes_closed"],
+      "region": {
+        "eyes_closed": [740, 319, 263, 209]
+      },
+      "note": "전신은 위치 맞추기용이고 눈만 쓴다"
+    },
+    {
+      "file": "gemini-v1/12_hair_side.png",
+      "use": "part",
+      "layers": ["hair_side"],
+      "note": "옆머리"
+    },
+    {
+      "file": "gemini-v1/13_hair_front.png",
+      "use": "part",
+      "layers": ["hair_front"],
+      "note": "앞머리"
+    },
+    {
+      "file": "gemini-v1/14_sleeve_left.png",
+      "use": "part",
+      "layers": ["sleeve_left", "sleeve_left_back"],
+      "note": "내린 팔의 소매"
+    },
+    {
+      "file": "gemini-v1/15_sleeve_right.png",
+      "use": "part",
+      "layers": ["sleeve_right"],
+      "note": "든 팔의 소매"
+    }
+  ],
+  "pending": {
+    "request": "docs/gemini-fullbody-fix1-request.md",
+    "zip": "hyangdan-fullbody-fix1.zip",
+    "art": [
+      {
+        "file": "10_eyes_half.png",
+        "use": "part",
+        "layers": ["eyes_half"],
+        "region": {
+          "eyes_half": [740, 319, 263, 209]
+        },
+        "note": "전신은 위치 맞추기용이고 눈만 쓴다"
+      },
+      {
+        "file": "14a_sleeve_left_cuff.png",
+        "use": "part",
+        "layers": ["sleeve_left"],
+        "note": "소매 윗단"
+      },
+      {
+        "file": "14b_sleeve_left_drape.png",
+        "use": "part",
+        "layers": ["sleeve_left_back"],
+        "note": "팔 뒤로 늘어진 천"
+      },
+      {
+        "file": "15_sleeve_right.png",
+        "use": "part",
+        "layers": ["sleeve_right"],
+        "note": "피부색 없는 소매"
+      }
+    ]
+  }
+}

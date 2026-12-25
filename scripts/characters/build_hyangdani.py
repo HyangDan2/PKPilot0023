@@ -2,7 +2,7 @@
 """Turn the full-body green-screen art into assets/characters/hyangdani/idle/images.
 
 usage: build_hyangdani.py            (needs pillow, numpy, scipy)
-Reads  sources/hyangdani/gemini-v1/*.png
+Reads  sources/hyangdani/art.json and the pictures it marks as part or both
 Writes images/*.png and prints each layer's rect. manifest.json is updated in place.
 """
 import json
@@ -13,14 +13,18 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / 'sources/hyangdani/gemini-v1'
+SRC = ROOT / 'sources/hyangdani'
+ART = {Path(item['file']).name[:2]: item for item in json.loads((SRC / 'art.json').read_text())['art']}
 OUT = ROOT / 'assets/characters/hyangdani/idle'
 W, H = 1664, 2496
 PAD = 6
 
 
 def load(name):
-    return np.array(Image.open(next(SRC.glob(f'{name}*.png'))).convert('RGB')).astype(np.float32)
+    item = ART[name]
+    if item['use'] not in ('part', 'both'):
+        raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
+    return np.array(Image.open(SRC / item['file']).convert('RGB')).astype(np.float32)
 
 
 def key(rgb):
@@ -135,6 +139,9 @@ def build():
     }
     ground = ellipse(826, 2412, 300, 26, 22)
     layers['shadow'] = np.zeros((H, W, 3), np.float32) + (16, 8, 30), ground * 0.55
+    declared = {layer for item in ART.values() for layer in item['layers']}
+    if declared != layers.keys() - {'shadow'}:
+        raise SystemExit(f'art.json and the build disagree on layers: {sorted(declared ^ (layers.keys() - {"shadow"}))}')
     images = OUT / 'images'
     images.mkdir(parents=True, exist_ok=True)
     boxes = {}
