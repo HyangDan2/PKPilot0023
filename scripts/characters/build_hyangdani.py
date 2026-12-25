@@ -103,11 +103,16 @@ def build():
         art[name] = hair(art[name][0]), art[name][1]
 
     # The head's neck goes behind the collar, so the torso keeps no skin above it.
-    neck = region([(700, 400), (741, 549), (768, 575), (800, 600), (826, 614), (850, 582), (900, 400)])
+# The line follows the lace edge and leaves the back flap of the collar standing.
+    neck = region([(700, 400), (738, 546), (751, 548), (748, 557), (757, 563), (763, 566), (770, 570), (776, 576),
+                   (785, 581), (790, 586), (799, 589), (804, 596), (811, 597), (817, 604), (823, 606), (829, 604),
+                   (835, 600), (834, 592), (835, 584), (837, 577), (840, 566), (900, 400)], 0.8)
     # The torso came with a stub of the left arm, which would show when the arm swings.
     stub = region([(560, 590), (655, 590), (668, 700), (676, 760), (680, 900), (560, 900)])
     torso = torso[0], torso[1] * (1 - neck) * (1 - stub)
-    cups = np.maximum(ellipse(753, 585, 50, 56), ellipse(887, 618, 36, 46))
+    # Only the two round cups lie on the collar. The band has to pass behind the neck.
+    cups = np.maximum.reduce([ellipse(755, 584.5, 39.5, 41, 0.8), ellipse(887, 618, 36, 46, 0.8),
+                              region([(695, 518), (728, 526), (735, 550), (730, 612), (695, 612)], 0.8)])
 
     eyes = np.maximum(region([(756, 335), (868, 335), (884, 440), (850, 462), (760, 452)], 5),
                       region([(884, 392), (985, 392), (990, 512), (905, 512), (880, 470)], 5))

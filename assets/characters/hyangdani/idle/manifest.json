@@ -104,9 +104,9 @@
       "src": "images/torso.png",
       "rect": [
         635,
-        543,
+        542,
         464,
-        870
+        871
       ],
       "z": 8,
       "sway": 0,
@@ -356,9 +356,9 @@
       "src": "images/headphone_cups.png",
       "rect": [
         698,
-        523,
+        525,
         228,
-        140
+        138
       ],
       "z": 13,
       "sway": 0,
