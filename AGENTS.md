@@ -24,6 +24,12 @@
 3. 함께 올리는 참고 그림은 파일명을 `ref_`로 시작하고, 묶음에 같은 표기의 `art.json`을 넣는다.
 4. 파츠는 다른 레이어 모양대로 자르지 않고 온전히, 넉넉히 겹치게 받는다. 앞뒤 순서와 마스크는 이쪽에서 처리한다. 비치는 천은 불투명하게 받고 투명도는 조립할 때 넣는다.
 
+## 표준 문서
+
+[Manifest](docs/standard/manifest.md) · [원화 의뢰](docs/standard/gemini-art-contract.md) · [원화 처리와 확인](docs/standard/asset-pipeline.md) · [다음 액션](docs/standard/next-action.md) · [배포](docs/deployment-guide.md)
+
+배포 전에는 원화 처리 문서의 **확대 확인**을 빠짐없이 한다.
+
 ## 폴더
 
 - `engine/`: 구동 엔진. 캐릭터 이름이나 그림 경로를 넣지 않는다.

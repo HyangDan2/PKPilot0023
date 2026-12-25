@@ -290,7 +290,9 @@ function readQuery(): void {
 }
 
 async function boot(): Promise<void> {
-  ({ manifest, images } = (await loadSelected({ reference: true })).artwork);
+  ({ manifest, images } = (await loadSelected({
+      // This page is built around the first Hyangdan's nine layers. Newer characters open in studio.html.
+      character: 'hyangdani-bar', background: undefined, reference: true })).artwork);
   document.body.style.setProperty('--canvas-bg', CANVAS_BG);
   readQuery();
   syncButtons();
