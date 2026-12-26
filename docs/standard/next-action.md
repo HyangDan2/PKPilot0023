@@ -89,7 +89,7 @@ assets/characters/<캐릭터>/
 ```json
 { "id": "greet", "duration": 1.4,
   "states": { "T1": 0.2, "T2": 1.0, "T1R": 0.2 },
-  "keep": ["shadow"],
+  "keep": ["shadow", "torso", "head", "skirt"],
   "parts": [
     { "name": "t1_1", "state": "T1", "cut": 1 },
     { "name": "t2_body", "state": "T2" } ],
@@ -102,12 +102,14 @@ assets/characters/<캐릭터>/
 | --- | --- |
 | `states` | 상태별 길이(초). `T1R`은 T1'이다. 합이 `duration`과 같아야 한다 |
 | `parts[].state`, `cut` | 그 파츠가 보이는 상태와 컷 번호. 컷은 상태의 시간을 똑같이 나눈다 |
-| `keep` | 모든 상태에서 계속 보일 Idle 레이어. 예: 바닥 그림자 |
-| `tracks` | **T2의 파츠와 관절만.** 시간은 T2가 시작된 때부터 센다 |
+| `keep` | 모든 상태에서 계속 보일 Idle 레이어. 예: 그림자, 몸통, 머리, 치마, 다리. Idle의 움직임은 T1 동안 스르르 멈춘다 |
+| `tracks` | **T2의 파츠와 관절, `keep` 레이어.** 시간은 T2가 시작된 때부터 센다. `keep` 레이어는 `x`, `y`, `rotate`, `scale`만 쓰고 처음과 끝이 원래 자리여야 한다 |
 | `joints` | 이 액션 전용 관절. Idle의 관절 이름과 겹치면 안 된다 |
 | `skeleton` | 새 파츠의 뼈대. manifest의 `skeleton`과 같은 형식 |
 
-T1, T2 동안 Idle의 파츠는 모두 숨는다. 배경과 `keep`만 남는다. `parent`는 같은 상태의 파츠만 쓸 수 있다.
+T1, T2 동안 배경과 `keep`에 적은 Idle 레이어만 남고 나머지는 숨는다. `parent`는 `keep` 레이어나 같은 상태의 파츠만 쓸 수 있다. 팔을 `torso`에 달면 몸과 함께 움직인다.
+
+Idle 그림의 일부만 쓰거나 돌려서 쓸 때(예: 팔꿈치 위쪽만 남긴 위팔, 좌우를 뒤집은 소매)는 가공 스크립트로 새 파츠를 만들고, 원래 레이어는 `keep`에서 뺀다.
 
 ```js
 const { artwork, action, moves } = await library.load({ character: 'hyangdani' });

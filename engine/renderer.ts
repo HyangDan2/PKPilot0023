@@ -338,6 +338,8 @@ export class IdleScene {
   actionTime: number | null = null;
   /** The action whose states replace the idle loop for now, and its time. Null in T0. */
   move: { action: Action; time: number } | null = null;
+  /** The action just returned from. Hair and cloth still trail its motion as the loop starts over. */
+  private left: Action | null = null;
   /** Called when the state changes. T0 is the idle loop. */
   onState?: (state: SceneState, action: string) => void;
   private readonly poser?: ReturnType<typeof makePoser>;
@@ -826,9 +828,13 @@ export class IdleScene {
   private trail(name: string, delay: number): number {
     if (this.actionTime === null || !this.poser) return 0;
     const { duration, loop } = this.action!.def;
-    const { move } = this;
+    const { move, left } = this;
     const angle = (ago: number) => {
       const time = this.actionTime! - ago;
+      if (!move && left && time < 0) {
+        const { a, b } = this.poser!(0, { action: left, time: left.def.duration + time }).poses.get(name)!;
+        return Math.atan2(b, a) * 180 / Math.PI;
+      }
       const { a, b } = this.poser!(loop ? (time + duration) % duration : Math.max(0, time),
         move && { action: move.action, time: move.time - ago }).poses.get(name)!;
       return Math.atan2(b, a) * 180 / Math.PI;
@@ -852,13 +858,17 @@ export class IdleScene {
         if (this.action && this.actionTime !== null) {
           const { duration, loop } = this.action.def;
           this.actionTime += dt;
-          if (this.actionTime >= duration) this.actionTime = loop ? this.actionTime % duration : null;
+          if (this.actionTime >= duration) {
+            this.actionTime = loop ? this.actionTime % duration : null;
+            this.left = null;
+          }
           if (this.move) {
             const { def } = this.move.action, before = this.state;
             this.move.time += dt;
             if (this.move.time >= def.duration) {
               // T1' was drawn to meet the idle loop's first pose, so the loop starts over.
               this.actionTime = this.move.time - def.duration;
+              this.left = this.move.action;
               this.move = null;
             }
             if (this.state !== before) this.onState?.(this.state, def.id);

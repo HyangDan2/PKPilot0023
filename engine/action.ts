@@ -31,10 +31,13 @@ export type ActionDef = {
   pivots?: Record<string, Point>;
   /**
    * Makes this a state machine beside the idle loop: T0 (idle) -> T1 -> T2 -> T1R -> T0, in seconds.
-   * Each state draws only its own parts. T1 and T1R are still pictures; the tracks move T2, from its own start.
+   * Each state draws its own parts and the kept layers. T1 and T1R are still pictures; the tracks move T2, from its own start.
    */
   states?: Record<ActionState, number>;
-  /** Layers of the idle loop that stay in every state, like the shadow on the floor. */
+  /**
+   * Layers of the idle loop that stay in every state, like the shadow, the body and the dress.
+   * Their idle motion comes to rest during T1. Tracks can move them in T2, and parts can hang from them.
+   */
   keep?: string[];
   /** Extra bends for this action's own parts. */
   joints?: Record<string, Joint>;
@@ -47,7 +50,7 @@ export type Action = { def: ActionDef; layers: LayerDef[]; images: Artwork['imag
 export type Pose = { a: number; b: number; x: number; y: number; opacity: number; z: number };
 
 const rest = { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } as const;
-const partMotion = [...Object.keys(rest), 'z'];
+const partMotion = [...Object.keys(rest), 'z'], keptMotion = ['x', 'y', 'rotate', 'scale'];
 const maxParts = 40, maxSide = 4096;
 
 /** Largest accepted value per rig channel. Beyond these the existing joints visibly tear. */
@@ -104,6 +107,7 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
   }
   requireValid(a.keep === undefined || (states && Array.isArray(a.keep) && a.keep.every(name => base.has(name))),
     `${at}: keep must list layers of the idle loop, for an action with states`);
+  const kept = new Set((a.keep ?? []) as string[]);
   requireValid(a.joints === undefined || manifest.rig.puppet, `${at}: joints need rig.puppet`);
   const shared = manifest.rig.puppet?.joints ?? {}, own = a.joints === undefined ? {} : validateJoints(a.joints, `${at}: joints`);
   for (const name of Object.keys(own)) requireValid(!Object.hasOwnProperty.call(shared, name), `${at}: joint ${name} already exists`);
@@ -127,8 +131,8 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     requireValid((part.flow === undefined && part.joints === undefined) || manifest.rig.puppet, `${at}: ${name}: flow and joints need rig.puppet`);
     if (part.flow !== undefined) validateFlow(part.flow, `${at}: ${name}`);
     // Parents come first, so a chain can never loop back on itself.
-    requireValid(part.parent === undefined || (states ? parts.some(other => other !== part && other.name === part.parent && other.state === part.state && names.has(other.name)) : part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
-      `${at}: ${name}.parent ${String(part.parent)} must be ${states ? 'a part of the same state' : 'a layer or a part'} listed earlier`);
+    requireValid(part.parent === undefined || (states ? parts.some(other => other !== part && other.name === part.parent && other.state === part.state && names.has(other.name)) || kept.has(part.parent as string) : part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
+      `${at}: ${name}.parent ${String(part.parent)} must be ${states ? 'a kept layer, or a part of the same state' : 'a layer or a part'} listed earlier`);
     requireValid(states || part.cut === undefined, `${at}: ${name}.cut needs states`);
     requireValid(states ? actionStates.includes(part.state as ActionState) : part.state === undefined, `${at}: ${name}.state must be ${states ? actionStates.join(', ') : 'left out'}`);
     names.add(name);
@@ -159,7 +163,8 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     const [target, property, extra] = id.split('.');
     const rig = target === 'rig', eyes = id === 'rig.eyes', joint = target === 'joint';
     requireValid(extra === undefined && names.has(target), `${label} has no such target`);
-    requireValid(!states || (joint ? Object.hasOwnProperty.call(own, property) : moving.has(target)), `${label}: only the parts and joints of T2 can move`);
+    requireValid(!states || (joint ? Object.hasOwnProperty.call(own, property) : moving.has(target) || (kept.has(target) && keptMotion.includes(property))),
+      `${label}: only the parts and joints of T2 can move, and kept layers by ${keptMotion.join(', ')}`);
     requireValid(joint ? Object.hasOwnProperty.call(joints, property) : rig ? eyes || Object.hasOwnProperty.call(limits, property) : partMotion.includes(property),
       `${label} is not animatable (use ${joint ? Object.keys(joints).join(', ') : rig ? ['eyes', ...Object.keys(limits)].join(', ') : partMotion.join(', ')})`);
     requireValid(Array.isArray(keys) && keys.length, `${label} needs keys`);
@@ -178,7 +183,7 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
       requireValid(key[2] === undefined || ['smooth', 'linear', 'step'].includes(key[2]), `${label}: unknown ease ${String(key[2])}`);
     }
     // Idle takes over at both ends, so whatever idle also draws must be back in place there.
-    if (!states && (rig || joint || (base.has(target) && property !== 'opacity' && property !== 'z'))) {
+    if (states ? kept.has(target) : (rig || joint || (base.has(target) && property !== 'opacity' && property !== 'z'))) {
       const still = eyes ? 'auto' : rig || joint ? 0 : rest[property as keyof typeof rest];
       requireValid(keys[0][1] === still && keys[keys.length - 1][1] === still,
         `${label} must start and end at ${still}, or idle will jump`);
@@ -255,7 +260,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     pivotOf.set(part.name, part.pivot);
     if (part.parent) parentOf.set(part.name, part.parent);
   }
-  const value = (id: string, time: number, fallback: number) =>
+  const loopValue = (id: string, time: number, fallback: number) =>
     tracks[id] ? sample(tracks[id] as Key[], time) : fallback;
   return (time: number, over?: { action: Action; time: number } | null) => {
     const def = over?.action.def, now = def ? stateAt(def, over!.time) : null;
@@ -267,9 +272,13 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     const visible = new Map(def?.parts?.map(part => [part.name, part.state === drawn && (part.cut === undefined || part.cut === cut)]));
     const local = def ? Math.min(def.states!.T2, Math.max(0, over!.time - def.states!.T1)) : 0;
     const own = (id: string, fallback: number) => def?.tracks[id] ? sample(def.tracks[id] as Key[], local) : fallback;
+    // The loop's motion fades out over T1, so T2 starts from rest, where the loop also starts again.
+    const gone = def ? Math.min(1, Math.max(0, over!.time / def.states!.T1)) : 0, idle = 1 - gone * gone * (3 - 2 * gone);
+    const value = (id: string, at: number, fallback: number) => fallback + (loopValue(id, at, fallback) - fallback) * idle;
     const poses = new Map<string, Pose>();
     for (const { name, z, backdrop } of over ? [...layers, ...over.action.layers] : layers) {
-      const part = visible.has(name), read = part ? own : (id: string, fallback: number) => value(id, time, fallback);
+      const part = visible.has(name), read = part ? own
+        : (id: string, fallback: number) => value(id, time, fallback) + (now ? own(id, fallback) - fallback : 0);
       const shown = part ? visible.get(name) : !now || backdrop || def!.keep?.includes(name);
       const get = (property: keyof typeof rest) => read(`${name}.${property}`, rest[property]);
       const angle = get('rotate') * Math.PI / 180, scale = get('scale');
