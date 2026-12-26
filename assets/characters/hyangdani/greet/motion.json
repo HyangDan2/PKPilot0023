@@ -4,12 +4,13 @@
   "characterId": "hyangdani",
   "label": "손 인사",
   "description": "두 손을 가슴 앞에서 흔들며 활짝 웃는 인사",
-  "duration": 3.4,
+  "duration": 2.5,
   "states": {
-    "T1": 0.6,
+    "T1": 0.15,
     "T2": 2.2,
-    "T1R": 0.6
+    "T1R": 0.15
   },
+  "returnFrom": 4,
   "keep": [
     "shadow",
     "leg_left",
@@ -49,15 +50,539 @@
       "limit": 15
     }
   },
+  "limbs": {
+    "upper_left": {
+      "poses": [
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            649.1,
+            964.9
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            650.7,
+            964.9
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            651.8,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            654.4,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ]
+      ],
+      "anchor": 0,
+      "stretch": 0,
+      "from": "arm_left"
+    },
+    "sleeve_left": {
+      "poses": [
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            649.1,
+            964.9
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            650.7,
+            964.9
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            651.8,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            654.4,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ],
+        [
+          [
+            657,
+            665
+          ],
+          [
+            657.0,
+            965.0
+          ]
+        ]
+      ],
+      "anchor": 0,
+      "stretch": 0,
+      "from": "arm_left"
+    },
+    "fore_left": {
+      "poses": [
+        [
+          [
+            608,
+            995
+          ],
+          [
+            419.8,
+            1351.5
+          ]
+        ],
+        [
+          [
+            600,
+            985
+          ],
+          [
+            505.4,
+            1338.7
+          ]
+        ],
+        [
+          [
+            596,
+            988
+          ],
+          [
+            591.1,
+            1290.5
+          ]
+        ],
+        [
+          [
+            582,
+            980
+          ],
+          [
+            724.6,
+            1098.3
+          ]
+        ],
+        [
+          [
+            586,
+            975
+          ],
+          [
+            773.4,
+            897.6
+          ]
+        ],
+        [
+          [
+            582,
+            968
+          ],
+          [
+            747.1,
+            786.6
+          ]
+        ],
+        [
+          [
+            588,
+            968
+          ],
+          [
+            722.8,
+            707.5
+          ]
+        ],
+        [
+          [
+            591,
+            955
+          ],
+          [
+            717.6,
+            671.2
+          ]
+        ]
+      ],
+      "anchor": 0.9,
+      "stretch": 0.5,
+      "from": "arm_left"
+    },
+    "upper_right": {
+      "poses": [
+        [
+          [
+            985,
+            700
+          ],
+          [
+            985.0,
+            1000.0
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            995.5,
+            999.8
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1008.5,
+            999.1
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1021.6,
+            997.8
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1026.8,
+            997.1
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1031.9,
+            996.3
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1034.5,
+            995.9
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1037.1,
+            995.4
+          ]
+        ]
+      ],
+      "anchor": 0,
+      "stretch": 0,
+      "from": "arm_right"
+    },
+    "sleeve_right": {
+      "poses": [
+        [
+          [
+            985,
+            700
+          ],
+          [
+            985.0,
+            1000.0
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1016.4,
+            998.4
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1026.8,
+            997.1
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1037.1,
+            995.4
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1042.2,
+            994.5
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1047.4,
+            993.4
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1047.4,
+            993.4
+          ]
+        ],
+        [
+          [
+            985,
+            700
+          ],
+          [
+            1047.4,
+            993.4
+          ]
+        ]
+      ],
+      "anchor": 0,
+      "stretch": 0,
+      "from": "arm_right"
+    },
+    "fore_right": {
+      "poses": [
+        [
+          [
+            1060,
+            1072
+          ],
+          [
+            1205.3,
+            805.7
+          ]
+        ],
+        [
+          [
+            1072,
+            1062
+          ],
+          [
+            1141.0,
+            766.2
+          ]
+        ],
+        [
+          [
+            1075,
+            1032
+          ],
+          [
+            1064.2,
+            730.1
+          ]
+        ],
+        [
+          [
+            1085,
+            1020
+          ],
+          [
+            985.8,
+            748.4
+          ]
+        ],
+        [
+          [
+            1082,
+            985
+          ],
+          [
+            926.8,
+            730.6
+          ]
+        ],
+        [
+          [
+            1082,
+            975
+          ],
+          [
+            922.4,
+            782.1
+          ]
+        ],
+        [
+          [
+            1082,
+            975
+          ],
+          [
+            958.1,
+            712.0
+          ]
+        ],
+        [
+          [
+            1079,
+            962
+          ],
+          [
+            1005.3,
+            672.6
+          ]
+        ]
+      ],
+      "anchor": 0.9,
+      "stretch": 0.5,
+      "from": "arm_right"
+    }
+  },
   "parts": [
     {
-      "name": "t1_1_drape_r",
-      "src": "images/t1_1_drape_r.png",
+      "name": "t1_drape_r",
+      "src": "images/t1_drape_r.png",
       "rect": [
-        983,
-        838,
-        293,
-        475
+        962,
+        844,
+        267,
+        483
       ],
       "z": 4.5,
       "pivot": [
@@ -67,35 +592,31 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 1
+      "limb": "sleeve_right",
+      "flow": {
+        "y": [
+          900,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
     },
     {
-      "name": "t1_1_upper_r",
-      "src": "images/t1_1_upper_r.png",
+      "name": "t1_cuff_r",
+      "src": "images/t1_cuff_r.png",
       "rect": [
-        927,
-        640,
-        177,
-        466
-      ],
-      "z": 5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 1
-    },
-    {
-      "name": "t1_1_cuff_r",
-      "src": "images/t1_1_cuff_r.png",
-      "rect": [
-        953,
-        810,
-        221,
-        206
+        923,
+        820,
+        228,
+        197
       ],
       "z": 5.8,
       "pivot": [
@@ -105,6 +626,111 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "sleeve_right",
+      "flow": {
+        "y": [
+          900,
+          1000
+        ],
+        "amplitude": 2,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 1.5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "t1_drape_l",
+      "src": "images/t1_drape_l.png",
+      "rect": [
+        412,
+        824,
+        267,
+        483
+      ],
+      "z": 10.5,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "limb": "sleeve_left",
+      "flow": {
+        "y": [
+          900,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      },
+      "replaces": "sleeve_left_back"
+    },
+    {
+      "name": "t1_cuff_l",
+      "src": "images/t1_cuff_l.png",
+      "rect": [
+        490,
+        800,
+        228,
+        197
+      ],
+      "z": 11.8,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "limb": "sleeve_left",
+      "flow": {
+        "y": [
+          900,
+          1000
+        ],
+        "amplitude": 2,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 1.5,
+        "delay": 0.5
+      },
+      "replaces": "sleeve_left"
+    },
+    {
+      "name": "t1_1_upper_r",
+      "src": "images/t1_1_upper_r.png",
+      "rect": [
+        927,
+        640,
+        157,
+        360
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "limb": "upper_right",
       "cut": 1
     },
     {
@@ -121,38 +747,20 @@
         1082,
         975
       ],
-      "parent": "t1_1_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 1
-    },
-    {
-      "name": "t1_1_drape_l",
-      "src": "images/t1_1_drape_l.png",
-      "rect": [
-        399,
-        822,
-        275,
-        482
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 1
     },
     {
       "name": "t1_1_upper_l",
       "src": "images/t1_1_upper_l.png",
       "rect": [
-        455,
+        558,
         585,
-        244,
-        762
+        141,
+        408
       ],
       "z": 11,
       "pivot": [
@@ -162,33 +770,15 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 1
-    },
-    {
-      "name": "t1_1_cuff_l",
-      "src": "images/t1_1_cuff_l.png",
-      "rect": [
-        483,
-        797,
-        227,
-        200
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 1
     },
     {
       "name": "t1_1_fore_l",
       "src": "images/t1_1_fore_l.png",
       "rect": [
-        437,
-        954,
+        439,
+        942,
         207,
         511
       ],
@@ -197,9 +787,10 @@
         588,
         968
       ],
-      "parent": "t1_1_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 1
     },
     {
@@ -241,32 +832,13 @@
       "cut": 1
     },
     {
-      "name": "t1_2_drape_r",
-      "src": "images/t1_2_drape_r.png",
-      "rect": [
-        989,
-        835,
-        302,
-        473
-      ],
-      "z": 4.5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 2
-    },
-    {
       "name": "t1_2_upper_r",
       "src": "images/t1_2_upper_r.png",
       "rect": [
         925,
         641,
-        188,
-        428
+        173,
+        359
       ],
       "z": 5,
       "pivot": [
@@ -276,25 +848,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 2
-    },
-    {
-      "name": "t1_2_cuff_r",
-      "src": "images/t1_2_cuff_r.png",
-      "rect": [
-        963,
-        807,
-        219,
-        208
-      ],
-      "z": 5.8,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_right",
       "cut": 2
     },
     {
@@ -311,38 +865,20 @@
         1082,
         975
       ],
-      "parent": "t1_2_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 2
-    },
-    {
-      "name": "t1_2_drape_l",
-      "src": "images/t1_2_drape_l.png",
-      "rect": [
-        402,
-        823,
-        273,
-        482
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 2
     },
     {
       "name": "t1_2_upper_l",
       "src": "images/t1_2_upper_l.png",
       "rect": [
-        551,
+        559,
         585,
-        148,
-        610
+        140,
+        408
       ],
       "z": 11,
       "pivot": [
@@ -352,25 +888,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 2
-    },
-    {
-      "name": "t1_2_cuff_l",
-      "src": "images/t1_2_cuff_l.png",
-      "rect": [
-        485,
-        798,
-        226,
-        199
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 2
     },
     {
@@ -387,9 +905,10 @@
         588,
         968
       ],
-      "parent": "t1_2_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 2
     },
     {
@@ -431,32 +950,13 @@
       "cut": 2
     },
     {
-      "name": "t1_3_drape_r",
-      "src": "images/t1_3_drape_r.png",
-      "rect": [
-        995,
-        832,
-        311,
-        471
-      ],
-      "z": 4.5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 3
-    },
-    {
       "name": "t1_3_upper_r",
       "src": "images/t1_3_upper_r.png",
       "rect": [
         923,
         643,
-        193,
-        404
+        188,
+        357
       ],
       "z": 5,
       "pivot": [
@@ -466,25 +966,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 3
-    },
-    {
-      "name": "t1_3_cuff_r",
-      "src": "images/t1_3_cuff_r.png",
-      "rect": [
-        973,
-        803,
-        216,
-        211
-      ],
-      "z": 5.8,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_right",
       "cut": 3
     },
     {
@@ -501,38 +983,20 @@
         1082,
         975
       ],
-      "parent": "t1_3_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 3
-    },
-    {
-      "name": "t1_3_drape_l",
-      "src": "images/t1_3_drape_l.png",
-      "rect": [
-        404,
-        823,
-        272,
-        482
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 3
     },
     {
       "name": "t1_3_upper_l",
       "src": "images/t1_3_upper_l.png",
       "rect": [
-        554,
+        562,
         585,
-        145,
-        508
+        137,
+        408
       ],
       "z": 11,
       "pivot": [
@@ -542,25 +1006,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 3
-    },
-    {
-      "name": "t1_3_cuff_l",
-      "src": "images/t1_3_cuff_l.png",
-      "rect": [
-        485,
-        798,
-        227,
-        199
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 3
     },
     {
@@ -577,9 +1023,10 @@
         588,
         968
       ],
-      "parent": "t1_3_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 3
     },
     {
@@ -621,32 +1068,13 @@
       "cut": 3
     },
     {
-      "name": "t1_4_drape_r",
-      "src": "images/t1_4_drape_r.png",
-      "rect": [
-        998,
-        831,
-        315,
-        469
-      ],
-      "z": 4.5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 4
-    },
-    {
       "name": "t1_4_upper_r",
       "src": "images/t1_4_upper_r.png",
       "rect": [
         922,
         643,
-        180,
-        368
+        171,
+        357
       ],
       "z": 5,
       "pivot": [
@@ -656,25 +1084,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 4
-    },
-    {
-      "name": "t1_4_cuff_r",
-      "src": "images/t1_4_cuff_r.png",
-      "rect": [
-        978,
-        801,
-        214,
-        212
-      ],
-      "z": 5.8,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_right",
       "cut": 4
     },
     {
@@ -691,28 +1101,10 @@
         1082,
         975
       ],
-      "parent": "t1_4_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 4
-    },
-    {
-      "name": "t1_4_drape_l",
-      "src": "images/t1_4_drape_l.png",
-      "rect": [
-        408,
-        823,
-        269,
-        483
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 4
     },
     {
@@ -722,7 +1114,7 @@
         564,
         585,
         134,
-        426
+        408
       ],
       "z": 11,
       "pivot": [
@@ -732,25 +1124,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 4
-    },
-    {
-      "name": "t1_4_cuff_l",
-      "src": "images/t1_4_cuff_l.png",
-      "rect": [
-        487,
-        799,
-        228,
-        198
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 4
     },
     {
@@ -767,9 +1141,10 @@
         588,
         968
       ],
-      "parent": "t1_4_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 4
     },
     {
@@ -811,32 +1186,13 @@
       "cut": 4
     },
     {
-      "name": "t1_5_drape_r",
-      "src": "images/t1_5_drape_r.png",
-      "rect": [
-        1001,
-        829,
-        320,
-        468
-      ],
-      "z": 4.5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 5
-    },
-    {
       "name": "t1_5_upper_r",
       "src": "images/t1_5_upper_r.png",
       "rect": [
         921,
         643,
-        181,
-        368
+        178,
+        357
       ],
       "z": 5,
       "pivot": [
@@ -846,25 +1202,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 5
-    },
-    {
-      "name": "t1_5_cuff_r",
-      "src": "images/t1_5_cuff_r.png",
-      "rect": [
-        983,
-        799,
-        213,
-        213
-      ],
-      "z": 5.8,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_right",
       "cut": 5
     },
     {
@@ -881,38 +1219,20 @@
         1082,
         975
       ],
-      "parent": "t1_5_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 5
-    },
-    {
-      "name": "t1_5_drape_l",
-      "src": "images/t1_5_drape_l.png",
-      "rect": [
-        412,
-        824,
-        267,
-        483
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 5
     },
     {
       "name": "t1_5_upper_l",
       "src": "images/t1_5_upper_l.png",
       "rect": [
-        567,
+        568,
         586,
-        131,
-        425
+        130,
+        407
       ],
       "z": 11,
       "pivot": [
@@ -922,25 +1242,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 5
-    },
-    {
-      "name": "t1_5_cuff_l",
-      "src": "images/t1_5_cuff_l.png",
-      "rect": [
-        490,
-        800,
-        228,
-        197
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 5
     },
     {
@@ -957,9 +1259,10 @@
         588,
         968
       ],
-      "parent": "t1_5_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 5
     },
     {
@@ -1001,32 +1304,13 @@
       "cut": 5
     },
     {
-      "name": "t1_6_drape_r",
-      "src": "images/t1_6_drape_r.png",
-      "rect": [
-        1001,
-        829,
-        320,
-        468
-      ],
-      "z": 4.5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
-      "cut": 6
-    },
-    {
       "name": "t1_6_upper_r",
       "src": "images/t1_6_upper_r.png",
       "rect": [
         921,
         644,
-        183,
-        360
+        178,
+        351
       ],
       "z": 5,
       "pivot": [
@@ -1036,25 +1320,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 6
-    },
-    {
-      "name": "t1_6_cuff_r",
-      "src": "images/t1_6_cuff_r.png",
-      "rect": [
-        983,
-        799,
-        213,
-        213
-      ],
-      "z": 5.8,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_right",
       "cut": 6
     },
     {
@@ -1071,28 +1337,10 @@
         1082,
         975
       ],
-      "parent": "t1_6_upper_r",
-      "state": "T1",
-      "breath": 1,
-      "cut": 6
-    },
-    {
-      "name": "t1_6_drape_l",
-      "src": "images/t1_6_drape_l.png",
-      "rect": [
-        412,
-        824,
-        267,
-        483
-      ],
-      "z": 10.5,
-      "pivot": [
-        657,
-        665
-      ],
       "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_right",
       "cut": 6
     },
     {
@@ -1102,7 +1350,7 @@
         567,
         586,
         131,
-        411
+        402
       ],
       "z": 11,
       "pivot": [
@@ -1112,25 +1360,7 @@
       "parent": "torso",
       "state": "T1",
       "breath": 1,
-      "cut": 6
-    },
-    {
-      "name": "t1_6_cuff_l",
-      "src": "images/t1_6_cuff_l.png",
-      "rect": [
-        490,
-        800,
-        228,
-        197
-      ],
-      "z": 11.8,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T1",
-      "breath": 1,
+      "limb": "upper_left",
       "cut": 6
     },
     {
@@ -1147,9 +1377,10 @@
         588,
         968
       ],
-      "parent": "t1_6_upper_l",
+      "parent": "torso",
       "state": "T1",
       "breath": 1,
+      "limb": "fore_left",
       "cut": 6
     },
     {
@@ -1207,6 +1438,7 @@
       "parent": "torso",
       "state": "T2",
       "breath": 1,
+      "limb": "sleeve_right",
       "flow": {
         "y": [
           900,
@@ -1221,25 +1453,8 @@
         ],
         "lag": 5,
         "delay": 0.5
-      }
-    },
-    {
-      "name": "t2_upper_r",
-      "src": "images/t2_upper_r.png",
-      "rect": [
-        921,
-        644,
-        191,
-        402
-      ],
-      "z": 5,
-      "pivot": [
-        985,
-        700
-      ],
-      "parent": "torso",
-      "state": "T2",
-      "breath": 1
+      },
+      "replaces": "t1_drape_r"
     },
     {
       "name": "t2_cuff_r",
@@ -1257,28 +1472,24 @@
       ],
       "parent": "torso",
       "state": "T2",
-      "breath": 1
-    },
-    {
-      "name": "t2_fore_right",
-      "src": "images/t2_fore_right.png",
-      "rect": [
-        917,
-        559,
-        200,
-        491
-      ],
-      "z": 30,
-      "pivot": [
-        1082,
-        975
-      ],
-      "parent": "t2_upper_r",
-      "state": "T2",
       "breath": 1,
-      "joints": [
-        "greet_wrist_right"
-      ]
+      "limb": "sleeve_right",
+      "flow": {
+        "y": [
+          900,
+          1000
+        ],
+        "amplitude": 2,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 1.5,
+        "delay": 0.5
+      },
+      "replaces": "t1_cuff_r"
     },
     {
       "name": "t2_drape_l",
@@ -1297,6 +1508,7 @@
       "parent": "torso",
       "state": "T2",
       "breath": 1,
+      "limb": "sleeve_left",
       "flow": {
         "y": [
           900,
@@ -1311,25 +1523,8 @@
         ],
         "lag": 5,
         "delay": 0.5
-      }
-    },
-    {
-      "name": "t2_upper_l",
-      "src": "images/t2_upper_l.png",
-      "rect": [
-        562,
-        586,
-        136,
-        459
-      ],
-      "z": 11,
-      "pivot": [
-        657,
-        665
-      ],
-      "parent": "torso",
-      "state": "T2",
-      "breath": 1
+      },
+      "replaces": "t1_drape_l"
     },
     {
       "name": "t2_cuff_l",
@@ -1347,25 +1542,103 @@
       ],
       "parent": "torso",
       "state": "T2",
-      "breath": 1
+      "breath": 1,
+      "limb": "sleeve_left",
+      "flow": {
+        "y": [
+          900,
+          1000
+        ],
+        "amplitude": 2,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 1.5,
+        "delay": 0.5
+      },
+      "replaces": "t1_cuff_l"
+    },
+    {
+      "name": "t2_upper_r",
+      "src": "images/t2_upper_r.png",
+      "rect": [
+        921,
+        644,
+        177,
+        356
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1,
+      "limb": "upper_right"
+    },
+    {
+      "name": "t2_fore_right",
+      "src": "images/t2_fore_right.png",
+      "rect": [
+        920,
+        562,
+        192,
+        472
+      ],
+      "z": 30,
+      "pivot": [
+        1082,
+        975
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1,
+      "limb": "fore_right",
+      "joints": [
+        "greet_wrist_right"
+      ]
+    },
+    {
+      "name": "t2_upper_l",
+      "src": "images/t2_upper_l.png",
+      "rect": [
+        568,
+        586,
+        130,
+        407
+      ],
+      "z": 11,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1,
+      "limb": "upper_left"
     },
     {
       "name": "t2_fore_left",
       "src": "images/t2_fore_left.png",
       "rect": [
-        555,
-        548,
-        253,
-        501
+        559,
+        552,
+        244,
+        482
       ],
       "z": 30,
       "pivot": [
         588,
         968
       ],
-      "parent": "t2_upper_l",
+      "parent": "torso",
       "state": "T2",
       "breath": 1,
+      "limb": "fore_left",
       "joints": [
         "greet_wrist_left"
       ]
