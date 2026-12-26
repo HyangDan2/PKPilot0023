@@ -29,6 +29,50 @@ function syncRange(el: HTMLInputElement, out: HTMLOutputElement, value: number):
   el.style.setProperty('--fill', `${Math.round(value * 100)}%`);
 }
 
+/**
+ * Idle, the transition alone, and the whole action. A motion always finishes before the next one starts.
+ * The transition is the action with a short still in place of T2, and repeats until another button is pressed.
+ */
+let nextMove: () => void = () => {};
+function showStates(list: HTMLElement): void {
+  const action = scene.moves[0], states = action?.def.states;
+  list.hidden = !states;
+  if (!states) return;
+  const hold = 0.3, { T1, T1R } = states;
+  const transition = { ...action, def: { ...action.def, tracks: {}, states: { T1, T2: hold, T1R }, duration: T1 + hold + T1R } };
+  type Mode = 'idle' | 'transition' | 'action';
+  let mode: Mode = 'idle', wanted = false, rest = 0;
+  const buttons = ([['idle', 'Idle'], ['transition', '전환'], ['action', action.def.label]] as [Mode, string][]).map(([name, text]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    button.textContent = text;
+    button.addEventListener('click', () => {
+      if (scene.paused) setPlaying(true);
+      mode = name;
+      wanted = name === 'action';
+      rest = 0;
+      mark();
+    });
+    list.append(button);
+    return [name, button] as const;
+  });
+  const mark = () => buttons.forEach(([name, button]) => button.setAttribute('aria-pressed', String(name === mode)));
+  mark();
+  nextMove = () => {
+    if (scene.paused || scene.move) return;
+    if (wanted) {
+      wanted = !scene.play(action.def.id);
+    } else if (mode === 'action') {
+      mode = 'idle';
+      mark();
+    } else if (mode === 'transition' && scene.time >= rest) {
+      scene.move = { action: transition, time: 0 };
+      rest = scene.time + transition.def.duration + 0.7;
+    }
+  };
+}
+
 async function init(): Promise<void> {
   let blink: ReturnType<typeof createBlink>;
   let initialStrength: number;
@@ -52,16 +96,7 @@ async function init(): Promise<void> {
     });
     scene.view = loaded.view;
     if (action) scene.actionTime = 0;
-    const list = document.getElementById('moves') as HTMLElement;
-    list.hidden = !moves.length;
-    list.append(...moves.map(({ def }) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'btn';
-      button.textContent = def.label;
-      button.addEventListener('click', () => { if (scene.paused) setPlaying(true); scene.play(def.id); });
-      return button;
-    }));
+    showStates(document.getElementById('moves') as HTMLElement);
     blink = createBlink(scene, artwork.manifest.rig.blink);
   } catch (err) {
     if (err instanceof ArtworkError) fallback.textContent = err.message;
@@ -98,7 +133,7 @@ async function init(): Promise<void> {
     }
   });
 
-  scene.onFrame = (t) => blink.update(t);
+  scene.onFrame = (t) => { nextMove(); blink.update(t); };
   scene.start();
 
   // ----------------- test / measurement hooks -----------------

@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage as nd
 
-from build_hyangdani import H, OUT as IDLE, PAD, ROOT, SRC, W, key, picture, region, skin
+from build_hyangdani import H, OUT as IDLE, PAD, ROOT, SRC, W, fabric, key, picture, region, sheer, skin
 
 OUT = ROOT / 'assets/characters/hyangdani/greet'
 ART = {layer: item for item in json.loads((SRC / 'art.json').read_text())['art']
@@ -21,11 +21,20 @@ IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.js
 SHOULDER = {'left': (657, 665), 'right': (985, 700)}
 ELBOW = {'left': (588, 968), 'right': (1082, 975)}
 # Turn of the upper arm and of the sleeve, in degrees, for each still of T1 and for T2.
-TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -6)}, 't1_2': {'left': (1, 1), 'right': (-7, -10)},
-        't1_3': {'left': (0, 0), 'right': (-9, -12)}, 't2': {'left': (0, 0), 'right': (-10, -12)}}
+TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -6)}, 't1_2': {'left': (1.2, 1.2), 'right': (-4.5, -8)},
+        't1_3': {'left': (1, 1), 'right': (-7, -10)}, 't1_4': {'left': (0.5, 0.5), 'right': (-8, -11)},
+        't1_5': {'left': (0, 0), 'right': (-9, -12)}, 't1_6': {'left': (0, 0), 'right': (-9.5, -12)},
+        't2': {'left': (0, 0), 'right': (-10, -12)}}
+CUTS = 6
 # Small corrections of a drawn forearm that missed the approved pose: turn about the elbow, size, move.
-FIT = {'t1_2': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
-       't1_3': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))}}
+FIT = {'t1_3': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
+       't1_5': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))}}
+T1, T2 = 0.6, 2.2     # seconds: the six cuts of T1 share T1 equally, and T1R takes as long as T1
+# Where each panel of the chiffon picture lies on the canvas: its corner, and canvas pixels per picture pixel.
+CHIFFON = {name: ((round(x), round(y)), (0.4, 832 / 1662 / 1.25)) for name, (x, y) in
+           {'t1_1': (404 + 600 - 90 / 1.25, 260 + 400 - 130 / 1.25),
+            't1_2': (404 + 560 + (390 - 435) / 1.25, 260 + 380 - 130 / 1.25),
+            't1_3': (404 + 402 + (740 - 762) / 1.25, 260 + 402 - 130 / 1.25)}.items()}
 DRAPE = {'y': [900, 1305], 'amplitude': 7, 'period': 4.2, 'phase': 0, 'ripple': [0.004, 0.006], 'lag': 5, 'delay': 0.5}
 
 parts = []
@@ -67,6 +76,30 @@ def forearms(name):
             x = np.where(near)[1].mean()
             found['left' if x < 835 else 'right'] = image
     return found
+
+
+def chiffon(name, bare):
+    """The forearm dressed in the chiffon that slides down as it rises. Drawn over the bare one, in the same place."""
+    item, (corner, size) = ART[f'{name}_chiffon'], CHIFFON[name]
+    x, y, w, h = item['region'][f'{name}_chiffon']
+    art = Image.open(SRC / item['file']).convert('RGB').crop((x, y, x + w, y + h)).resize((round(w * size[0]), round(h * size[1])), Image.LANCZOS)
+    full = Image.new('RGB', (W, H), (0, 255, 0))
+    full.paste(art, tuple(corner))
+    colour, alpha = key(np.array(full).astype(np.float32))
+    own = np.array(bare).astype(np.float32)
+    arm = own[..., 3:] / 255
+    # Skin the cloth does not touch keeps its own clean outline.
+    changed = (np.abs(colour - own[..., :3]).max(-1) > 25) & (arm[..., 0] > 0.95)
+    covered = nd.gaussian_filter(changed.astype(np.float32), 4) > 0.4
+    covered = nd.distance_transform_edt(nd.distance_transform_edt(~covered) < 40) > 34      # close the pale folds between
+    covered = nd.gaussian_filter(covered.astype(np.float32), 1)[..., None]
+    skinned = own[..., :3] + (colour - own[..., :3]) * covered
+    # Beside the arm the cloth is sheer; what shows through it over the arm is painted already.
+    cloth, veil = sheer((fabric(colour), alpha), 0.62)
+    veil = veil[..., None] * (1 - arm)
+    drawn = arm + veil
+    dressed = (skinned * arm + cloth * veil) / np.maximum(drawn, 1e-3)
+    return Image.fromarray(np.dstack([dressed, drawn * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def fit(image, side, degrees, size, move):
@@ -111,7 +144,7 @@ def add(name, image, z, pivot, state, parent, **extra):
 
 def arms(prefix, fore, state, **extra):
     z = {name: layer['z'] for name, layer in IDLE_LAYERS.items()}
-    hang = {'t1_1': ('left', 'right'), 't1_2': ('left',)}.get(prefix, ())     # low arm: the sleeve lies over the elbow
+    hang = {'t1_1': ('left', 'right'), 't1_2': ('left', 'right'), 't1_3': ('left',)}.get(prefix, ())     # low arm: the sleeve lies over the elbow
     flow = {'flow': DRAPE} if state == 'T2' else {}
     for side, base in (('right', z['arm_right']), ('left', z['arm_left'])):
         arm, cloth = TURN[prefix][side]
@@ -138,11 +171,11 @@ def smile():
     return [Image.fromarray(np.dstack([colour, m * head * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA') for m in (eyes, mouth)]
 
 
-def wave(size, count=5):
-    """Two and a half little waves in a second, at rest at both ends."""
-    step = 0.17
-    keys = [[round(step * (i + 1), 2), size * (1 if i % 2 == 0 else -1) * (0.7 if i == count - 1 else 1)] for i in range(count)]
-    return [[0, 0], *keys, [1, 0]]
+def wave(size, count=8):
+    """Four little waves, fading out, at rest at both ends of T2."""
+    step = 0.24
+    keys = [[round(step * (i + 1), 2), size * (1 if i % 2 == 0 else -1) * {count - 1: 0.4, count - 2: 0.7}.get(i, 1)] for i in range(count)]
+    return [[0, 0], *keys, [T2, 0]]
 
 
 def later(keys, seconds=0.03):
@@ -156,19 +189,21 @@ if __name__ == '__main__':
     for old in images.glob('*.png'):
         old.unlink()
     happy = smile()
-    for cut in (1, 2, 3):
+    for cut in range(1, CUTS + 1):
         fore = forearms(f't1_{cut}')
+        if cut <= 3:
+            fore['right'] = chiffon(f't1_{cut}', fore['right'])
         for side, how in FIT.get(f't1_{cut}', {}).items():
             fore[side] = fit(fore[side], side, *how)
         arms(f't1_{cut}', fore, 'T1', cut=cut)
-        face(f't1_{cut}', 'T1', *((idle('eyes', 'images/eyes_half.png'), idle('mouth')) if cut == 1 else happy), cut=cut)
+        face(f't1_{cut}', 'T1', *((idle('eyes', 'images/eyes_half.png'), idle('mouth')) if cut <= 2 else happy), cut=cut)
     arms('t2', {'left': forearms('t2_fore_left')['left'], 'right': forearms('t2_fore_right')['right']}, 'T2')
     face('t2', 'T2', *happy)
     left, right = wave(-4), wave(4)
     motion = {
         'format': 'pkp-action/1', 'id': 'greet', 'characterId': 'hyangdani', 'label': '손 인사',
-        'description': '두 손을 가슴 앞에서 흔들며 활짝 웃는 인사', 'duration': 1.4,
-        'states': {'T1': 0.2, 'T2': 1, 'T1R': 0.2},
+        'description': '두 손을 가슴 앞에서 흔들며 활짝 웃는 인사', 'duration': round(2 * T1 + T2, 2),
+        'states': {'T1': T1, 'T2': T2, 'T1R': T1},
         'keep': [name for name in IDLE_LAYERS if not name.startswith(('arm_', 'sleeve_')) and name not in ('eyes', 'mouth')],
         'joints': {'greet_wrist_left': {'pivot': [708, 780], 'toward': [30, -110], 'soft': 30, 'limit': 15},
                    'greet_wrist_right': {'pivot': [966, 790], 'toward': [-20, -110], 'soft': 30, 'limit': 15}},
@@ -176,8 +211,8 @@ if __name__ == '__main__':
         'tracks': {
             't2_fore_left.rotate': left, 't2_fore_right.rotate': right,
             'joint.greet_wrist_left': later(wave(-12)), 'joint.greet_wrist_right': later(wave(12)),
-            'torso.rotate': [[0, 0], [0.5, 2], [1, 0]], 'torso.y': [[0, 0], [0.16, 6], [0.5, -10], [0.72, 4], [1, 0]],
-            'head.rotate': [[0, 0], [0.45, 4], [1, 0]],
+            'torso.rotate': [[0, 0], [0.6, 2], [1.4, -1], [T2, 0]], 'torso.y': [[0, 0], [0.2, 6], [0.6, -10], [1, 2], [1.4, -7], [1.8, 3], [T2, 0]],
+            'head.rotate': [[0, 0], [0.6, 4], [1.4, 1.5], [T2, 0]],
         },
     }
     (OUT / 'motion.json').write_text(json.dumps(motion, ensure_ascii=False, indent=2) + '\n')

@@ -125,14 +125,25 @@ body {
 
 .moves {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.controls .moves .btn {
+  padding: 0 16px;
+}
+
+.controls .moves .btn[aria-pressed='true'] {
+  color: #f4f0ff;
+  border-color: var(--accent);
+  background: rgba(182, 162, 255, 0.34);
 }
 
 .moves[hidden] {
   display: none;
 }
 
-.btn {
+.controls .btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -150,22 +161,22 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.btn:hover {
+.controls .btn:hover {
   color: #f4f0ff;
   border-color: rgba(182, 162, 255, 0.8);
   background: linear-gradient(180deg, rgba(182, 162, 255, 0.28), rgba(182, 162, 255, 0.1));
 }
 
-.btn:active {
+.controls .btn:active {
   transform: translateY(1px);
 }
 
-.btn:focus-visible {
+.controls .btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-.btn .ico {
+.controls .btn .ico {
   width: 0;
   height: 0;
   border-style: solid;
@@ -173,7 +184,7 @@ body {
   border-color: transparent transparent transparent var(--accent);
 }
 
-.btn[aria-pressed='false'] .ico {
+.controls .btn[aria-pressed='false'] .ico {
   width: 10px;
   height: 11px;
   border: 0;
@@ -263,10 +274,15 @@ input[type='range']:focus-visible {
     gap: 12px;
   }
 
-  .btn {
+  .controls .btn {
     justify-content: center;
     width: 100%;
     order: -1;
+  }
+
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .head .tag {

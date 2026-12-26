@@ -51,7 +51,7 @@ export type Pose = { a: number; b: number; x: number; y: number; opacity: number
 
 const rest = { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } as const;
 const partMotion = [...Object.keys(rest), 'z'], keptMotion = ['x', 'y', 'rotate', 'scale'];
-const maxParts = 40, maxSide = 4096;
+const maxParts = 96, maxSide = 4096;
 
 /** Largest accepted value per rig channel. Beyond these the existing joints visibly tear. */
 export function rigLimits(manifest: Manifest): Record<string, number> {
