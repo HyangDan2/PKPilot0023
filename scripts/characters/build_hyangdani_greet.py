@@ -39,6 +39,17 @@ CHIFFON = {name: ((round(x), round(y)), (0.4, 832 / 1662 / 1.25)) for name, (x, 
             't1_3': (404 + 402 + (740 - 762) / 1.25, 260 + 402 - 130 / 1.25)}.items()}
 DRAPE = {'y': [900, 1305], 'amplitude': 7, 'period': 4.2, 'phase': 0, 'ripple': [0.004, 0.006], 'lag': 5, 'delay': 0.5}
 
+CUFF = {'y': [900, 1000], 'amplitude': 2, 'period': 4.2, 'phase': 0, 'ripple': [0.004, 0.006], 'lag': 1.5, 'delay': 0.5}
+# Elbow and wrist in the idle, in each cut as fitted, and in T2.
+BONES = {'left': [((608, 995), (482, 1268)), ((600, 985), (537, 1246)), ((596, 988), (590, 1190)), ((582, 980), (654, 1110)),
+                  ((586, 975), (715, 960)), ((582, 968), (685, 896)), ((588, 968), (742, 790)), ((591, 955), (706, 775))],
+         'right': [((1060, 1072), (1150, 872)), ((1072, 1062), (1165, 858)), ((1075, 1032), (1105, 820)), ((1085, 1020), (1040, 850)),
+                   ((1082, 985), (975, 797)), ((1082, 975), (977, 893)), ((1082, 975), (940, 793)), ((1079, 962), (968, 784))]}
+POSE_OF = {**{f't1_{cut}': cut for cut in range(1, 7)}, 't2': 7}
+
+# The middle of the hand in every pose. Limbs aim at it, so two pictures of a hand meet where they change.
+PALMS = {'left': {}, 'right': {}}
+
 parts = []
 
 
@@ -124,7 +135,8 @@ def upper(side, degrees, fore):
     top = SHOULDER[side][1] + 120
     meet = next((y for y in range(top, ELBOW[side][1] + 30) if a[y].any() and f[y].any() and outer(f[y]) <= outer(a[y])), ELBOW[side][1])
     rows = np.clip((meet + 2 - np.arange(H)) / 3, 0, 1)[:, None]
-    return masked(arm, np.maximum(rows, nd.binary_erosion(f, iterations=3)))
+    near = np.clip((ELBOW[side][1] + 20 - np.arange(H)) / 6, 0, 1)[:, None]      # not along the forearm, which moves on its own
+    return masked(arm, np.maximum(rows, nd.binary_erosion(f, iterations=12) * near))
 
 
 def sleeve(name, side, degrees):
@@ -144,21 +156,51 @@ def add(name, image, z, pivot, state, parent, **extra):
                   'z': z, 'pivot': list(pivot), 'parent': parent, 'state': state, 'breath': 1, **extra})
 
 
+def palm(image, side, pose):
+    """The middle of the hand: everything drawn farther from the elbow than the wrist."""
+    (x0, y0), (x1, y1) = BONES[side][pose]
+    y, x = np.mgrid[:H, :W]
+    hand = (np.array(image)[..., 3] > 127) & (np.hypot(x - x0, y - y0) > np.hypot(x1 - x0, y1 - y0) * 1.04) & ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0) > 0)
+    return [round(float(x[hand].mean()), 1), round(float(y[hand].mean()), 1)]
+
+
 def arms(prefix, fore, state, **extra):
     z = {name: layer['z'] for name, layer in IDLE_LAYERS.items()}
-    # The sleeve lies over the elbow, or the forearm looks pasted on. A raised hand still passes in front of the hair.
-    hang = ('left', 'right') if prefix in ('t1_1', 't1_2') else ('left',)
-    raised = prefix not in ('t1_1', 't1_2')
-    flow = {'flow': DRAPE} if state == 'T2' else {}
+    low = prefix in ('t1_1', 't1_2')      # the hands are still below the hair and beside the body
     for side, base in (('right', z['arm_right']), ('left', z['arm_left'])):
-        arm, cloth = TURN[prefix][side]
         s, c = side[0], SHOULDER[side]
-        add(f'{prefix}_drape_{s}', sleeve('sleeve_left_back', side, cloth), base - 0.5, c, state, 'torso', **flow, **extra)
-        add(f'{prefix}_upper_{s}', upper(side, arm, fore[side]), base, c, state, 'torso', **extra)
-        add(f'{prefix}_cuff_{s}', sleeve('sleeve_left', side, cloth), 30.5 if raised and side in hang else base + 0.8, c, state, 'torso', **extra)
+        PALMS[side][POSE_OF[prefix]] = palm(fore[side], side, POSE_OF[prefix])
+        add(f'{prefix}_upper_{s}', upper(side, TURN[prefix][side][0], fore[side]), base, c, state, 'torso', limb=f'upper_{side}', **extra)
         wrist = {'joints': [f'greet_wrist_{side}']} if state == 'T2' else {}
         name = f't2_fore_{side}' if state == 'T2' else f'{prefix}_fore_{s}'
-        add(name, fore[side], 30 if raised else base + 0.4, ELBOW[side], state, f'{prefix}_upper_{s}', **wrist, **extra)
+        # A hanging forearm comes out from under the sleeve. A folded one lies in front of the sleeve as a whole:
+        # any part of the sleeve drawn over it looks as if the arm goes through the cloth.
+        behind = low or (side == 'left' and prefix == 't1_3')
+        add(name, fore[side], base + 0.4 if behind else 30, ELBOW[side], state, 'torso', limb=f'fore_{side}', **wrist, **extra)
+
+
+def sleeves(prefix, state):
+    """One picture of each sleeve for all of T1, so the sheer cloth never flickers between cuts."""
+    for side in ('right', 'left'):
+        s, c, base = side[0], SHOULDER[side], IDLE_LAYERS[f'arm_{side}']['z']
+        cloth = TURN['t2'][side][1] if state == 'T2' else 0
+        for name, source, z, flow in (('drape', 'sleeve_left_back', base - 0.5, DRAPE), ('cuff', 'sleeve_left', base + 0.8, CUFF)):
+            old = {'replaces': f't1_{name}_{s}'} if state == 'T2' else {'replaces': source} if side == 'left' else {}
+            add(f'{prefix}_{name}_{s}', sleeve(source, side, cloth), z, c, state, 'torso', limb=f'sleeve_{side}', flow=flow, **old)
+
+
+def limbs():
+    """Every pose of T1: idle, the six cuts, T2."""
+    found = {}
+    names = [f't1_{cut}' for cut in range(1, CUTS + 1)] + ['t2']
+    for side in ('left', 'right'):
+        x, y = SHOULDER[side]
+        for which, limb in enumerate(('upper', 'sleeve')):
+            angles = [0] + [TURN[name][side][which] for name in names]
+            tips = [[round(x - 300 * np.sin(np.radians(d)), 1), round(y + 300 * np.cos(np.radians(d)), 1)] for d in angles]
+            found[f'{limb}_{side}'] = {'poses': [[[x, y], tip] for tip in tips], 'anchor': 0, 'stretch': 0, 'from': f'arm_{side}'}
+        found[f'fore_{side}'] = {'poses': [[list(bone[0]), PALMS[side][i]] for i, bone in enumerate(BONES[side])], 'anchor': 0.9, 'stretch': 0.5, 'from': f'arm_{side}'}
+    return found
 
 
 def face(prefix, state, eyes, mouth, **extra):
@@ -193,6 +235,7 @@ if __name__ == '__main__':
     for old in images.glob('*.png'):
         old.unlink()
     happy = smile()
+    sleeves('t1', 'T1')
     for cut in range(1, CUTS + 1):
         fore = forearms(f't1_{cut}')
         if cut <= 3:
@@ -201,9 +244,14 @@ if __name__ == '__main__':
             fore[side] = fit(fore[side], side, *how)
         arms(f't1_{cut}', fore, 'T1', cut=cut)
         face(f't1_{cut}', 'T1', *((idle('eyes', 'images/eyes_half.png'), idle('mouth')) if cut <= 2 else happy), cut=cut)
+    sleeves('t2', 'T2')
     fore = {side: fit(forearms(f't2_fore_{side}')[side], side, *FIT['t2'][side]) for side in ('left', 'right')}
     arms('t2', fore, 'T2')
     face('t2', 'T2', *happy)
+    for side in PALMS:
+        x = np.arange(W)[None] * np.ones((H, 1))      # the idle picture is the whole arm: keep only the side of the hand
+        PALMS[side][0] = palm(masked(idle(f'arm_{side}'), x > 1120 if side == 'right' else x < 520), side, 0)
+    assert PALMS['right'][0][0] > 1150
     left, right = wave(-4), wave(4)
     motion = {
         'format': 'pkp-action/1', 'id': 'greet', 'characterId': 'hyangdani', 'label': '손 인사',
@@ -212,6 +260,7 @@ if __name__ == '__main__':
         'keep': [name for name in IDLE_LAYERS if not name.startswith(('arm_', 'sleeve_')) and name not in ('eyes', 'mouth')],
         'joints': {'greet_wrist_left': {'pivot': [708, 780], 'toward': [30, -110], 'soft': 30, 'limit': 15},
                    'greet_wrist_right': {'pivot': [966, 790], 'toward': [-20, -110], 'soft': 30, 'limit': 15}},
+        'limbs': limbs(),
         'parts': parts,
         'tracks': {
             't2_fore_left.rotate': left, 't2_fore_right.rotate': right,

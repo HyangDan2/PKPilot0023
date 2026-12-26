@@ -12,6 +12,24 @@ export type ActionPart = {
   joints?: string[]; flow?: Flow; state?: ActionState;
   /** Which still picture of T1 or T1R this belongs to, from 1. The cuts share the state's time equally. */
   cut?: number;
+  /** The limb this picture shows. During T1 the engine carries the picture along the limb's poses. */
+  limb?: string;
+  /** Takes the place of this idle layer, or part of T1, for the whole state. Other pictures change half way between two poses. */
+  replaces?: string;
+};
+
+/**
+ * A bone and where it lies at the start of T1 (the idle loop), in each cut, and at the end (T2).
+ * The drawn cuts are moved to the pose between them, so the limb travels instead of jumping from cut to cut.
+ */
+export type Limb = {
+  poses: [Point, Point][];
+  /** The point of the bone that always lies on its path: 0 is its root, 1 its tip. */
+  anchor: number;
+  /** How far a picture may take on the length of the pose: 0 keeps its size, 1 follows fully. */
+  stretch: number;
+  /** An idle layer whose motion the first pose follows, so the limb leaves from where it really is. */
+  from?: string;
 };
 
 /** T1 leads from the idle loop into T2, the action itself. T1R (T1') leads back: T1 in reverse, unless it has parts of its own. */
@@ -39,6 +57,7 @@ export type ActionDef = {
    * Their idle motion comes to rest during T1. Tracks can move them in T2, and parts can hang from them.
    */
   keep?: string[];
+  limbs?: Record<string, Limb>;
   /** Extra bends for this action's own parts. */
   joints?: Record<string, Joint>;
   /** Bones of this action's own parts, for reviewing the motion before there is artwork. */
@@ -66,6 +85,30 @@ export function rigLimits(manifest: Manifest): Record<string, number> {
     ...(secondary ? { finger: degrees(Math.abs(secondary.finger.cue[0])) } : {}),
     ...(expressive ? { gazeX: Math.abs(expressive.gaze[0]), gazeY: Math.abs(expressive.gaze[0]) } : {}),
   };
+}
+
+const cutCount = (parts: ActionPart[]) => Math.max(0, ...parts.filter(part => part.state === 'T1').map(part => part.cut ?? 0));
+const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+
+/** Where a bone lies at a moment of T1, 0 to 1. Its midpoint, angle and length pass smoothly through every pose. */
+function limbAt(limb: Limb, s: number, first: [Point, Point]) {
+  const last = limb.poses.length - 1, at = limb.poses.map((_, i) => i / last);
+  let turn = 0;
+  const values = limb.poses.map((pose, i) => {
+    const [p, q] = i ? pose : first, angle = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    turn = i ? turn + Math.atan2(Math.sin(angle - turn), Math.cos(angle - turn)) : angle;
+    return [p[0] + (q[0] - p[0]) * limb.anchor, p[1] + (q[1] - p[1]) * limb.anchor, turn, Math.hypot(q[0] - p[0], q[1] - p[1])];
+  });
+  let i = 0;
+  while (i < last - 1 && s > at[i + 1]) i++;
+  const span = at[i + 1] - at[i], u = clamp((s - at[i]) / span);
+  // Cubic through the poses, at rest at both ends of T1.
+  const slope = (k: number, v: number) => k === 0 || k === last ? 0 : (values[k + 1][v] - values[k - 1][v]) / (at[k + 1] - at[k - 1]);
+  const [x, y, angle, length] = values[i].map((from, v) => {
+    const to = values[i + 1][v];
+    return from + (to - from) * u * u * (3 - 2 * u) + span * u * (1 - u) * (slope(i, v) * (1 - u) - slope(i + 1, v) * u);
+  });
+  return { x, y, angle, length };
 }
 
 /** The state at a time, and the seconds since it began. Null outside the action, which is T0. */
@@ -136,6 +179,27 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     requireValid(states || part.cut === undefined, `${at}: ${name}.cut needs states`);
     requireValid(states ? actionStates.includes(part.state as ActionState) : part.state === undefined, `${at}: ${name}.state must be ${states ? actionStates.join(', ') : 'left out'}`);
     names.add(name);
+  }
+  const limbs = a.limbs === undefined ? {} : record(a.limbs, `${at}: limbs`);
+  requireValid(states || a.limbs === undefined, `${at}: limbs need states`);
+  const poseCount = cutCount(parts) + 2;
+  for (const [name, item] of Object.entries(limbs)) {
+    const limb = record(item, `${at}: limb ${name}`);
+    number(limb.anchor, `${at}: limb ${name}.anchor`, 0, 1);
+    number(limb.stretch, `${at}: limb ${name}.stretch`, 0, 1);
+    requireValid(limb.from === undefined || (base.has(limb.from as string) && !kept.has(limb.from as string)), `${at}: limb ${name}.from must be a hidden idle layer`);
+    requireValid(Array.isArray(limb.poses) && limb.poses.length === poseCount, `${at}: limb ${name} needs ${poseCount} poses: idle, each cut, T2`);
+    for (const pose of limb.poses) {
+      requireValid(Array.isArray(pose) && pose.length === 2, `${at}: limb ${name}: a pose is two points`);
+      const [[x0, y0], [x1, y1]] = pose.map(point => tuple(point, 2, `${at}: limb ${name}`));
+      requireValid(Math.hypot(x1 - x0, y1 - y0) >= 1, `${at}: limb ${name}: a pose needs a length`);
+    }
+  }
+  for (const part of parts) {
+    requireValid(part.limb === undefined || (Object.hasOwnProperty.call(limbs, part.limb) && part.state !== 'T1R'), `${at}: ${part.name}.limb is unknown`);
+    requireValid(part.replaces === undefined || (states && part.cut === undefined && (part.state === 'T1' ? base.has(part.replaces) && !kept.has(part.replaces)
+      : parts.some(other => other.name === part.replaces && other.state === 'T1' && other.cut === undefined))),
+    `${at}: ${part.name}.replaces must be a hidden idle layer (in T1) or a part that lasts all of T1 (in T2), and it has no cut`);
   }
   validateBends(parts, joints);
   for (const [name, point] of Object.entries(a.pivots === undefined ? {} : record(a.pivots, `${at}: pivots`))) {
@@ -269,7 +333,22 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     const cuts = now ? Math.max(0, ...def!.parts!.filter(part => part.state === drawn).map(part => part.cut ?? 0)) : 0;
     const step = now && cuts ? Math.min(cuts - 1, Math.floor(now.time / def!.states![now.state] * cuts + 1e-6)) : 0;
     const cut = back ? cuts - step : step + 1;
-    const visible = new Map(def?.parts?.map(part => [part.name, part.state === drawn && (part.cut === undefined || part.cut === cut)]));
+    // How far through T1, also on the way back. Null in T2, and in a T1R with pictures of its own.
+    const s = drawn !== 'T1' ? null : clamp(back ? 1 - now!.time / def!.states!.T1R : now!.time / def!.states!.T1);
+    const count = def ? cutCount(def.parts!) : 0;
+    // Cut c is itself at c / (count + 1), and is drawn half way from the pose before to the pose after. The ends belong to idle and T2.
+    const edge = (c: number) => def?.limbs ? (c - 0.5) / (count + 1) : (c - 1) / Math.max(1, count);
+    const replaced = new Set(def?.parts?.map(part => part.replaces));
+    const shownNow = (part: ActionPart): boolean => {
+      if (s === null) return part.state === drawn && (part.cut === undefined || part.cut === cut);
+      if (part.state === 'T2') return s >= (part.replaces ? 1 : edge(count + 1));
+      if (part.state !== 'T1') return false;
+      const c = part.cut;
+      return s >= (part.replaces ? 0 : edge(c ?? 1)) && s < (replaced.has(part.name) ? 1 : edge((c ?? count) + 1));
+    };
+    const visible = new Map(def?.parts?.map(part => [part.name, shownNow(part)]));
+    const partOf = new Map(def?.parts?.map(part => [part.name, part]));
+    const own0 = new Map<string, Omit<Pose, 'opacity' | 'z'>>();
     const local = def ? Math.min(def.states!.T2, Math.max(0, over!.time - def.states!.T1)) : 0;
     const own = (id: string, fallback: number) => def?.tracks[id] ? sample(def.tracks[id] as Key[], local) : fallback;
     // The loop's motion fades out over T1, so T2 starts from rest, where the loop also starts again.
@@ -279,13 +358,29 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     for (const { name, z, backdrop } of over ? [...layers, ...over.action.layers] : layers) {
       const part = visible.has(name), read = part ? own
         : (id: string, fallback: number) => value(id, time, fallback) + (now ? own(id, fallback) - fallback : 0);
-      const shown = part ? visible.get(name) : !now || backdrop || def!.keep?.includes(name);
+      const shown = part ? visible.get(name)! : !now || backdrop || def!.keep?.includes(name)
+        || (s !== null && !replaced.has(name) && s < edge(1));
       const get = (property: keyof typeof rest) => read(`${name}.${property}`, rest[property]);
       const angle = get('rotate') * Math.PI / 180, scale = get('scale');
       const [px, py] = pivotOf.get(name)!;
       // [a -b x; b a y]: turn and scale about the pivot, then move.
       let a = Math.cos(angle) * scale, b = Math.sin(angle) * scale;
       let x = px + get('x') - (a * px - b * py), y = py + get('y') - (b * px + a * py);
+      const drawnPart = partOf.get(name), limb = s !== null && drawnPart?.limb ? def!.limbs![drawnPart.limb] : undefined;
+      if (limb) {
+        const start = own0.get(limb.from ?? '');
+        const first = limb.poses[0].map(([u, v]) => start ? [start.a * u - start.b * v + start.x, start.b * u + start.a * v + start.y] : [u, v]) as [Point, Point];
+        const to = limbAt(limb, s!, first);
+        const [p, q] = limb.poses[drawnPart!.state === 'T2' ? count + 1 : drawnPart!.cut ?? 0];
+        const turned = to.angle - Math.atan2(q[1] - p[1], q[0] - p[0]);
+        const size = (to.length / Math.hypot(q[0] - p[0], q[1] - p[1])) ** limb.stretch;
+        a = Math.cos(turned) * size;
+        b = Math.sin(turned) * size;
+        const ax = p[0] + (q[0] - p[0]) * limb.anchor, ay = p[1] + (q[1] - p[1]) * limb.anchor;
+        x = to.x - (a * ax - b * ay);
+        y = to.y - (b * ax + a * ay);
+      }
+      own0.set(name, { a, b, x, y });
       const parent = poses.get(parentOf.get(name) ?? '');
       if (parent) {
         [a, b, x, y] = [parent.a * a - parent.b * b, parent.b * a + parent.a * b,
