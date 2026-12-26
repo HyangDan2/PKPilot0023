@@ -88,9 +88,10 @@
       "file": "gemini-v1/07_arm_right.png",
       "use": "part",
       "layers": [
-        "arm_right"
+        "arm_right",
+        "arm_right_front"
       ],
-      "note": "든 팔"
+      "note": "든 팔. 소매 앞에 오는 아래팔은 따로 나눈다"
     },
     {
       "file": "gemini-v1/08_head_blank.png",
@@ -177,25 +178,22 @@
       "file": "gemini-fix1/14a_sleeve_left_cuff.png",
       "use": "part",
       "layers": [
-        "sleeve_left"
+        "sleeve_left",
+        "sleeve_right"
       ],
-      "note": "소매 윗단"
+      "note": "소매 윗단. 뒤집어서 오른팔에도 쓴다"
     },
     {
       "file": "gemini-fix1/14b_sleeve_left_drape.png",
-      "use": "part",
-      "layers": [
-        "sleeve_left_back"
-      ],
-      "note": "팔 뒤로 늘어진 천"
+      "use": "reference",
+      "layers": [],
+      "note": "팔 뒤로 늘어진 천. 아래팔의 쉬폰을 없애 쓰지 않는다 (PO 2026-12-26)"
     },
     {
       "file": "gemini-fix1/15_sleeve_right.png",
-      "use": "part",
-      "layers": [
-        "sleeve_right"
-      ],
-      "note": "피부색 없는 소매"
+      "use": "reference",
+      "layers": [],
+      "note": "손목까지 오는 긴소매. 인사 때 소매가 갑자기 바뀌어 보여 왼팔 소매로 통일하고 쓰지 않는다 (PO 2026-12-26)"
     },
     {
       "file": "gemini-greet/key_greet.png",
@@ -357,34 +355,10 @@
     },
     {
       "file": "gemini-greet/t1_chiffon.png",
-      "use": "part",
+      "use": "reference",
       "set": "transient",
-      "layers": [
-        "t1_1_chiffon",
-        "t1_2_chiffon",
-        "t1_3_chiffon"
-      ],
-      "region": {
-        "t1_1_chiffon": [
-          0,
-          0,
-          780,
-          1450
-        ],
-        "t1_2_chiffon": [
-          780,
-          0,
-          700,
-          1450
-        ],
-        "t1_3_chiffon": [
-          1480,
-          0,
-          900,
-          1450
-        ]
-      },
-      "note": "화면 오른쪽 아래팔의 쉬폰이 손목에서 팔꿈치로 내려가는 세 컷. t1_1~t1_3의 fore_r에 입힌다"
+      "layers": [],
+      "note": "긴소매가 팔꿈치로 내려가는 세 컷. 소매를 통일해 쓰지 않는다 (PO 2026-12-26)"
     },
     {
       "file": "gemini-greet/elbow_left.png",
