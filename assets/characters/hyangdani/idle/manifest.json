@@ -399,10 +399,10 @@
       "name": "hair_back",
       "src": "images/hair_back.png",
       "rect": [
-        548,
+        671,
         171,
-        538,
-        729
+        378,
+        485
       ],
       "z": 1,
       "sway": 0,
@@ -416,10 +416,10 @@
       "parent": "head",
       "flow": {
         "y": [
-          330,
-          900
+          430,
+          680
         ],
-        "amplitude": 7,
+        "amplitude": 3,
         "period": 5.2,
         "phase": 0.8,
         "ripple": [
@@ -480,9 +480,9 @@
       "src": "images/hair_side.png",
       "rect": [
         599,
-        223,
-        487,
-        633
+        182,
+        496,
+        481
       ],
       "z": 16,
       "sway": 0,
@@ -497,7 +497,7 @@
       "flow": {
         "y": [
           330,
-          856
+          670
         ],
         "amplitude": 6,
         "period": 4.8,

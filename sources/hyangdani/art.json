@@ -6,18 +6,19 @@
     {
       "file": "gemini-v1/00_fullbody_master.png",
       "use": "both",
-      "layers": ["eyes_open", "mouth"],
+      "layers": ["eyes_open", "mouth", "hair_back"],
       "region": {
+        "hair_back": [838, 530, 119, 119],
         "eyes_open": [740, 319, 263, 209],
         "mouth": [786, 470, 86, 60]
       },
-      "note": "모든 그림의 위치 기준. 뜬 눈과 입만 잘라 엔진에 쓴다"
+      "note": "모든 그림의 위치 기준. 뜬 눈, 입, 목뒤의 짧은 머리만 잘라 엔진에 쓴다"
     },
     {
       "file": "gemini-v1/01_hair_back.png",
       "use": "part",
       "layers": ["hair_back"],
-      "note": "뒷머리"
+      "note": "뒷머리. 길게 그려져서 머리와 목에 가려지는 위쪽만 쓴다"
     },
     {
       "file": "gemini-v1/02_arm_left.png",
@@ -84,9 +85,9 @@
     },
     {
       "file": "gemini-v1/12_hair_side.png",
-      "use": "part",
-      "layers": ["hair_side"],
-      "note": "옆머리"
+      "use": "reference",
+      "layers": [],
+      "note": "이전 버전. 너무 길게 그려져 gemini-fix2의 그림으로 교체됨"
     },
     {
       "file": "gemini-v1/13_hair_front.png",
@@ -139,16 +140,6 @@
       "set": "key",
       "layers": [],
       "note": "손 인사 T2의 완성 자세와 웃는 표정. 832x1248로 받음. PO 승인 2026-12-26"
-    }
-  ],
-  "pending": [
-    {
-      "file": "gemini-fix2/01_hair_back.png",
-      "use": "part",
-      "set": "idle",
-      "crop": [404, 60, 832, 1248],
-      "layers": ["hair_back"],
-      "note": "기준 그림 길이의 짧은 뒷머리. 받으면 v1을 reference로 바꾼다"
     },
     {
       "file": "gemini-fix2/12_hair_side.png",
@@ -156,7 +147,7 @@
       "set": "idle",
       "crop": [404, 60, 832, 1248],
       "layers": ["hair_side"],
-      "note": "기준 그림 길이의 짧은 옆머리. 받으면 v1을 reference로 바꾼다"
+      "note": "기준 그림 길이의 짧은 옆머리"
     },
     {
       "file": "gemini-greet/t2_fore_left.png",
@@ -164,7 +155,7 @@
       "set": "action",
       "crop": [404, 260, 832, 1248],
       "layers": ["t2_fore_left"],
-      "note": "화면 왼쪽 아래팔과 손. 2026-12-26 받아 검사 통과(831×1248이라 832로 맞춰 쓴다), 조립할 때 art로 옮긴다"
+      "note": "화면 왼쪽 아래팔과 손"
     },
     {
       "file": "gemini-greet/t2_fore_right.png",
@@ -172,7 +163,7 @@
       "set": "action",
       "crop": [404, 260, 832, 1248],
       "layers": ["t2_fore_right"],
-      "note": "화면 오른쪽 아래팔과 손. 2026-12-26 받아 검사 통과, 조립할 때 art로 옮긴다"
+      "note": "화면 오른쪽 아래팔과 손"
     },
     {
       "file": "gemini-greet/t2_smile.png",
@@ -180,8 +171,10 @@
       "set": "action",
       "crop": [404, 260, 832, 1248],
       "layers": ["t2_eyes", "t2_mouth"],
-      "note": "눈과 입만 잘라 쓴다. 2026-12-26 받아 검사 통과, 조립할 때 art로 옮긴다"
-    },
+      "note": "눈과 입만 잘라 쓴다. T1 컷 2, 3에도 쓴다"
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-greet/t1_1.png",
       "use": "part",
