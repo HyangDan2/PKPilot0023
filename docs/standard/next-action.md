@@ -58,10 +58,10 @@ the same pixel position. Exactly five fingers on each hand.
 
 ## ④ 아트 묶음
 
-| 묶음 | 내용 | 받을 zip |
+| 묶음 | 내용 | 원화 폴더 |
 | --- | --- | --- |
-| **Transient set** | T1의 3컷. **바뀐 부위(아래팔, 손 등)만** 컷마다 받는다. 옷과 몸은 Idle 파츠를 쓴다 | `<캐릭터>-<액션>-transient.zip` |
-| **Next Action set** | T2의 파츠. 예: 두 팔, 새 손 모양, 소매, 몸통, 물건 | `<캐릭터>-<액션>-action.zip` |
+| **Transient set** | T1의 3컷. **바뀐 부위(아래팔, 손 등)만** 컷마다 받는다. 옷과 몸은 Idle 파츠를 쓴다 | `sources/<캐릭터>/gemini-<액션>/` |
+| **Next Action set** | T2의 파츠. 예: 두 팔, 새 손 모양, 소매, 몸통, 물건 | `sources/<캐릭터>/gemini-<액션>/` |
 
 - 파일 이름: `t1_1.png`, `t1_2.png`, `t1_3.png`(T1), `t2_<파츠>.png`(T2)
 - 두 묶음 모두 [표준 2](gemini-art-contract.md)의 조건을 지키고 Idle과 같은 캔버스를 쓴다.
@@ -109,7 +109,7 @@ assets/characters/<캐릭터>/
 
 T1, T2 동안 배경과 `keep`에 적은 Idle 레이어만 남고 나머지는 숨는다. `parent`는 `keep` 레이어나 같은 상태의 파츠만 쓸 수 있다. 팔을 `torso`에 달면 몸과 함께 움직인다.
 
-Idle 그림의 일부만 쓰거나 돌려서 쓸 때(예: 팔꿈치 위쪽만 남긴 위팔, 좌우를 뒤집은 소매)는 가공 스크립트로 새 파츠를 만들고, 원래 레이어는 `keep`에서 뺀다.
+Idle 그림의 일부만 쓰거나 돌려서 쓸 때(예: 팔꿈치 위쪽만 남긴 위팔, 좌우를 뒤집은 소매)는 가공 스크립트로 새 파츠를 만들고, 원래 레이어는 `keep`에서 뺀다. 예: [`build_hyangdani_greet.py`](../../scripts/characters/build_hyangdani_greet.py)
 
 ```js
 const { artwork, action, moves } = await library.load({ character: 'hyangdani' });
