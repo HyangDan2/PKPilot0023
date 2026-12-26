@@ -1,70 +1,112 @@
 {
   "format": "hd2-art/1",
   "character": "hyangdani",
-  "canvas": [1664, 2496],
+  "canvas": [
+    1664,
+    2496
+  ],
   "art": [
     {
       "file": "gemini-v1/00_fullbody_master.png",
       "use": "both",
-      "layers": ["eyes_open", "mouth"],
+      "layers": [
+        "eyes_open",
+        "mouth",
+        "hair_back"
+      ],
       "region": {
-        "eyes_open": [740, 319, 263, 209],
-        "mouth": [786, 470, 86, 60]
+        "hair_back": [
+          838,
+          530,
+          119,
+          119
+        ],
+        "eyes_open": [
+          740,
+          319,
+          263,
+          209
+        ],
+        "mouth": [
+          786,
+          470,
+          86,
+          60
+        ]
       },
-      "note": "모든 그림의 위치 기준. 뜬 눈과 입만 잘라 엔진에 쓴다"
+      "note": "모든 그림의 위치 기준. 뜬 눈, 입, 목뒤의 짧은 머리만 잘라 엔진에 쓴다"
     },
     {
       "file": "gemini-v1/01_hair_back.png",
       "use": "part",
-      "layers": ["hair_back"],
-      "note": "뒷머리"
+      "layers": [
+        "hair_back"
+      ],
+      "note": "뒷머리. 길게 그려져서 머리와 목에 가려지는 위쪽만 쓴다"
     },
     {
       "file": "gemini-v1/02_arm_left.png",
       "use": "part",
-      "layers": ["arm_left"],
+      "layers": [
+        "arm_left"
+      ],
       "note": "내린 팔"
     },
     {
       "file": "gemini-v1/03_leg_left.png",
       "use": "part",
-      "layers": ["leg_left"],
+      "layers": [
+        "leg_left"
+      ],
       "note": "화면 왼쪽 다리"
     },
     {
       "file": "gemini-v1/04_leg_right.png",
       "use": "part",
-      "layers": ["leg_right"],
+      "layers": [
+        "leg_right"
+      ],
       "note": "화면 오른쪽 다리"
     },
     {
       "file": "gemini-v1/05_torso.png",
       "use": "part",
-      "layers": ["torso"],
+      "layers": [
+        "torso"
+      ],
       "note": "몸통"
     },
     {
       "file": "gemini-v1/06_skirt.png",
       "use": "part",
-      "layers": ["skirt"],
+      "layers": [
+        "skirt"
+      ],
       "note": "치마"
     },
     {
       "file": "gemini-v1/07_arm_right.png",
       "use": "part",
-      "layers": ["arm_right"],
+      "layers": [
+        "arm_right"
+      ],
       "note": "든 팔"
     },
     {
       "file": "gemini-v1/08_head_blank.png",
       "use": "part",
-      "layers": ["head"],
+      "layers": [
+        "head"
+      ],
       "note": "민얼굴"
     },
     {
       "file": "gemini-v1/09_headphones.png",
       "use": "part",
-      "layers": ["headphone_band", "headphone_cups"],
+      "layers": [
+        "headphone_band",
+        "headphone_cups"
+      ],
       "note": "헤드폰. 밴드와 양쪽을 나눠 쓴다"
     },
     {
@@ -76,22 +118,31 @@
     {
       "file": "gemini-v1/11_eyes_closed.png",
       "use": "part",
-      "layers": ["eyes_closed"],
+      "layers": [
+        "eyes_closed"
+      ],
       "region": {
-        "eyes_closed": [740, 319, 263, 209]
+        "eyes_closed": [
+          740,
+          319,
+          263,
+          209
+        ]
       },
       "note": "전신은 위치 맞추기용이고 눈만 쓴다"
     },
     {
       "file": "gemini-v1/12_hair_side.png",
-      "use": "part",
-      "layers": ["hair_side"],
-      "note": "옆머리"
+      "use": "reference",
+      "layers": [],
+      "note": "이전 버전. 너무 길게 그려져 gemini-fix2의 그림으로 교체됨"
     },
     {
       "file": "gemini-v1/13_hair_front.png",
       "use": "part",
-      "layers": ["hair_front"],
+      "layers": [
+        "hair_front"
+      ],
       "note": "앞머리"
     },
     {
@@ -109,29 +160,232 @@
     {
       "file": "gemini-fix1/10_eyes_half.png",
       "use": "part",
-      "layers": ["eyes_half"],
+      "layers": [
+        "eyes_half"
+      ],
       "region": {
-        "eyes_half": [740, 319, 263, 209]
+        "eyes_half": [
+          740,
+          319,
+          263,
+          209
+        ]
       },
       "note": "전신은 위치 맞추기용이고 눈만 쓴다"
     },
     {
       "file": "gemini-fix1/14a_sleeve_left_cuff.png",
       "use": "part",
-      "layers": ["sleeve_left"],
+      "layers": [
+        "sleeve_left"
+      ],
       "note": "소매 윗단"
     },
     {
       "file": "gemini-fix1/14b_sleeve_left_drape.png",
       "use": "part",
-      "layers": ["sleeve_left_back"],
+      "layers": [
+        "sleeve_left_back"
+      ],
       "note": "팔 뒤로 늘어진 천"
     },
     {
       "file": "gemini-fix1/15_sleeve_right.png",
       "use": "part",
-      "layers": ["sleeve_right"],
+      "layers": [
+        "sleeve_right"
+      ],
       "note": "피부색 없는 소매"
+    },
+    {
+      "file": "gemini-greet/key_greet.png",
+      "use": "reference",
+      "set": "key",
+      "layers": [],
+      "note": "손 인사 T2의 완성 자세와 웃는 표정. 832x1248로 받음. PO 승인 2026-12-26"
+    },
+    {
+      "file": "gemini-fix2/12_hair_side.png",
+      "use": "part",
+      "set": "idle",
+      "crop": [
+        404,
+        60,
+        832,
+        1248
+      ],
+      "layers": [
+        "hair_side"
+      ],
+      "note": "기준 그림 길이의 짧은 옆머리"
+    },
+    {
+      "file": "gemini-greet/t2_fore_left.png",
+      "use": "part",
+      "set": "action",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t2_fore_left"
+      ],
+      "note": "화면 왼쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t2_fore_right.png",
+      "use": "part",
+      "set": "action",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t2_fore_right"
+      ],
+      "note": "화면 오른쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t2_smile.png",
+      "use": "part",
+      "set": "action",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t2_eyes",
+        "t2_mouth"
+      ],
+      "note": "눈과 입만 잘라 쓴다. T1 컷 3~6에도 쓴다"
+    },
+    {
+      "file": "gemini-greet/t1_1.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_1"
+      ],
+      "note": "T1 컷1의 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t1_3.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_3"
+      ],
+      "note": "T1 컷3의 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t1_5.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_5"
+      ],
+      "note": "T1 컷5의 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t1_2.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_2"
+      ],
+      "note": "T1 컷2의 두 아래팔과 손 (중간 컷)"
+    },
+    {
+      "file": "gemini-greet/t1_4.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_4"
+      ],
+      "note": "T1 컷4의 두 아래팔과 손 (중간 컷)"
+    },
+    {
+      "file": "gemini-greet/t1_6.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [
+        404,
+        260,
+        832,
+        1248
+      ],
+      "layers": [
+        "t1_6"
+      ],
+      "note": "T1 컷6의 두 아래팔과 손 (중간 컷)"
+    },
+    {
+      "file": "gemini-greet/t1_chiffon.png",
+      "use": "part",
+      "set": "transient",
+      "layers": [
+        "t1_1_chiffon",
+        "t1_2_chiffon",
+        "t1_3_chiffon"
+      ],
+      "region": {
+        "t1_1_chiffon": [
+          0,
+          0,
+          780,
+          1450
+        ],
+        "t1_2_chiffon": [
+          780,
+          0,
+          700,
+          1450
+        ],
+        "t1_3_chiffon": [
+          1480,
+          0,
+          900,
+          1450
+        ]
+      },
+      "note": "화면 오른쪽 아래팔의 쉬폰이 손목에서 팔꿈치로 내려가는 세 컷. t1_1~t1_3의 fore_r에 입힌다"
     }
-  ]
+  ],
+  "pending": []
 }

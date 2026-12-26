@@ -1,7 +1,7 @@
 import { ArtworkError, type Artwork, type LayerDef, type Manifest, type Articulation } from './artwork';
 import { makeHairSpring, secondaryFlags, type secondaryMode } from './secondary';
 import { jointIndices } from './refine-mesh';
-import { makePoser, type Action } from './action';
+import { makePoser, stateAt, type Action, type ActionState } from './action';
 
 type Layer = {
   def: LayerDef;
@@ -18,9 +18,14 @@ const pair = (values: readonly number[]) => `vec${values.length}(${values.map(li
 
 type Trial = 'head' | 'arm' | 'both';
 type Flags = ReturnType<typeof secondaryFlags>;
+/** T0 is the idle loop. T1R is T1', the way back. */
+export type SceneState = 'T0' | ActionState;
+
 type SceneOptions = {
   gesture: boolean; expressive: boolean; trial?: Trial; range?: number;
   secondary?: ReturnType<typeof secondaryMode>; spring?: string; action?: Action;
+  /** Actions with their own states, which start from and return to a looping action. */
+  moves?: Action[];
 };
 
 function jointSource(manifest: Manifest, mode?: Trial): string {
@@ -331,6 +336,12 @@ export class IdleScene {
 
   /** Seconds into the loaded action, or null while idling. */
   actionTime: number | null = null;
+  /** The action whose states replace the idle loop for now, and its time. Null in T0. */
+  move: { action: Action; time: number } | null = null;
+  /** The action just returned from. Hair and cloth still trail its motion as the loop starts over. */
+  private left: Action | null = null;
+  /** Called when the state changes. T0 is the idle loop. */
+  onState?: (state: SceneState, action: string) => void;
   private readonly poser?: ReturnType<typeof makePoser>;
 
   onFrame?: (t: number) => void;
@@ -343,8 +354,9 @@ export class IdleScene {
   private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, manifest: Manifest,
     private readonly raisedArm: boolean, private readonly expressive: boolean,
     private readonly trial?: Trial, private readonly trialRange = 0,
-    private readonly secondary?: Flags, preset?: string, readonly action?: Action) {
-    if (action) this.poser = makePoser(action, manifest);
+    private readonly secondary?: Flags, preset?: string, readonly action?: Action, readonly moves: Action[] = []) {
+    if (moves.length && !action?.def.loop) throw new ArtworkError('actions with states need a looping idle');
+    if (action) this.poser = makePoser(action, manifest, moves);
     this.manifest = manifest;
     this.canvas = canvas;
     this.gl = gl;
@@ -421,8 +433,8 @@ export class IdleScene {
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('webgl2-unavailable');
-    const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive, mode, range, flags, preset, options.action);
-    scene.load(options.action ? new Map([...artwork.images, ...options.action.images]) : artwork.images);
+    const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive, mode, range, flags, preset, options.action, options.moves);
+    scene.load(options.action ? new Map([artwork, options.action, ...options.moves ?? []].flatMap(({ images }) => [...images])) : artwork.images);
     return scene;
   }
 
@@ -447,7 +459,7 @@ export class IdleScene {
     const gesture = manifest.rig.gesture;
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
-    for (const def of [...manifest.layers, ...this.action?.layers ?? []]) {
+    for (const def of [...manifest.layers, ...this.action?.layers ?? [], ...this.moves.flatMap(move => move.layers)]) {
       // every layer that carries `states` (eyes now, mouth/expressions later) is one
       // rect with a texture per state, so the swap never moves the part
       const repair = this.trial === 'arm' || this.trial === 'both'
@@ -588,7 +600,14 @@ export class IdleScene {
     const paths = (skeleton?.bones ?? []).map(({ layer, path }) =>
       ({ layer, points: path.map(name => skeleton!.joints[name]) }));
     // Action parts: a joint at each pivot, joined to the parent part's pivot.
-    const parts = this.action?.def.parts ?? [];
+    const drawn = new Set<string>();
+    for (const own of [this.action, ...this.moves].map(action => action?.def.skeleton)) {
+      for (const { layer, path } of own?.bones ?? []) {
+        drawn.add(layer);
+        paths.push({ layer, points: path.map(name => own!.joints[name]) });
+      }
+    }
+    const parts = [this.action, ...this.moves].flatMap(action => action?.def.parts ?? []).filter(part => !drawn.has(part.name));
     for (const part of parts) {
       paths.push({ layer: part.name, points: [part.pivot] });
       const parent = parts.find(other => other.name === part.parent);
@@ -605,7 +624,8 @@ export class IdleScene {
 
   /** Parts that can move, back to front. */
   get parts(): string[] {
-    return this.layers.map(layer => layer.def)
+    const moving = new Set(this.moves.flatMap(move => move.layers.map(def => def.name)));
+    return this.layers.map(layer => layer.def).filter(({ name }) => !moving.has(name))
       .filter(({ name, motion }) => motion.breath || motion.hair || this.action?.layers.some(part => part.name === name))
       .map(({ name }) => name);
   }
@@ -659,11 +679,11 @@ export class IdleScene {
     gl.uniform1f(this.loc.uHair!, this.hair);
     gl.uniform1f(this.loc.uOpacity!, this.opacity);
 
-    const pose = this.actionTime === null ? undefined : this.poser?.(this.actionTime);
+    const pose = this.actionTime === null ? undefined : this.poser?.(this.actionTime, this.move);
     const eyeState = pose && pose.eyes !== 'auto' ? pose.eyes : this.eyeState;
-    const partNames = new Set(this.action?.layers.map(def => def.name));
+    const partNames = new Set([this.action, ...this.moves].flatMap(action => action?.layers.map(def => def.name) ?? []));
     const layers = pose
-      ? [...this.layers].sort((a, b) => pose.poses.get(a.def.name)!.z - pose.poses.get(b.def.name)!.z)
+      ? this.layers.filter(layer => pose.poses.has(layer.def.name)).sort((a, b) => pose.poses.get(a.def.name)!.z - pose.poses.get(b.def.name)!.z)
       : this.layers.filter(layer => !partNames.has(layer.def.name));
     if (this.action) {
       // Action parts may wait outside the picture.
@@ -768,6 +788,8 @@ export class IdleScene {
       this.bones ??= this.buildBones();
       const still = layers.find(layer => !layer.def.motion.breath && !layer.def.motion.hair);
       if (still && place(still)) {
+        // The shade covers the stage, whatever an action does to the layer it borrows its settings from.
+        if (this.action) gl.uniform4f(this.loc.uPose!, 1, 0, 0, 0);
         gl.uniform1f(this.loc.uOpacity!, 0.45);
         paint(this.shade!.vao, this.shade!.count, this.shade!.colour);
       }
@@ -784,7 +806,7 @@ export class IdleScene {
 
   private setPuppet(def: LayerDef, pose?: ReturnType<ReturnType<typeof makePoser>>): void {
     const gl = this.gl;
-    const { joints } = this.manifest.rig.puppet!;
+    const joints = { ...this.manifest.rig.puppet!.joints, ...this.action?.def.joints, ...this.move?.action.def.joints };
     const at = [0, 0, 0, 0, 0, 0, 0, 0], bend = [0, 1, 0, 1];
     (def.joints ?? []).forEach((name, i) => {
       const { pivot, toward: [x, y], soft } = joints[name], length = Math.hypot(x, y);
@@ -806,12 +828,19 @@ export class IdleScene {
   private trail(name: string, delay: number): number {
     if (this.actionTime === null || !this.poser) return 0;
     const { duration, loop } = this.action!.def;
-    const angle = (time: number) => {
-      const { a, b } = this.poser!(loop ? (time + duration) % duration : Math.max(0, time)).poses.get(name)!;
+    const { move, left } = this;
+    const angle = (ago: number) => {
+      const time = this.actionTime! - ago;
+      if (!move && left && time < 0) {
+        const { a, b } = this.poser!(0, { action: left, time: left.def.duration + time }).poses.get(name)!;
+        return Math.atan2(b, a) * 180 / Math.PI;
+      }
+      const { a, b } = this.poser!(loop ? (time + duration) % duration : Math.max(0, time),
+        move && { action: move.action, time: move.time - ago }).poses.get(name)!;
       return Math.atan2(b, a) * 180 / Math.PI;
     };
-    const past = [0.4, 0.7, 1].map(part => angle(this.actionTime! - delay * part));
-    return angle(this.actionTime) - past.reduce((sum, value) => sum + value, 0) / past.length;
+    const past = [0.4, 0.7, 1].map(part => angle(delay * part));
+    return angle(0) - past.reduce((sum, value) => sum + value, 0) / past.length;
   }
 
   start(): void {
@@ -829,7 +858,21 @@ export class IdleScene {
         if (this.action && this.actionTime !== null) {
           const { duration, loop } = this.action.def;
           this.actionTime += dt;
-          if (this.actionTime >= duration) this.actionTime = loop ? this.actionTime % duration : null;
+          if (this.actionTime >= duration) {
+            this.actionTime = loop ? this.actionTime % duration : null;
+            this.left = null;
+          }
+          if (this.move) {
+            const { def } = this.move.action, before = this.state;
+            this.move.time += dt;
+            if (this.move.time >= def.duration) {
+              // T1' was drawn to meet the idle loop's first pose, so the loop starts over.
+              this.actionTime = this.move.time - def.duration;
+              this.left = this.move.action;
+              this.move = null;
+            }
+            if (this.state !== before) this.onState?.(this.state, def.id);
+          }
         }
       }
       this.onFrame?.(this.time);
@@ -842,6 +885,21 @@ export class IdleScene {
       }
     };
     this.raf = requestAnimationFrame(loop);
+  }
+
+  /** T0 while idling, else the state of the action being played. */
+  get state(): SceneState {
+    return this.move ? stateAt(this.move.action.def, this.move.time)?.state ?? 'T0' : 'T0';
+  }
+
+  /** Leaves T0 for an action. False while another action has not returned to T0. */
+  play(id: string): boolean {
+    const action = this.moves.find(move => move.def.id === id);
+    if (!action) throw new ArtworkError(`unknown action ${id}`);
+    if (this.state !== 'T0' || this.actionTime === null) return false;
+    this.move = { action, time: 0 };
+    this.onState?.('T1', id);
+    return true;
   }
 
   stop(): void {

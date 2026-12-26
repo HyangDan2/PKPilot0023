@@ -5,6 +5,9 @@
   "motions": [
     "idle"
   ],
+  "actions": [
+    "greet"
+  ],
   "defaultMotion": "idle",
   "views": {
     "full": [
