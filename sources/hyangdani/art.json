@@ -654,6 +654,29 @@
         832,
         1248
       ]
+    },
+    {
+      "file": "gemini-fall/up/ref_up_hands.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "치마 앞에 포갠 두 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/up/up_hands.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_hands"
+      ],
+      "note": "치마 앞에 포갠 두 아래팔과 손 소매 아래에서 위팔 쪽을 잘라 쓴다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
     }
   ],
   "pending": [
@@ -726,16 +749,6 @@
         "up_low_2"
       ],
       "note": "반쯤 일어서기. 치마와 두 다리"
-    },
-    {
-      "file": "gemini-fall/up/up_hands.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/up",
-      "layers": [
-        "up_hands"
-      ],
-      "note": "치마 앞에 포갠 두 아래팔과 손"
     }
   ]
 }
