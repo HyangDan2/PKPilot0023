@@ -14,6 +14,19 @@
       "note": "**지금 Idle의 기준 그림(키 이미지).** 의뢰에는 이 그림을 붙인다. 가공 스크립트가 엔진 파츠로 만든다 (PO 2026-12-26)"
     },
     {
+      "file": "key_fall.png",
+      "use": "reference",
+      "set": "key",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당의 키 이미지. key_fall_v2의 다리, 구두, 닦는 팔, 얼굴에 Idle의 몸통, 치마, 왼팔, 소매를 얹었다. PO 확인 대기 (2026-12-26)"
+    },
+    {
       "file": "gemini-v1/00_fullbody_master.png",
       "use": "both",
       "layers": [
@@ -377,7 +390,6 @@
     {
       "file": "gemini-fall/key_fall.png",
       "use": "reference",
-      "set": "key",
       "layers": [],
       "crop": [
         205,
@@ -385,7 +397,19 @@
         1260,
         1890
       ],
-      "note": "꽈당 동작의 키 이미지. 바닥에 앉아 손등으로 눈물을 닦는 전신. 자세, 치마 모양, 우는 표정의 기준. crop은 Idle 캔버스에서의 위치(아래로 넘침). PO 확인 대기 (2026-12-26)"
+      "note": "PO 반려 2026-12-26: 치마가 길어지고 장식이 바뀜, 상체가 높아 다리가 짧아 보임. key_fall_v2.png로 다시 의뢰"
+    },
+    {
+      "file": "gemini-fall/key_fall_v2.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지 두 번째 의뢰. 다리, 구두, 닦는 팔, 우는 얼굴만 쓴다. 치마는 반바지처럼 바뀌어 쓰지 않는다"
     }
   ],
   "pending": []
