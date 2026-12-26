@@ -164,7 +164,7 @@
       "set": "action",
       "crop": [404, 260, 832, 1248],
       "layers": ["t2_fore_left"],
-      "note": "화면 왼쪽 아래팔과 손"
+      "note": "화면 왼쪽 아래팔과 손. 2026-12-26 받아 검사 통과(831×1248이라 832로 맞춰 쓴다), 조립할 때 art로 옮긴다"
     },
     {
       "file": "gemini-greet/t2_fore_right.png",
