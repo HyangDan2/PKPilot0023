@@ -464,9 +464,7 @@
       ],
       "note": "꽈당 키 이미지 여섯 번째. 허벅지, 무릎, 치마, 구두, 왼손만 쓴다. 얼굴이 웃는 표정으로 바뀌어 상체는 쓰지 않는다",
       "set": "fall"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-fall/sit/sit_leg_front.png",
       "use": "part",
@@ -475,7 +473,13 @@
       "layers": [
         "sit_leg_front"
       ],
-      "note": "앞쪽 다리. 허벅지, 무릎, 종아리, 구두"
+      "note": "앞쪽 다리. 허벅지, 무릎, 종아리, 구두",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
     },
     {
       "file": "gemini-fall/sit/sit_leg_back.png",
@@ -485,8 +489,16 @@
       "layers": [
         "sit_leg_back"
       ],
-      "note": "뒤쪽 다리. 허벅지, 무릎, 종아리, 구두"
-    },
+      "note": "뒤쪽 다리. 허벅지, 무릎, 종아리, 구두 허벅지가 허리보다 위까지 그려져 있어 조립할 때 잘라 낸다. 첫 그림은 앞쪽 구두와 섞여 쓰지 않음(work/fall/rejected).",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/sit/sit_skirt.png",
       "use": "part",
