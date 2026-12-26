@@ -496,9 +496,7 @@
         1400,
         2100
       ]
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-fall/sit/sit_skirt.png",
       "use": "part",
@@ -507,8 +505,16 @@
       "layers": [
         "sit_skirt"
       ],
-      "note": "앉은 치마, 허리띠, 체인"
-    },
+      "note": "앉은 치마, 허리띠, 체인 조립: 뒤쪽 구두 굽은 프릴 앞에 온다. 치마 밖으로 나온 뒤쪽 허벅지 윗부분은 가린다.",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/sit/sit_arm_wipe.png",
       "use": "part",
