@@ -762,9 +762,14 @@
         1664,
         2496
       ]
-    }
-  ],
-  "pending": [
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_4.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "착지 순간 부푼 치마를 정한 그림. 앉은 그림의 다리 위에 치마만 새로 그렸다."
+    },
     {
       "file": "gemini-fall/down/down_low_4.png",
       "use": "part",
@@ -773,8 +778,16 @@
       "layers": [
         "down_low_4"
       ],
-      "note": "컷4 폭. 치마와 두 다리"
-    },
+      "note": "컷4 폭. 치마와 두 다리 앉은 그림의 다리 위에 부푼 치마. 벨트 선을 따라 잘랐고 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다.",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/up/up_low_1.png",
       "use": "part",
