@@ -1,0 +1,1012 @@
+{
+  "format": "pkp-action/1",
+  "id": "greet",
+  "characterId": "hyangdani",
+  "label": "손 인사",
+  "description": "두 손을 가슴 앞에서 흔들며 활짝 웃는 인사",
+  "duration": 1.4,
+  "states": {
+    "T1": 0.2,
+    "T2": 1,
+    "T1R": 0.2
+  },
+  "keep": [
+    "shadow",
+    "leg_left",
+    "leg_right",
+    "torso",
+    "skirt",
+    "headphone_band",
+    "headphone_cups",
+    "head",
+    "hair_back",
+    "hair_side",
+    "hair_front"
+  ],
+  "joints": {
+    "greet_wrist_left": {
+      "pivot": [
+        708,
+        780
+      ],
+      "toward": [
+        30,
+        -110
+      ],
+      "soft": 30,
+      "limit": 15
+    },
+    "greet_wrist_right": {
+      "pivot": [
+        966,
+        790
+      ],
+      "toward": [
+        -20,
+        -110
+      ],
+      "soft": 30,
+      "limit": 15
+    }
+  },
+  "parts": [
+    {
+      "name": "t1_1_drape_r",
+      "src": "images/t1_1_drape_r.png",
+      "rect": [
+        983,
+        838,
+        293,
+        475
+      ],
+      "z": 4.5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_upper_r",
+      "src": "images/t1_1_upper_r.png",
+      "rect": [
+        927,
+        640,
+        177,
+        462
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_cuff_r",
+      "src": "images/t1_1_cuff_r.png",
+      "rect": [
+        953,
+        810,
+        221,
+        206
+      ],
+      "z": 5.8,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_fore_r",
+      "src": "images/t1_1_fore_r.png",
+      "rect": [
+        1013,
+        665,
+        183,
+        441
+      ],
+      "z": 5.4,
+      "pivot": [
+        1082,
+        975
+      ],
+      "parent": "t1_1_upper_r",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_drape_l",
+      "src": "images/t1_1_drape_l.png",
+      "rect": [
+        399,
+        822,
+        275,
+        482
+      ],
+      "z": 10.5,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_upper_l",
+      "src": "images/t1_1_upper_l.png",
+      "rect": [
+        455,
+        585,
+        244,
+        762
+      ],
+      "z": 11,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_cuff_l",
+      "src": "images/t1_1_cuff_l.png",
+      "rect": [
+        483,
+        797,
+        227,
+        200
+      ],
+      "z": 11.8,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_fore_l",
+      "src": "images/t1_1_fore_l.png",
+      "rect": [
+        437,
+        954,
+        207,
+        511
+      ],
+      "z": 11.4,
+      "pivot": [
+        588,
+        968
+      ],
+      "parent": "t1_1_upper_l",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_eyes",
+      "src": "images/t1_1_eyes.png",
+      "rect": [
+        740,
+        319,
+        263,
+        209
+      ],
+      "z": 14,
+      "pivot": [
+        870,
+        440
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_1_mouth",
+      "src": "images/t1_1_mouth.png",
+      "rect": [
+        786,
+        470,
+        86,
+        60
+      ],
+      "z": 15,
+      "pivot": [
+        838,
+        500
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 1
+    },
+    {
+      "name": "t1_2_drape_r",
+      "src": "images/t1_2_drape_r.png",
+      "rect": [
+        995,
+        832,
+        311,
+        471
+      ],
+      "z": 4.5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_upper_r",
+      "src": "images/t1_2_upper_r.png",
+      "rect": [
+        923,
+        643,
+        183,
+        387
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_cuff_r",
+      "src": "images/t1_2_cuff_r.png",
+      "rect": [
+        973,
+        803,
+        216,
+        211
+      ],
+      "z": 5.8,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_fore_r",
+      "src": "images/t1_2_fore_r.png",
+      "rect": [
+        887,
+        663,
+        224,
+        371
+      ],
+      "z": 30,
+      "pivot": [
+        1082,
+        975
+      ],
+      "parent": "t1_2_upper_r",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_drape_l",
+      "src": "images/t1_2_drape_l.png",
+      "rect": [
+        404,
+        823,
+        272,
+        482
+      ],
+      "z": 10.5,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_upper_l",
+      "src": "images/t1_2_upper_l.png",
+      "rect": [
+        554,
+        585,
+        145,
+        508
+      ],
+      "z": 11,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_cuff_l",
+      "src": "images/t1_2_cuff_l.png",
+      "rect": [
+        485,
+        798,
+        227,
+        199
+      ],
+      "z": 11.8,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_fore_l",
+      "src": "images/t1_2_fore_l.png",
+      "rect": [
+        551,
+        930,
+        238,
+        226
+      ],
+      "z": 11.4,
+      "pivot": [
+        588,
+        968
+      ],
+      "parent": "t1_2_upper_l",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_eyes",
+      "src": "images/t1_2_eyes.png",
+      "rect": [
+        736,
+        319,
+        267,
+        209
+      ],
+      "z": 14,
+      "pivot": [
+        870,
+        440
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_2_mouth",
+      "src": "images/t1_2_mouth.png",
+      "rect": [
+        783,
+        454,
+        115,
+        108
+      ],
+      "z": 15,
+      "pivot": [
+        838,
+        500
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 2
+    },
+    {
+      "name": "t1_3_drape_r",
+      "src": "images/t1_3_drape_r.png",
+      "rect": [
+        1001,
+        829,
+        320,
+        468
+      ],
+      "z": 4.5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_upper_r",
+      "src": "images/t1_3_upper_r.png",
+      "rect": [
+        921,
+        643,
+        181,
+        368
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_cuff_r",
+      "src": "images/t1_3_cuff_r.png",
+      "rect": [
+        983,
+        799,
+        213,
+        213
+      ],
+      "z": 5.8,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_fore_r",
+      "src": "images/t1_3_fore_r.png",
+      "rect": [
+        858,
+        654,
+        248,
+        360
+      ],
+      "z": 30,
+      "pivot": [
+        1082,
+        975
+      ],
+      "parent": "t1_3_upper_r",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_drape_l",
+      "src": "images/t1_3_drape_l.png",
+      "rect": [
+        412,
+        824,
+        267,
+        483
+      ],
+      "z": 10.5,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_upper_l",
+      "src": "images/t1_3_upper_l.png",
+      "rect": [
+        567,
+        586,
+        131,
+        425
+      ],
+      "z": 11,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_cuff_l",
+      "src": "images/t1_3_cuff_l.png",
+      "rect": [
+        490,
+        800,
+        228,
+        197
+      ],
+      "z": 11.8,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_fore_l",
+      "src": "images/t1_3_fore_l.png",
+      "rect": [
+        564,
+        655,
+        250,
+        359
+      ],
+      "z": 30,
+      "pivot": [
+        588,
+        968
+      ],
+      "parent": "t1_3_upper_l",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_eyes",
+      "src": "images/t1_3_eyes.png",
+      "rect": [
+        736,
+        319,
+        267,
+        209
+      ],
+      "z": 14,
+      "pivot": [
+        870,
+        440
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t1_3_mouth",
+      "src": "images/t1_3_mouth.png",
+      "rect": [
+        783,
+        454,
+        115,
+        108
+      ],
+      "z": 15,
+      "pivot": [
+        838,
+        500
+      ],
+      "parent": "head",
+      "state": "T1",
+      "breath": 1,
+      "cut": 3
+    },
+    {
+      "name": "t2_drape_r",
+      "src": "images/t2_drape_r.png",
+      "rect": [
+        1001,
+        829,
+        320,
+        468
+      ],
+      "z": 4.5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1,
+      "flow": {
+        "y": [
+          900,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "t2_upper_r",
+      "src": "images/t2_upper_r.png",
+      "rect": [
+        921,
+        644,
+        191,
+        402
+      ],
+      "z": 5,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1
+    },
+    {
+      "name": "t2_cuff_r",
+      "src": "images/t2_cuff_r.png",
+      "rect": [
+        983,
+        799,
+        213,
+        213
+      ],
+      "z": 5.8,
+      "pivot": [
+        985,
+        700
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1
+    },
+    {
+      "name": "t2_fore_right",
+      "src": "images/t2_fore_right.png",
+      "rect": [
+        917,
+        559,
+        200,
+        491
+      ],
+      "z": 30,
+      "pivot": [
+        1082,
+        975
+      ],
+      "parent": "t2_upper_r",
+      "state": "T2",
+      "breath": 1,
+      "joints": [
+        "greet_wrist_right"
+      ]
+    },
+    {
+      "name": "t2_drape_l",
+      "src": "images/t2_drape_l.png",
+      "rect": [
+        412,
+        824,
+        267,
+        483
+      ],
+      "z": 10.5,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1,
+      "flow": {
+        "y": [
+          900,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
+      "name": "t2_upper_l",
+      "src": "images/t2_upper_l.png",
+      "rect": [
+        562,
+        586,
+        136,
+        459
+      ],
+      "z": 11,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1
+    },
+    {
+      "name": "t2_cuff_l",
+      "src": "images/t2_cuff_l.png",
+      "rect": [
+        490,
+        800,
+        228,
+        197
+      ],
+      "z": 11.8,
+      "pivot": [
+        657,
+        665
+      ],
+      "parent": "torso",
+      "state": "T2",
+      "breath": 1
+    },
+    {
+      "name": "t2_fore_left",
+      "src": "images/t2_fore_left.png",
+      "rect": [
+        555,
+        548,
+        253,
+        501
+      ],
+      "z": 30,
+      "pivot": [
+        588,
+        968
+      ],
+      "parent": "t2_upper_l",
+      "state": "T2",
+      "breath": 1,
+      "joints": [
+        "greet_wrist_left"
+      ]
+    },
+    {
+      "name": "t2_eyes",
+      "src": "images/t2_eyes.png",
+      "rect": [
+        736,
+        319,
+        267,
+        209
+      ],
+      "z": 14,
+      "pivot": [
+        870,
+        440
+      ],
+      "parent": "head",
+      "state": "T2",
+      "breath": 1
+    },
+    {
+      "name": "t2_mouth",
+      "src": "images/t2_mouth.png",
+      "rect": [
+        783,
+        454,
+        115,
+        108
+      ],
+      "z": 15,
+      "pivot": [
+        838,
+        500
+      ],
+      "parent": "head",
+      "state": "T2",
+      "breath": 1
+    }
+  ],
+  "tracks": {
+    "t2_fore_left.rotate": [
+      [
+        0,
+        0
+      ],
+      [
+        0.17,
+        -4
+      ],
+      [
+        0.34,
+        4
+      ],
+      [
+        0.51,
+        -4
+      ],
+      [
+        0.68,
+        4
+      ],
+      [
+        0.85,
+        -2.8
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "t2_fore_right.rotate": [
+      [
+        0,
+        0
+      ],
+      [
+        0.17,
+        4
+      ],
+      [
+        0.34,
+        -4
+      ],
+      [
+        0.51,
+        4
+      ],
+      [
+        0.68,
+        -4
+      ],
+      [
+        0.85,
+        2.8
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "joint.greet_wrist_left": [
+      [
+        0,
+        0
+      ],
+      [
+        0.2,
+        -12
+      ],
+      [
+        0.37,
+        12
+      ],
+      [
+        0.54,
+        -12
+      ],
+      [
+        0.71,
+        12
+      ],
+      [
+        0.88,
+        -8.399999999999999
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "joint.greet_wrist_right": [
+      [
+        0,
+        0
+      ],
+      [
+        0.2,
+        12
+      ],
+      [
+        0.37,
+        -12
+      ],
+      [
+        0.54,
+        12
+      ],
+      [
+        0.71,
+        -12
+      ],
+      [
+        0.88,
+        8.399999999999999
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "torso.rotate": [
+      [
+        0,
+        0
+      ],
+      [
+        0.5,
+        2
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "torso.y": [
+      [
+        0,
+        0
+      ],
+      [
+        0.16,
+        6
+      ],
+      [
+        0.5,
+        -10
+      ],
+      [
+        0.72,
+        4
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "head.rotate": [
+      [
+        0,
+        0
+      ],
+      [
+        0.45,
+        4
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  }
+}

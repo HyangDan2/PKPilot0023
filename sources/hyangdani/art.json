@@ -180,9 +180,7 @@
       "crop": [404, 260, 832, 1248],
       "layers": ["t1_1"],
       "note": "T1 컷1의 두 아래팔과 손"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-greet/t1_2.png",
       "use": "part",
@@ -199,5 +197,6 @@
       "layers": ["t1_3"],
       "note": "T1 컷3의 두 아래팔과 손"
     }
-  ]
+  ],
+  "pending": []
 }

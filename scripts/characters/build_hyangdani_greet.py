@@ -23,6 +23,9 @@ ELBOW = {'left': (588, 968), 'right': (1082, 975)}
 # Turn of the upper arm and of the sleeve, in degrees, for each still of T1 and for T2.
 TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -6)}, 't1_2': {'left': (1, 1), 'right': (-7, -10)},
         't1_3': {'left': (0, 0), 'right': (-9, -12)}, 't2': {'left': (0, 0), 'right': (-10, -12)}}
+# Small corrections of a drawn forearm that missed the approved pose: turn about the elbow, size, move.
+FIT = {'t1_2': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
+       't1_3': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))}}
 DRAPE = {'y': [900, 1305], 'amplitude': 7, 'period': 4.2, 'phase': 0, 'ripple': [0.004, 0.006], 'lag': 5, 'delay': 0.5}
 
 parts = []
@@ -66,6 +69,15 @@ def forearms(name):
     return found
 
 
+def fit(image, side, degrees, size, move):
+    x, y = ELBOW[side]
+    image = turn(image, (x, y), degrees)
+    small = image.resize((round(W * size), round(H * size)), Image.LANCZOS)
+    full = Image.new('RGBA', (W, H))
+    full.paste(small, (round(x * (1 - size) + move[0]), round(y * (1 - size) + move[1])))
+    return full
+
+
 def upper(side, degrees, fore):
     """The idle arm down to where the forearm takes over, so no stump shows beside the elbow."""
     arm = idle(f'arm_{side}')
@@ -99,7 +111,7 @@ def add(name, image, z, pivot, state, parent, **extra):
 
 def arms(prefix, fore, state, **extra):
     z = {name: layer['z'] for name, layer in IDLE_LAYERS.items()}
-    hang = prefix == 't1_1'     # still close to idle, so the sleeve lies over the forearm
+    hang = {'t1_1': ('left', 'right'), 't1_2': ('left',)}.get(prefix, ())     # low arm: the sleeve lies over the elbow
     flow = {'flow': DRAPE} if state == 'T2' else {}
     for side, base in (('right', z['arm_right']), ('left', z['arm_left'])):
         arm, cloth = TURN[prefix][side]
@@ -109,7 +121,7 @@ def arms(prefix, fore, state, **extra):
         add(f'{prefix}_cuff_{s}', sleeve('sleeve_left', side, cloth), base + 0.8, c, state, 'torso', **extra)
         wrist = {'joints': [f'greet_wrist_{side}']} if state == 'T2' else {}
         name = f't2_fore_{side}' if state == 'T2' else f'{prefix}_fore_{s}'
-        add(name, fore[side], base + 0.4 if hang else 30, ELBOW[side], state, f'{prefix}_upper_{s}', **wrist, **extra)
+        add(name, fore[side], base + 0.4 if side in hang else 30, ELBOW[side], state, f'{prefix}_upper_{s}', **wrist, **extra)
 
 
 def face(prefix, state, eyes, mouth, **extra):
@@ -145,7 +157,10 @@ if __name__ == '__main__':
         old.unlink()
     happy = smile()
     for cut in (1, 2, 3):
-        arms(f't1_{cut}', forearms(f't1_{cut}'), 'T1', cut=cut)
+        fore = forearms(f't1_{cut}')
+        for side, how in FIT.get(f't1_{cut}', {}).items():
+            fore[side] = fit(fore[side], side, *how)
+        arms(f't1_{cut}', fore, 'T1', cut=cut)
         face(f't1_{cut}', 'T1', *((idle('eyes', 'images/eyes_half.png'), idle('mouth')) if cut == 1 else happy), cut=cut)
     arms('t2', {'left': forearms('t2_fore_left')['left'], 'right': forearms('t2_fore_right')['right']}, 'T2')
     face('t2', 'T2', *happy)
