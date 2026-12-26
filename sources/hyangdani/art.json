@@ -567,9 +567,14 @@
         1400,
         2100
       ]
-    }
-  ],
-  "pending": [
+    },
+    {
+      "file": "gemini-fall/sit/ref_sit_floor.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "바닥을 짚는 팔의 자세를 정한 그림. 팔은 여기서 떼어 따로 받는다."
+    },
     {
       "file": "gemini-fall/sit/sit_arm_floor.png",
       "use": "part",
@@ -578,8 +583,16 @@
       "layers": [
         "sit_arm_floor"
       ],
-      "note": "바닥을 짚는 아래팔과 손"
-    },
+      "note": "바닥을 짚는 아래팔과 손 조립: 치마 뒤에 둔다. 소매 위쪽(위팔)은 잘라 낸다.",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/down/down_low_2.png",
       "use": "part",
