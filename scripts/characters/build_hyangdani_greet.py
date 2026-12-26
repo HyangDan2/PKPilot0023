@@ -21,12 +21,12 @@ IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.js
 SHOULDER = {'left': (657, 665), 'right': (985, 700)}
 ELBOW = {'left': (588, 968), 'right': (1082, 975)}
 # Turn of the upper arm and of the sleeve, in degrees, for each still of T1 and for T2.
-# The right sleeve turns less than its arm and slides in, or it stands off the body like a loose piece (PO 2026-12-26).
-TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -2)}, 't1_2': {'left': (1.2, 1.2), 'right': (-4.5, -2.7)},
-        't1_3': {'left': (1, 1), 'right': (-7, -3.3)}, 't1_4': {'left': (0.5, 0.5), 'right': (-8, -3.7)},
-        't1_5': {'left': (0, 0), 'right': (-9, -4)}, 't1_6': {'left': (0, 0), 'right': (-9.5, -4)},
-        't2': {'left': (0, 0), 'right': (-10, -4)}}
-SLIDE = {'left': {}, 'right': {'t1_1': -5, 't1_2': -8, 't1_3': -12, 't1_4': -12, 't1_5': -12, 't1_6': -12, 't2': -12}}
+# The right sleeve slides in toward the body and its arm follows, or it stands off the body like a loose piece (PO 2026-12-26).
+TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -1)}, 't1_2': {'left': (1.2, 1.2), 'right': (-3, -1.3)},
+        't1_3': {'left': (1, 1), 'right': (-4, -1.7)}, 't1_4': {'left': (0.5, 0.5), 'right': (-4, -1.8)},
+        't1_5': {'left': (0, 0), 'right': (-4, -2)}, 't1_6': {'left': (0, 0), 'right': (-4, -2)},
+        't2': {'left': (0, 0), 'right': (-4, -2)}}
+SLIDE = {'left': {}, 'right': {'t1_1': -11, 't1_2': -20, 't1_3': -28, 't1_4': -28, 't1_5': -28, 't1_6': -28, 't2': -28}}
 CUTS = 6
 # Bits of the upper arm that were drawn onto a folded forearm. They belong inside the sleeve, not in front of it.
 INSIDE = {('t1_2', 'right'): [(1056, 914), (1040, 942), (1031, 965), (1029, 985), (1033, 1008), (1041, 1030), (1055, 1080), (990, 1080), (990, 890), (1056, 890)],
