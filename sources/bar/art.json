@@ -1,0 +1,48 @@
+{
+  "format": "hd2-art/1",
+  "background": "bar",
+  "canvas": [
+    1086,
+    1448
+  ],
+  "art": [
+    {
+      "file": "gemini-bar/bar_empty_lower_v1.png",
+      "use": "reference",
+      "layers": [],
+      "note": "첫 결과. 위치와 그림은 맞지만 워터마크가 쓸 바닥과 겹쳐 엔진에 쓰지 않는다"
+    },
+    {
+      "file": "gemini-bar/bar_empty_lower.png",
+      "use": "part",
+      "layers": [
+        "background"
+      ],
+      "crop": [
+        0,
+        824,
+        1086,
+        724
+      ],
+      "region": {
+        "background": [
+          0,
+          1180,
+          1086,
+          268
+        ]
+      },
+      "note": "앞쪽 테이블을 지우고 바닥과 의자를 아래로 이어 그린 바. 위쪽은 위치 맞추기용이고 아래쪽만 엔진에 쓴다. 맨 아래 100px은 워터마크와 함께 잘라 낼 여백. 테이블 그림을 받은 뒤 함께 조립한다"
+    }
+  ],
+  "pending": [
+    {
+      "file": "gemini-bar/table_full.png",
+      "use": "part",
+      "layers": [
+        "table"
+      ],
+      "note": "좌우와 아래가 넉넉한 테이블. 배경 검사가 끝난 뒤 의뢰한다"
+    }
+  ]
+}

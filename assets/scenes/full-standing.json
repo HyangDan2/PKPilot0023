@@ -1,0 +1,8 @@
+{
+  "format": "hd2-scene/1",
+  "id": "full-standing",
+  "label": "전신으로 서 있기",
+  "background": "bar",
+  "character": "hyangdani",
+  "place": { "x": 190, "y": 252, "scale": 0.42 }
+}

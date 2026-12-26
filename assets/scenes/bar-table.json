@@ -1,0 +1,8 @@
+{
+  "format": "hd2-scene/1",
+  "id": "bar-table",
+  "label": "바 테이블 뒤",
+  "background": "bar",
+  "character": "hyangdani",
+  "place": { "x": -500, "y": -73, "scale": 1.22 }
+}

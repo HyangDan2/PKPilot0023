@@ -308,6 +308,10 @@ export class IdleScene {
 
   time = 0;
   paused = false;
+  /** 1 is real time. */
+  speed = 1;
+  /** Layers left out of the picture, for checking what lies behind them. */
+  readonly hidden = new Set<string>();
   breath = 0.5;
   hair = 0.5;
   opacity = 1;
@@ -622,6 +626,13 @@ export class IdleScene {
     return bones;
   }
 
+  /** Every layer drawn at this moment, back to front. */
+  get drawn(): string[] {
+    const pose = this.actionTime === null ? undefined : this.poser?.(this.actionTime, this.move).poses;
+    return this.layers.map(layer => layer.def.name).filter(name => !pose || (pose.has(name) && pose.get(name)!.opacity > 0))
+      .sort((a, b) => (pose?.get(a)?.z ?? 0) - (pose?.get(b)?.z ?? 0));
+  }
+
   /** Parts that can move, back to front. */
   get parts(): string[] {
     const moving = new Set(this.moves.flatMap(move => move.layers.map(def => def.name)));
@@ -722,7 +733,7 @@ export class IdleScene {
     const placed = this.layers.some(layer => layer.def.place);
     /** Sets everything that moves this layer. False when the layer is not drawn. */
     const place = (layer: Layer): boolean => {
-      if (layer.def.states && !eyeState) return false;
+      if (this.hidden.has(layer.def.name) || (layer.def.states && !eyeState)) return false;
       if (this.action) {
         const p = pose?.poses.get(layer.def.name);
         if (p?.opacity === 0) return false;
@@ -790,6 +801,8 @@ export class IdleScene {
       if (still && place(still)) {
         // The shade covers the stage, whatever an action does to the layer it borrows its settings from.
         if (this.action) gl.uniform4f(this.loc.uPose!, 1, 0, 0, 0);
+        gl.uniform2f(this.loc.uOrigin!, this.originX, this.originY);
+        gl.uniform1f(this.loc.uScale!, this.scale);
         gl.uniform1f(this.loc.uOpacity!, 0.45);
         paint(this.shade!.vao, this.shade!.count, this.shade!.colour);
       }
@@ -847,7 +860,7 @@ export class IdleScene {
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
       if (this.prevNow === 0) this.firstFrameMs = now - this.bootAt;
-      const dt = this.prevNow ? Math.min(0.1, (now - this.prevNow) / 1000) : 0;
+      const dt = this.prevNow ? Math.min(0.1, (now - this.prevNow) / 1000) * this.speed : 0;
       if (this.prevNow && !this.paused) {
         this.frames.push(now - this.prevNow);
         if (this.frames.length > 1200) this.frames.shift();

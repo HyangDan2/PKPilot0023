@@ -42,6 +42,8 @@
 
 ## 표준 문서
 
+**화면으로 확인하거나 조합을 만들 때는 [모션 스튜디오](docs/standard/studio.md)를 먼저 읽는다.**
+
 [Manifest](docs/standard/manifest.md) · [원화 의뢰](docs/standard/gemini-art-contract.md) · [원화 처리와 확인](docs/standard/asset-pipeline.md) · [다음 액션](docs/standard/next-action.md) · [배포](docs/deployment-guide.md)
 
 배포 전에는 원화 처리 문서의 **확대 확인**을 빠짐없이 한다.
@@ -51,6 +53,7 @@
 - `engine/`: 구동 엔진. 캐릭터 이름이나 그림 경로를 넣지 않는다.
 - `assets/characters/<캐릭터>/<동작>/`: 엔진이 읽는 완성 파츠와 manifest. 여기 `layers`는 모두 엔진 파츠이고, `reference`만 검사용 참고 그림이다.
 - `assets/background/<배경>/`: 배경
+- `assets/scenes/<조합>.json`: 배경, 캐릭터, 자리와 크기를 묶은 예시 조합
 - `sources/<캐릭터>/`: 원화와 `art.json`. 제미나이 원본 PNG는 용량 때문에 Git에 넣지 않는다.
 - 다른 사이트에는 `npm run export -- --character <이름> --to <경로>`로만 보낸다. 받은 쪽 사본은 고치지 않는다.
 

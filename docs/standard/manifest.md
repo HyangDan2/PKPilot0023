@@ -70,11 +70,19 @@ assets/
 | `joint` | 관절 이름. 예: `joint.elbow_left` (도) |
 | `rig` | `eyes`: `auto`, `open`, `half`, `closed` |
 
+## 조합 파일 (`hd2-scene/1`)
+
+`assets/scenes/<이름>.json` 하나가 화면의 예시 조합 하나다. 배경, 캐릭터, 자리와 크기를 적는다. 쓰는 법은 [모션 스튜디오](studio.md)에 있다.
+
+## 예전 캐릭터와 배경
+
+`character.json`이나 `background.json`에 `"legacy": true`를 적으면 목록에서 빠진다. 파일과 예전 주소는 그대로 쓸 수 있다.
+
 ## 화면에서 확인하기
 
 | 주소 | 화면 |
 | --- | --- |
-| `/` | 바에 있는 전신 향단이 |
+| `/` | 모션 스튜디오. 첫 조합은 바 테이블 뒤의 향단이. 자세한 사용법은 [모션 스튜디오](studio.md) |
 | `?character=hyangdani&background=none&view=full` | 배경 없이 전신 |
 | `?character=hyangdani&background=bar&placement=full` | 바 안에 선 전신 |
 | `?character=hyangdani-bar` | 첫 상반신 향단이 |

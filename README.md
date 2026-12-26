@@ -3,7 +3,7 @@
 투명 PNG 파츠로 나눈 2D 캐릭터를 WebGL2로 움직입니다. 숨쉬기, 눈 깜빡임, 팔·고개 움직임, 옷과 머리카락의 흔들림을 재생합니다.
 
 - 공개 페이지: https://hyangdan2.github.io/PKPilot0023/
-- 동작과 뼈대 보기: https://hyangdan2.github.io/PKPilot0023/studio.html?character=hyangdani
+- 제작 화면: https://hyangdan2.github.io/PKPilot0023/?tab=make ([사용법](docs/standard/studio.md))
 
 ## 실행
 

@@ -2,6 +2,7 @@
   "format": "hd2-background/1",
   "id": "bar-classic",
   "label": "초차원 바 (기존 상반신 전용)",
+  "legacy": true,
   "stage": {
     "w": 1086,
     "h": 1448
