@@ -512,9 +512,7 @@
         1400,
         2100
       ]
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-fall/sit/sit_arm_wipe.png",
       "use": "part",
@@ -523,8 +521,16 @@
       "layers": [
         "sit_arm_wipe"
       ],
-      "note": "눈물 닦는 아래팔과 손"
-    },
+      "note": "눈물 닦는 아래팔과 손",
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/sit/sit_arm_floor.png",
       "use": "part",
