@@ -132,15 +132,63 @@
       "use": "part",
       "layers": ["sleeve_right"],
       "note": "피부색 없는 소매"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-greet/key_greet.png",
       "use": "reference",
       "set": "key",
       "layers": [],
-      "note": "손 인사 T2의 완성 자세와 웃는 표정. 파츠를 나누는 기준"
+      "note": "손 인사 T2의 완성 자세와 웃는 표정. 832x1248로 받음. PO 승인 2026-12-26"
+    }
+  ],
+  "pending": [
+    {
+      "file": "gemini-greet/t2_fore_left.png",
+      "use": "part",
+      "set": "action",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t2_fore_left"],
+      "note": "화면 왼쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t2_fore_right.png",
+      "use": "part",
+      "set": "action",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t2_fore_right"],
+      "note": "화면 오른쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t2_smile.png",
+      "use": "part",
+      "set": "action",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t2_eyes", "t2_mouth"],
+      "note": "눈과 입만 잘라 쓴다"
+    },
+    {
+      "file": "gemini-greet/t1_1.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t1_1"],
+      "note": "T1 컷1의 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t1_2.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t1_2"],
+      "note": "T1 컷2의 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-greet/t1_3.png",
+      "use": "part",
+      "set": "transient",
+      "crop": [404, 260, 832, 1248],
+      "layers": ["t1_3"],
+      "note": "T1 컷3의 두 아래팔과 손"
     }
   ]
 }

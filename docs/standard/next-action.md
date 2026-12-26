@@ -60,12 +60,13 @@ the same pixel position. Exactly five fingers on each hand.
 
 | 묶음 | 내용 | 받을 zip |
 | --- | --- | --- |
-| **Transient set** | T1의 3컷. 전신으로 받는 것은 위치를 맞추기 위해서이고, **바뀐 부위(팔, 소매 등)만 잘라 쓴다.** 옷과 몸은 Idle 파츠를 쓴다 | `<캐릭터>-<액션>-transient.zip` |
+| **Transient set** | T1의 3컷. **바뀐 부위(아래팔, 손 등)만** 컷마다 받는다. 옷과 몸은 Idle 파츠를 쓴다 | `<캐릭터>-<액션>-transient.zip` |
 | **Next Action set** | T2의 파츠. 예: 두 팔, 새 손 모양, 소매, 몸통, 물건 | `<캐릭터>-<액션>-action.zip` |
 
 - 파일 이름: `t1_1.png`, `t1_2.png`, `t1_3.png`(T1), `t2_<파츠>.png`(T2)
 - 두 묶음 모두 [표준 2](gemini-art-contract.md)의 조건을 지키고 Idle과 같은 캔버스를 쓴다.
 - `art.json`에는 `"set": "transient"` 또는 `"set": "action"`을 함께 적는다.
+- 의뢰하기 전에 Idle 파츠를 새 자세로 돌려 겹쳐 보고, **다시 쓸 수 있는 파츠는 의뢰에서 뺀다.** 예: 손 인사는 위팔과 소매를 Idle에서 가져오고 아래팔, 손, 표정만 새로 받는다.
 - Next Action set을 먼저 받아 조립하고, 그 시작 자세와 Idle 사이에 맞춰 T1 3컷을 받는다.
 
 ## ⑤ 조립
