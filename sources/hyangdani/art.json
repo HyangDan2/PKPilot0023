@@ -716,9 +716,14 @@
         832,
         1248
       ]
-    }
-  ],
-  "pending": [
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_2.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "기우뚱 하체의 자세를 정한 그림. 벨트 아래 치마와 다리만 떼어 따로 받는다. 치마 뒤의 왼팔은 쓰지 않는다."
+    },
     {
       "file": "gemini-fall/down/down_low_2.png",
       "use": "part",
@@ -727,8 +732,16 @@
       "layers": [
         "down_low_2"
       ],
-      "note": "컷2 기우뚱. 치마와 두 다리"
-    },
+      "note": "컷2 기우뚱. 치마와 두 다리 벨트와 체인은 몸통 레이어의 것을 위에 얹는다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/down/down_low_3.png",
       "use": "part",
