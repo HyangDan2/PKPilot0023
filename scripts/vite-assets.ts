@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { validateAction } from '../engine/action';
 import { validateManifest } from '../engine/artwork';
-import { imagePaths, validateBackground, validateCharacter, type LibraryIndex } from '../engine/library';
+import { imagePaths, sceneStage, validateBackground, validateCharacter, validateScene, type LibraryIndex } from '../engine/library';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 const folders = (path: string) => existsSync(path)
@@ -31,7 +31,7 @@ export function scanAssets(root: string): { index: LibraryIndex; files: string[]
     const folder = `background/${id}`;
     const def = validateBackground(read(join(root, folder, 'background.json')), id);
     files.push(`${folder}/background.json`, ...checkImages(root, folder, def));
-    return { id, label: def.label };
+    return { id, label: def.label, ...(def.legacy ? { legacy: true } : {}) };
   });
   const characters = folders(join(root, 'characters')).map(id => {
     const def = validateCharacter(read(join(root, 'characters', id, 'character.json')), id);
@@ -55,9 +55,21 @@ export function scanAssets(root: string): { index: LibraryIndex; files: string[]
         files.push(`${folder}/motion.json`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
       }
     }
-    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion, ...(def.actions ? { actions: def.actions } : {}) };
+    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion, ...(def.actions ? { actions: def.actions } : {}), ...(def.legacy ? { legacy: true } : {}) };
   });
-  return { index: { format: 'hd2-assets/1', characters, backgrounds }, files };
+  const sceneFolder = join(root, 'scenes');
+  const scenes = (existsSync(sceneFolder) ? readdirSync(sceneFolder) : []).filter(name => name.endsWith('.json')).sort().map(name => {
+    const id = name.slice(0, -5), def = validateScene(read(join(sceneFolder, name)), id);
+    if (!characters.some(item => item.id === def.character)) throw new Error(`scene ${id}: character ${def.character} does not exist`);
+    if (def.background !== null) {
+      if (!backgrounds.some(item => item.id === def.background)) throw new Error(`scene ${id}: background ${def.background} does not exist`);
+      const { stage } = read(join(root, 'background', def.background, 'background.json'));
+      if (stage.w !== sceneStage.w || stage.h !== sceneStage.h) throw new Error(`scene ${id}: background ${def.background} is not ${sceneStage.w}x${sceneStage.h}`);
+    }
+    files.push(`scenes/${name}`);
+    return { id, label: def.label };
+  });
+  return { index: { format: 'hd2-assets/1', characters, backgrounds, scenes }, files };
 }
 
 /** Serves and builds /assets from the asset folders. Only files a manifest names are published. */

@@ -32,7 +32,7 @@ for (const entry of readdirSync(from, { recursive: true, withFileTypes: true }))
   const path = join(entry.parentPath, entry.name);
   files.set(`public/hyangdan/characters/${id}/${path.slice(from.length + 1)}`, readFileSync(path));
 }
-files.set('public/hyangdan/index.json', Buffer.from(`${JSON.stringify({ ...index, characters, backgrounds: [] }, null, 2)}\n`));
+files.set('public/hyangdan/index.json', Buffer.from(`${JSON.stringify({ ...index, characters, backgrounds: [], scenes: undefined }, null, 2)}\n`));
 
 // Only files a previous export wrote are removed.
 const record = join(target, RECORD);

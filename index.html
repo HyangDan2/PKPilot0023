@@ -1,46 +1,100 @@
 <!doctype html>
 <html lang="ko">
   <head>
-    <link rel="icon" href="data:," />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0a10" />
-    <meta name="description" content="PKPilot0023 — 최소 유휴 모션 PoC: 호흡, 눈 깜빡임, 머리카락 흔들림" />
-    <title>PKPilot0023 · Idle Motion PoC</title>
+    <meta name="theme-color" content="#FAFAFD" />
+    <meta name="description" content="배경과 캐릭터를 골라 움직임을 보는 화면" />
+    <title>HD2Lab | 모션 스튜디오</title>
+    <!-- HD2Lab shared theme: applies the stored hd2-theme before first paint -->
+    <script>try{var h=localStorage.getItem('hd2-theme');document.documentElement.setAttribute('data-theme',h==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%hd2lab/favicon.svg" />
+    <link rel="stylesheet" href="%BASE_URL%hd2lab/hd2-theme.css" />
+    <script src="%BASE_URL%hd2lab/hd2-theme.js" defer></script>
   </head>
-  <body>
-    <div class="app">
-      <header class="head">
-        <span class="mark" aria-hidden="true"></span>
-        <h1>PKPilot0023</h1>
-        <span class="tag">Idle Motion PoC</span>
-      </header>
+  <body class="studio-body ms-body" data-tab="view">
+    <header class="st-header">
+      <a class="st-brand" href="https://hyangdan2.github.io/" aria-label="HD2Lab Web-HQ">
+        <span class="st-mark" aria-hidden="true"></span>
+        <span>HD2Lab</span>
+      </a>
+      <h1>모션 스튜디오</h1>
+      <nav class="ms-tabs" aria-label="화면">
+        <button type="button" data-tab="view">보기</button>
+        <button type="button" data-tab="make">제작</button>
+      </nav>
+      <span class="st-theme" data-hd2-theme-slot></span>
+    </header>
 
-      <main class="stage" id="stage-wrap">
+    <aside class="ms-list" aria-label="고르기">
+      <section><h2>예시 조합</h2><div id="scenes" class="ms-rows"></div></section>
+      <section><h2>캐릭터</h2><div id="characters" class="ms-rows"></div></section>
+    </aside>
+
+    <main class="ms-stage" id="stage-wrap">
+      <div class="ms-frame" id="frame" tabindex="0" role="group" aria-label="무대. 끌거나 화살표 키로 캐릭터를 옮깁니다">
+        <div class="st-cells" id="cells" hidden></div>
         <canvas id="stage" aria-label="캐릭터 미리보기"></canvas>
-        <div class="nodered" id="fallback" hidden>
-          이 브라우저에서는 WebGL2를 사용할 수 없어 미리보기를 표시하지 못합니다.
-        </div>
-      </main>
+        <img id="reference" class="ms-reference" alt="원화" hidden />
+        <div class="nodered" id="fallback" hidden></div>
+      </div>
+    </main>
 
-      <section class="controls" aria-label="재생 제어">
-        <button id="toggle" class="btn" type="button" aria-pressed="true">
-          <span class="ico" aria-hidden="true"></span><span id="toggle-label">일시정지</span>
+    <aside class="ms-panel" id="panel" aria-label="설정">
+      <div class="ms-tools" data-for="view">
+        <section><h2>배경</h2><div id="backgrounds" class="ms-chips"></div></section>
+        <section id="place-tools">
+          <label class="ms-range"><span>캐릭터 크기 <output id="size-out"></output></span>
+            <input id="size" type="range" min="35" max="125" step="1" /></label>
+          <button id="reset" class="ms-button" type="button">처음 크기와 자리로</button>
+        </section>
+        <section>
+          <label class="ms-range"><span>움직임 세기 <output id="strength-out"></output></span>
+            <input id="strength" type="range" min="0" max="100" step="1" /></label>
+        </section>
+        <button id="link" class="ms-button" type="button">이 화면 링크 복사</button>
+      </div>
+
+      <div class="ms-tools" data-for="make">
+        <section>
+          <h2>겹쳐 보기</h2>
+          <label class="st-switch"><span>뼈대</span><input id="bones" type="checkbox" role="switch" /></label>
+          <label class="st-switch"><span>파츠별로 보기</span><input id="split" type="checkbox" role="switch" /></label>
+          <label class="st-switch"><span>원화 비교</span><input id="compare" type="checkbox" role="switch" /></label>
+        </section>
+        <section>
+          <h2>조합</h2>
+          <p id="numbers" class="ms-numbers"></p>
+          <button id="json" class="ms-button" type="button">조합 JSON 복사</button>
+          <label class="st-open"><input id="file" type="file" accept=".zip,application/zip" />동작 zip 열기</label>
+        </section>
+        <section>
+          <h2>지금 그려지는 파츠 <button id="show-all" class="ms-text" type="button" hidden>모두 보이기</button></h2>
+          <div id="parts" class="ms-parts"></div>
+        </section>
+        <a class="ms-text" href="https://github.com/HyangDan2/PKPilot0023/blob/main/docs/standard/studio.md">에이전트 가이드</a>
+      </div>
+    </aside>
+
+    <footer class="ms-bar" aria-label="재생">
+      <div class="ms-moves-row">
+        <button id="play" type="button" aria-label="재생">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5v14l11-7z" /><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
         </button>
-
-        <div id="moves" class="moves" hidden></div>
-
-        <label class="slider">
-          <span class="sl-head"><span>호흡 강도</span><output id="breath-out">50</output></span>
-          <input id="breath" type="range" min="0" max="100" value="50" step="1" />
-        </label>
-
-        <label class="slider">
-          <span class="sl-head"><span>머리카락 움직임</span><output id="hair-out">50</output></span>
-          <input id="hair" type="range" min="0" max="100" value="50" step="1" />
-        </label>
-      </section>
-    </div>
+        <div id="moves" class="ms-chips"></div>
+        <button id="more" class="ms-button ms-more" type="button" aria-expanded="false" aria-controls="panel">설정</button>
+      </div>
+      <div class="ms-timeline" id="timeline">
+        <div id="segments" class="ms-segments" role="group" aria-label="반복할 구간"></div>
+        <div class="ms-time"><input id="time" type="range" min="0" max="1" value="0" step="0.001" aria-label="시간" /><output id="time-out"></output></div>
+        <div class="ms-chips">
+          <button id="back" class="ms-chip" type="button">한 프레임 뒤로</button>
+          <button id="forward" class="ms-chip" type="button">한 프레임 앞으로</button>
+          <span id="speeds" class="ms-chips" role="group" aria-label="재생 속도"></span>
+        </div>
+      </div>
+      <p id="message" role="status"></p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

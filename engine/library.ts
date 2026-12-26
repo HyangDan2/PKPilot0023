@@ -17,20 +17,34 @@ export type CharacterDef = {
   views?: Record<string, Rect>;
   /** Where the character stands in a background: "bar" or "bar:full". */
   placements?: Record<string, Placement>;
+  /** Kept for old links and tests; pages leave it out of their lists. */
+  legacy?: boolean;
 };
+/** One arrangement of a background and a character on the fixed stage. */
+export type SceneDef = { format: 'hd2-scene/1'; id: string; label: string;
+  background: string | null; character: string; place: { x: number; y: number; scale: number } };
+/** Every scene is drawn on this stage, whatever the background or the character's own canvas. */
+export const sceneStage = { w: 1086, h: 1448 } as const;
 export type BackgroundDef = { format: 'hd2-background/1'; id: string; label: string;
-  stage: { w: number; h: number }; layers: LayerDef[] };
+  stage: { w: number; h: number }; layers: LayerDef[]; legacy?: boolean };
 export type LibraryIndex = { format: 'hd2-assets/1';
-  characters: { id: string; label: string; motions: string[]; defaultMotion: string; actions?: string[] }[];
-  backgrounds: { id: string; label: string }[] };
+  characters: { id: string; label: string; motions: string[]; defaultMotion: string; actions?: string[]; legacy?: boolean }[];
+  backgrounds: { id: string; label: string; legacy?: boolean }[];
+  scenes?: { id: string; label: string }[] };
 export type LoadOptions = { character: string; motion?: string;
   /** A background id, null for none, or undefined for the character's own. */
   background?: string | null; placement?: string; view?: string; reference?: boolean;
+  /** Stands the character here on the scene stage, instead of a placement of its own. */
+  place?: SceneDef['place'];
   /** Which of the character's actions to load; all of them unless given. */
   actions?: string[] };
 export type Loaded = { character: CharacterDef; artwork: Artwork; action?: Action;
   /** Pass these to IdleScene.create as `moves`. */
-  moves: Action[]; view?: Rect };
+  moves: Action[]; view?: Rect;
+  /** Where the character stands. Changing its numbers moves her from the next frame on. */
+  place?: SceneDef['place'];
+  /** The character's own canvas, which its layers and reference picture are drawn on. */
+  canvas: { w: number; h: number } };
 
 const folderName = (value: unknown, label: string): string => {
   requireValid(typeof value === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(value), `${label} must use a-z, 0-9 and -`);
@@ -49,6 +63,7 @@ export function validateCharacter(data: unknown, id: string): CharacterDef {
   requireValid(c.format === 'hd2-character/1', `${id}: unsupported character format ${String(c.format)}`);
   requireValid(c.id === id, `${id}: id must match its folder`);
   text(c.label, `${id}: label`);
+  requireValid(c.legacy === undefined || typeof c.legacy === 'boolean', `${id}: legacy must be boolean`);
   requireValid(Array.isArray(c.motions) && c.motions.length, `${id}: motions are required`);
   c.motions.forEach(name => folderName(name, `${id}: motion`));
   requireValid(c.motions.includes(c.defaultMotion), `${id}: defaultMotion must be one of motions`);
@@ -73,9 +88,26 @@ export function validateBackground(data: unknown, id: string): BackgroundDef {
   requireValid(b.format === 'hd2-background/1', `${id}: unsupported background format ${String(b.format)}`);
   requireValid(b.id === id, `${id}: id must match its folder`);
   text(b.label, `${id}: label`);
+  requireValid(b.legacy === undefined || typeof b.legacy === 'boolean', `${id}: legacy must be boolean`);
   const stage = record(b.stage, `${id}: stage`);
   validateLayers(b.layers, number(stage.w, `${id}: stage.w`, 1), number(stage.h, `${id}: stage.h`, 1));
   return data as BackgroundDef;
+}
+
+export function validatePlace(data: unknown, label: string): SceneDef['place'] {
+  const place = record(data, label);
+  return { x: number(place.x, `${label}.x`), y: number(place.y, `${label}.y`), scale: number(place.scale, `${label}.scale`, 0.05, 8) };
+}
+
+export function validateScene(data: unknown, id: string): SceneDef {
+  const s = record(data, `scenes/${id}.json`);
+  requireValid(s.format === 'hd2-scene/1', `${id}: unsupported scene format ${String(s.format)}`);
+  requireValid(s.id === id, `${id}: id must match its file`);
+  text(s.label, `${id}: label`);
+  if (s.background !== null) folderName(s.background, `${id}: background`);
+  folderName(s.character, `${id}: character`);
+  validatePlace(s.place, `${id}: place`);
+  return data as SceneDef;
 }
 
 /** Every image a motion or background draws, relative to its own folder. */
@@ -137,7 +169,9 @@ export async function openLibrary(root: URL) {
       requireValid(index.backgrounds.some(item => item.id === backgroundId), `background ${backgroundId} is not in index.json`);
       const backdrop = validateBackground(await readJson(`background/${backgroundId}/background.json`, resolve), backgroundId);
       const key = options.placement ? `${backgroundId}:${options.placement}` : backgroundId;
-      const place = character.placements?.[key];
+      const place: Placement | undefined = options.place ?? character.placements?.[key];
+      requireValid(!options.place || (backdrop.stage.w === sceneStage.w && backdrop.stage.h === sceneStage.h),
+        `${backgroundId}: a scene needs a ${sceneStage.w}x${sceneStage.h} stage`);
       requireValid(place || (!options.placement && backdrop.stage.w === manifest.stage.w
         && backdrop.stage.h === manifest.stage.h), `${id} has no placement for ${key}`);
       requireValid(!backdrop.layers.some(({ name }) => manifest.layers.some(layer => layer.name === name)),
@@ -151,6 +185,10 @@ export async function openLibrary(root: URL) {
         layers: [...backdrop.layers.map(layer => rebaseLayer(place
           ? { ...layer, z: layer.z + (layer.front ? 1000 : -1000), backdrop: true } : { ...layer, backdrop: true }, `background/${backgroundId}/`)),
           ...manifest.layers.map(layer => place ? { ...layer, place } : layer)] };
+    }
+    if (options.place && !backgroundId) {
+      stand = options.place;
+      manifest = { ...manifest, stage: { ...sceneStage }, layers: manifest.layers.map(layer => ({ ...layer, place: stand })) };
     }
     const artwork = await buildArtwork(manifest, resolve, options.reference);
     let action: Action | undefined;
@@ -167,9 +205,14 @@ export async function openLibrary(root: URL) {
       return move;
     }));
     if (stand) for (const layer of [action, ...moves].flatMap(item => item?.layers ?? [])) layer.place = stand;
-    return { character, artwork, action, moves, view };
+    return { character, artwork, action, moves, view, place: stand, canvas: source.stage };
   }
-  return { index, load };
+  async function scene(id: string): Promise<SceneDef> {
+    folderName(id, 'scene');
+    requireValid(index.scenes?.some(item => item.id === id), `scene ${id} is not in index.json`);
+    return validateScene(await readJson(`scenes/${id}.json`, resolve), id);
+  }
+  return { index, load, scene, resolve };
 }
 
 export { ArtworkError };

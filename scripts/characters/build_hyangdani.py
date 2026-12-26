@@ -118,11 +118,16 @@ def skin(part):
     return out, alpha
 
 
+def other_side(part):
+    """The left sleeve in the mirror, moved to the right shoulder. Both arms wear the same one, in every action."""
+    return tuple(np.roll(layer[:, ::-1], (20, -22), (0, 1)) for layer in part)
+
+
 def build():
-    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a', '14b', '15']}
+    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a']}
     master, half, closed = load('00'), load('10'), load('11')
     head, phones, torso = art['08'], art['09'], art['05']
-    for name in ('06', '14a', '14b', '15'):
+    for name in ('06', '14a'):
         art[name] = fabric(art[name][0]), art[name][1]
 
     for name in ('01', '12', '13'):
@@ -150,7 +155,11 @@ def build():
     stub = region([(560, 590), (655, 590), (668, 700), (676, 760), (680, 900), (560, 900)])
     # Green showed through one bit of lace at the waist. The master has it clean.
     lace = ellipse(832, 960, 26, 20, 3)[..., None]
-    torso = torso[0] * (1 - lace) + master * lace, torso[1] * (1 - neck) * (1 - stub)
+    # Torso and right arm both came with the outline of that shoulder, and it showed twice when the arm swung out in the greeting.
+    # The arm behind draws it alone. The strap in front stays whole.
+    shoulder = region([(964, 630), (974, 652), (988, 668), (997, 692), (1001, 718), (1002, 780), (1040, 780), (1040, 630)], 3)
+    shoulder *= region([(900, 600), (900, 672), (950, 711), (1004, 752), (1014, 760), (1040, 760), (1040, 600)], 0.8)
+    torso = torso[0] * (1 - lace) + master * lace, torso[1] * (1 - neck) * (1 - stub) * (1 - shoulder)
     # The arm came with skin from the chest, which hid the sheer panel beside the shoulder.
     chest = region([(694, 540), (800, 540), (800, 900), (671, 900), (675, 790), (680, 745)], 1.5)
     # The skirt came with its own waist, which hid the knot and the jewel under the bust.
@@ -171,15 +180,28 @@ def build():
     eyes = np.maximum(region([(756, 335), (868, 335), (884, 440), (850, 462), (760, 452)], 5),
                       region([(884, 392), (985, 392), (990, 512), (905, 512), (880, 470)], 5))
     mouth = region([(800, 474), (872, 474), (872, 524), (800, 524)], 4)
+    # The raised forearm lies in front of the sleeve, the upper arm inside it. They part along the drawn crease,
+    # and the arm behind goes on a little under the forearm, without the crease. Only the forearm bends at the elbow:
+    # when the arm was one picture, the elbow moved the shoulder too and its outline showed twice.
+    crease = [(1060, 966), (1045, 981), (1031, 1003), (1025, 1022), (1024, 1040), (1030, 1075), (1040, 1130)]
+    front = region([*crease, (1300, 1130), (1300, 600), (1075, 600)], 0.8)
+    under = region([*[(x + 14, y + 6) for x, y in crease], (1300, 1136), (1300, 600), (1089, 600)], 0.8)
+    skin_only = nd.gaussian_filter(nd.grey_closing(art['07'][0], size=(21, 21, 1)), (3, 3, 0))
+    fold = region([(1017, 940), (1090, 940), (1090, 1078), (1017, 1078)], 3)[..., None]
+    upper = art['07'][0] + (skin_only - art['07'][0]) * fold
     layers = {
         'hair_back': art['01'], 'headphone_band': phones, 'leg_left': art['03'], 'leg_right': art['04'],
-        'arm_right': art['07'], 'sleeve_right': sheer(art['15'], 0.62), 'head': head, 'torso': torso, 'skirt': art['06'],
-        'sleeve_left_back': sheer(art['14b'], 0.86), 'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
+        'arm_right': (upper, art['07'][1] * (1 - under)), 'arm_right_front': (art['07'][0], art['07'][1] * front),
+        'head': head, 'torso': torso, 'skirt': art['06'],
+        'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
         'headphone_cups': (phones[0], phones[1] * cups),
         'eyes_open': face_art(master, head, eyes), 'eyes_half': face_art(half, head, eyes),
         'eyes_closed': face_art(closed, head, eyes), 'mouth': face_art(master, head, mouth),
         'hair_side': art['12'], 'hair_front': art['13'],
     }
+    layers['sleeve_right'] = other_side(layers['sleeve_left'])
+    # The left sleeve sits a little lower than it was painted. Its hem has to cover where the drawn forearms begin.
+    layers['sleeve_left'] = tuple(np.roll(layer, 20, 0) for layer in layers['sleeve_left'])
     ground = ellipse(826, 2412, 300, 26, 22)
     layers['shadow'] = np.zeros((H, W, 3), np.float32) + (16, 8, 30), ground * 0.55
     declared = {layer for item in ART.values() for layer in item['layers']}

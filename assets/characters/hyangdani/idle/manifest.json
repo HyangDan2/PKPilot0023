@@ -167,8 +167,8 @@
       "rect": [
         929,
         639,
-        358,
-        470
+        153,
+        469
       ],
       "z": 5,
       "sway": 0,
@@ -178,25 +178,21 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "들고 있는 팔",
+      "note": "들고 있는 팔. 소매 안쪽",
       "parent": "torso",
       "pivot": [
         985,
         700
-      ],
-      "joints": [
-        "wrist_right",
-        "elbow_right"
       ]
     },
     {
       "name": "sleeve_right",
       "src": "images/sleeve_right.png",
       "rect": [
-        934,
-        821,
-        300,
-        504
+        923,
+        820,
+        228,
+        197
       ],
       "z": 6,
       "sway": 0,
@@ -206,26 +202,51 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "들고 있는 팔의 소매",
+      "note": "들고 있는 팔의 소매 윗단. 왼팔 소매를 뒤집은 그림",
       "parent": "arm_right",
-      "joints": [
-        "elbow_right"
-      ],
       "flow": {
         "y": [
           900,
-          1325
+          1000
         ],
-        "amplitude": 8,
+        "amplitude": 2,
         "period": 4.2,
-        "phase": 1.1,
+        "phase": 0,
         "ripple": [
           0.004,
           0.006
         ],
-        "lag": 5,
+        "lag": 1.5,
         "delay": 0.5
       }
+    },
+    {
+      "name": "arm_right_front",
+      "src": "images/arm_right_front.png",
+      "rect": [
+        1016,
+        727,
+        271,
+        382
+      ],
+      "z": 6.5,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "들고 있는 팔의 아래팔과 손. 소매 앞",
+      "parent": "torso",
+      "pivot": [
+        985,
+        700
+      ],
+      "joints": [
+        "wrist_right",
+        "elbow_right"
+      ]
     },
     {
       "name": "arm_left",
@@ -256,49 +277,11 @@
       ]
     },
     {
-      "name": "sleeve_left_back",
-      "src": "images/sleeve_left_back.png",
-      "rect": [
-        412,
-        824,
-        267,
-        483
-      ],
-      "z": 10,
-      "sway": 0,
-      "phase": 0,
-      "faceAnchor": false,
-      "motion": {
-        "breath": 1,
-        "hair": 0
-      },
-      "note": "팔 뒤로 늘어진 소매 천",
-      "parent": "arm_left",
-      "joints": [
-        "elbow_left"
-      ],
-      "flow": {
-        "y": [
-          900,
-          1305
-        ],
-        "amplitude": 7,
-        "period": 4.2,
-        "phase": 0,
-        "ripple": [
-          0.004,
-          0.006
-        ],
-        "lag": 5,
-        "delay": 0.5
-      }
-    },
-    {
       "name": "sleeve_left",
       "src": "images/sleeve_left.png",
       "rect": [
         490,
-        800,
+        820,
         228,
         197
       ],
@@ -818,10 +801,6 @@
         600,
         780
       ],
-      "sleeve_left_back": [
-        1000,
-        780
-      ],
       "sleeve_left": [
         1400,
         780
@@ -857,6 +836,10 @@
       "hair_front": [
         2200,
         1300
+      ],
+      "arm_right_front": [
+        1000,
+        780
       ]
     }
   }
