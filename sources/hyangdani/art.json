@@ -88,9 +88,10 @@
       "file": "gemini-v1/07_arm_right.png",
       "use": "part",
       "layers": [
-        "arm_right"
+        "arm_right",
+        "arm_right_front"
       ],
-      "note": "든 팔"
+      "note": "든 팔. 소매 앞에 오는 아래팔은 따로 나눈다"
     },
     {
       "file": "gemini-v1/08_head_blank.png",
@@ -184,12 +185,9 @@
     },
     {
       "file": "gemini-fix1/14b_sleeve_left_drape.png",
-      "use": "part",
-      "layers": [
-        "sleeve_left_back",
-        "sleeve_right_back"
-      ],
-      "note": "팔 뒤로 늘어진 천. 뒤집어서 오른팔에도 쓴다"
+      "use": "reference",
+      "layers": [],
+      "note": "팔 뒤로 늘어진 천. 아래팔의 쉬폰을 없애 쓰지 않는다 (PO 2026-12-26)"
     },
     {
       "file": "gemini-fix1/15_sleeve_right.png",
