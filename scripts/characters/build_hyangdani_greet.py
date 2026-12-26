@@ -31,7 +31,7 @@ FIT = {'t1_1': {'left': (0, 1, (2, -12))},
        't1_3': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
        't1_5': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))},
        't2': {'left': (0, 0.96, (3, -13)), 'right': (0, 0.96, (-3, -13))}}
-T1, T2 = 0.3, 2.2     # seconds: the six cuts of T1 share T1 equally (0.6 was too slow, three cuts in 0.2 too short), and T1R takes as long as T1
+T1, T2 = 0.23, 2.2     # seconds: the six cuts share T1 equally, and T1R takes as long as T1. 0.6 was too slow; 0.3 was made 30% faster (PO 2026-12-26)
 # Where each panel of the chiffon picture lies on the canvas: its corner, and canvas pixels per picture pixel.
 CHIFFON = {name: ((round(x), round(y)), (0.4, 832 / 1662 / 1.25)) for name, (x, y) in
            {'t1_1': (404 + 600 - 90 / 1.25, 260 + 400 - 130 / 1.25),
@@ -255,7 +255,7 @@ if __name__ == '__main__':
     left, right = wave(-4), wave(4)
     motion = {
         'format': 'pkp-action/1', 'id': 'greet', 'characterId': 'hyangdani', 'label': '손 인사',
-        'description': '두 손을 가슴 앞에서 흔들며 활짝 웃는 인사', 'duration': round(2 * T1 + T2, 2),
+        'description': '두 손을 가슴 앞에서 흔들며 활짝 웃는 인사', 'duration': round(2 * T1 + T2, 3),
         'states': {'T1': T1, 'T2': T2, 'T1R': T1},
         'keep': [name for name in IDLE_LAYERS if not name.startswith(('arm_', 'sleeve_')) and name not in ('eyes', 'mouth')],
         'joints': {'greet_wrist_left': {'pivot': [708, 780], 'toward': [30, -110], 'soft': 30, 'limit': 15},
