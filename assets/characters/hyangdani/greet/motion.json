@@ -4,11 +4,11 @@
   "characterId": "hyangdani",
   "label": "손 인사",
   "description": "두 손을 가슴 앞에서 흔들며 활짝 웃는 인사",
-  "duration": 2.66,
+  "duration": 2.5,
   "states": {
-    "T1": 0.23,
+    "T1": 0.15,
     "T2": 2.2,
-    "T1R": 0.23
+    "T1R": 0.15
   },
   "keep": [
     "shadow",

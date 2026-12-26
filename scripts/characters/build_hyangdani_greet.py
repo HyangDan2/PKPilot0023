@@ -31,7 +31,7 @@ FIT = {'t1_1': {'left': (0, 1, (2, -12))},
        't1_3': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
        't1_5': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))},
        't2': {'left': (0, 0.96, (3, -13)), 'right': (0, 0.96, (-3, -13))}}
-T1, T2 = 0.23, 2.2     # seconds: the six cuts share T1 equally, and T1R takes as long as T1. 0.6 was too slow; 0.3 was made 30% faster (PO 2026-12-26)
+T1, T2 = 0.15, 2.2     # seconds: the six cuts share T1 equally, and T1R takes as long as T1. 0.6 was too slow; 0.3 and 0.23 were still slow (PO 2026-12-26)
 # Where each panel of the chiffon picture lies on the canvas: its corner, and canvas pixels per picture pixel.
 CHIFFON = {name: ((round(x), round(y)), (0.4, 832 / 1662 / 1.25)) for name, (x, y) in
            {'t1_1': (404 + 600 - 90 / 1.25, 260 + 400 - 130 / 1.25),
