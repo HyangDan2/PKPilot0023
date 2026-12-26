@@ -118,11 +118,16 @@ def skin(part):
     return out, alpha
 
 
+def other_side(part):
+    """The left sleeve in the mirror, moved to the right shoulder. Both arms wear the same one, in every action."""
+    return tuple(np.roll(layer[:, ::-1], (20, -22), (0, 1)) for layer in part)
+
+
 def build():
-    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a', '14b', '15']}
+    art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a', '14b']}
     master, half, closed = load('00'), load('10'), load('11')
     head, phones, torso = art['08'], art['09'], art['05']
-    for name in ('06', '14a', '14b', '15'):
+    for name in ('06', '14a', '14b'):
         art[name] = fabric(art[name][0]), art[name][1]
 
     for name in ('01', '12', '13'):
@@ -173,13 +178,14 @@ def build():
     mouth = region([(800, 474), (872, 474), (872, 524), (800, 524)], 4)
     layers = {
         'hair_back': art['01'], 'headphone_band': phones, 'leg_left': art['03'], 'leg_right': art['04'],
-        'arm_right': art['07'], 'sleeve_right': sheer(art['15'], 0.62), 'head': head, 'torso': torso, 'skirt': art['06'],
+        'arm_right': art['07'], 'head': head, 'torso': torso, 'skirt': art['06'],
         'sleeve_left_back': sheer(art['14b'], 0.86), 'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
         'headphone_cups': (phones[0], phones[1] * cups),
         'eyes_open': face_art(master, head, eyes), 'eyes_half': face_art(half, head, eyes),
         'eyes_closed': face_art(closed, head, eyes), 'mouth': face_art(master, head, mouth),
         'hair_side': art['12'], 'hair_front': art['13'],
     }
+    layers['sleeve_right_back'], layers['sleeve_right'] = other_side(layers['sleeve_left_back']), other_side(layers['sleeve_left'])
     ground = ellipse(826, 2412, 300, 26, 22)
     layers['shadow'] = np.zeros((H, W, 3), np.float32) + (16, 8, 30), ground * 0.55
     declared = {layer for item in ART.values() for layer in item['layers']}

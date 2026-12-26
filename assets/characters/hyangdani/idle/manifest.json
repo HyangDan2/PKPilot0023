@@ -190,13 +190,48 @@
       ]
     },
     {
+      "name": "sleeve_right_back",
+      "src": "images/sleeve_right_back.png",
+      "rect": [
+        962,
+        844,
+        267,
+        483
+      ],
+      "z": 4.5,
+      "sway": 0,
+      "phase": 0,
+      "faceAnchor": false,
+      "motion": {
+        "breath": 1,
+        "hair": 0
+      },
+      "note": "들고 있는 팔 뒤로 늘어진 천. 왼팔 소매를 뒤집은 그림",
+      "parent": "arm_right",
+      "flow": {
+        "y": [
+          900,
+          1305
+        ],
+        "amplitude": 7,
+        "period": 4.2,
+        "phase": 0,
+        "ripple": [
+          0.004,
+          0.006
+        ],
+        "lag": 5,
+        "delay": 0.5
+      }
+    },
+    {
       "name": "sleeve_right",
       "src": "images/sleeve_right.png",
       "rect": [
-        934,
-        821,
-        300,
-        504
+        923,
+        820,
+        228,
+        197
       ],
       "z": 6,
       "sway": 0,
@@ -206,24 +241,21 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "들고 있는 팔의 소매",
+      "note": "들고 있는 팔의 소매 윗단. 왼팔 소매를 뒤집은 그림",
       "parent": "arm_right",
-      "joints": [
-        "elbow_right"
-      ],
       "flow": {
         "y": [
           900,
-          1325
+          1000
         ],
-        "amplitude": 8,
+        "amplitude": 2,
         "period": 4.2,
-        "phase": 1.1,
+        "phase": 0,
         "ripple": [
           0.004,
           0.006
         ],
-        "lag": 5,
+        "lag": 1.5,
         "delay": 0.5
       }
     },
@@ -779,7 +811,7 @@
   },
   "inspector": {
     "w": 2400,
-    "h": 1600,
+    "h": 2120,
     "scale": 0.3,
     "center": [
       2050,
@@ -809,6 +841,10 @@
       "arm_right": [
         2200,
         260
+      ],
+      "sleeve_right_back": [
+        200,
+        1820
       ],
       "sleeve_right": [
         200,
