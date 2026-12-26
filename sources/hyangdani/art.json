@@ -677,6 +677,45 @@
         832,
         1248
       ]
+    },
+    {
+      "file": "gemini-fall/down/ref_down_hands.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "가슴에 모은 손과 치마 잡은 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/down/down_arm_chest.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_chest"
+      ],
+      "note": "가슴에 모은 아래팔과 손 조립: 소매 앞에 둔다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/down/down_arm_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_skirt"
+      ],
+      "note": "치마를 잡은 아래팔과 손 소매 아래에서 위팔 쪽을 잘라 쓴다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
     }
   ],
   "pending": [
@@ -709,26 +748,6 @@
         "down_low_4"
       ],
       "note": "컷4 폭. 치마와 두 다리"
-    },
-    {
-      "file": "gemini-fall/down/down_arm_chest.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_arm_chest"
-      ],
-      "note": "가슴에 모은 아래팔과 손"
-    },
-    {
-      "file": "gemini-fall/down/down_arm_skirt.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_arm_skirt"
-      ],
-      "note": "치마를 잡은 아래팔과 손"
     },
     {
       "file": "gemini-fall/up/up_low_1.png",
