@@ -58,6 +58,8 @@ export type ActionDef = {
    */
   keep?: string[];
   limbs?: Record<string, Limb>;
+  /** T1' goes from T2 straight to this cut of T1 and back from there. The later cuts are drawn on the way in only. */
+  returnFrom?: number;
   /** Extra bends for this action's own parts. */
   joints?: Record<string, Joint>;
   /** Bones of this action's own parts, for reviewing the motion before there is artwork. */
@@ -195,6 +197,9 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
       requireValid(Math.hypot(x1 - x0, y1 - y0) >= 1, `${at}: limb ${name}: a pose needs a length`);
     }
   }
+  requireValid(a.returnFrom === undefined || (states && Number.isInteger(a.returnFrom) && (a.returnFrom as number) >= 1
+    && (a.returnFrom as number) <= cutCount(parts) && !parts.some(part => part.state === 'T1R')),
+  `${at}: returnFrom must be a cut of T1, for a T1R without parts of its own`);
   for (const part of parts) {
     requireValid(part.limb === undefined || (Object.hasOwnProperty.call(limbs, part.limb) && part.state !== 'T1R'), `${at}: ${part.name}.limb is unknown`);
     requireValid(part.replaces === undefined || (states && part.cut === undefined && (part.state === 'T1' ? base.has(part.replaces) && !kept.has(part.replaces)
@@ -335,7 +340,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     const cut = back ? cuts - step : step + 1;
     // How far through T1, also on the way back. Null in T2, and in a T1R with pictures of its own.
     const s = drawn !== 'T1' ? null : clamp(back ? 1 - now!.time / def!.states!.T1R : now!.time / def!.states!.T1);
-    const count = def ? cutCount(def.parts!) : 0;
+    const all = def ? cutCount(def.parts!) : 0, count = back ? def!.returnFrom ?? all : all;
     // Cut c is itself at c / (count + 1), and is drawn half way from the pose before to the pose after. The ends belong to idle and T2.
     const edge = (c: number) => def?.limbs ? (c - 0.5) / (count + 1) : (c - 1) / Math.max(1, count);
     const replaced = new Set(def?.parts?.map(part => part.replaces));
@@ -344,6 +349,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
       if (part.state === 'T2') return s >= (part.replaces ? 1 : edge(count + 1));
       if (part.state !== 'T1') return false;
       const c = part.cut;
+      if (c !== undefined && c > count) return false;
       return s >= (part.replaces ? 0 : edge(c ?? 1)) && s < (replaced.has(part.name) ? 1 : edge((c ?? count) + 1));
     };
     const visible = new Map(def?.parts?.map(part => [part.name, shownNow(part)]));
@@ -366,12 +372,13 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
       // [a -b x; b a y]: turn and scale about the pivot, then move.
       let a = Math.cos(angle) * scale, b = Math.sin(angle) * scale;
       let x = px + get('x') - (a * px - b * py), y = py + get('y') - (b * px + a * py);
-      const drawnPart = partOf.get(name), limb = s !== null && drawnPart?.limb ? def!.limbs![drawnPart.limb] : undefined;
+      const drawnPart = partOf.get(name), path = s !== null && drawnPart?.limb ? def!.limbs![drawnPart.limb] : undefined;
+      const limb = path && { ...path, poses: [...path.poses.slice(0, count + 1), path.poses[all + 1]] };
       if (limb) {
         const start = own0.get(limb.from ?? '');
         const first = limb.poses[0].map(([u, v]) => start ? [start.a * u - start.b * v + start.x, start.b * u + start.a * v + start.y] : [u, v]) as [Point, Point];
         const to = limbAt(limb, s!, first);
-        const [p, q] = limb.poses[drawnPart!.state === 'T2' ? count + 1 : drawnPart!.cut ?? 0];
+        const [p, q] = path!.poses[drawnPart!.state === 'T2' ? all + 1 : drawnPart!.cut ?? 0];
         const turned = to.angle - Math.atan2(q[1] - p[1], q[0] - p[0]);
         const size = (to.length / Math.hypot(q[0] - p[0], q[1] - p[1])) ** limb.stretch;
         a = Math.cos(turned) * size;

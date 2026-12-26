@@ -10,6 +10,7 @@
     "T2": 2.2,
     "T1R": 0.15
   },
+  "returnFrom": 4,
   "keep": [
     "shadow",
     "leg_left",

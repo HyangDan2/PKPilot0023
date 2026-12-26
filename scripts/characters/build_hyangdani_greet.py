@@ -257,6 +257,7 @@ if __name__ == '__main__':
         'format': 'pkp-action/1', 'id': 'greet', 'characterId': 'hyangdani', 'label': '손 인사',
         'description': '두 손을 가슴 앞에서 흔들며 활짝 웃는 인사', 'duration': round(2 * T1 + T2, 3),
         'states': {'T1': T1, 'T2': T2, 'T1R': T1},
+        'returnFrom': 4,     # the hands do not close at the chest again on the way down (PO 2026-12-26)
         'keep': [name for name in IDLE_LAYERS if not name.startswith(('arm_', 'sleeve_')) and name not in ('eyes', 'mouth')],
         'joints': {'greet_wrist_left': {'pivot': [708, 780], 'toward': [30, -110], 'soft': 30, 'limit': 15},
                    'greet_wrist_right': {'pivot': [966, 790], 'toward': [-20, -110], 'soft': 30, 'limit': 15}},
