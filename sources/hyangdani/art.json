@@ -739,9 +739,14 @@
         1664,
         2496
       ]
-    }
-  ],
-  "pending": [
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_3.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "내려앉는 하체의 자세를 정한 그림. 벨트 아래 치마와 다리만 떼어 따로 받는다."
+    },
     {
       "file": "gemini-fall/down/down_low_3.png",
       "use": "part",
@@ -750,8 +755,16 @@
       "layers": [
         "down_low_3"
       ],
-      "note": "컷3 사르르. 치마와 두 다리"
-    },
+      "note": "컷3 사르르. 치마와 두 다리 치마와 다리는 ref_down_low_3에서 벨트 선을 따라 잘랐고, 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다. 벨트와 체인은 몸통 레이어의 것을 위에 얹는다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-fall/down/down_low_4.png",
       "use": "part",
