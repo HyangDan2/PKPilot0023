@@ -397,7 +397,8 @@
         1260,
         1890
       ],
-      "note": "PO 반려 2026-12-26: 치마가 길어지고 장식이 바뀜, 상체가 높아 다리가 짧아 보임. key_fall_v2.png로 다시 의뢰"
+      "note": "PO 반려 2026-12-26: 치마가 길어지고 장식이 바뀜, 상체가 높아 다리가 짧아 보임. key_fall_v2.png로 다시 의뢰",
+      "set": "fall"
     },
     {
       "file": "gemini-fall/key_fall_v2.png",
@@ -409,7 +410,8 @@
         1400,
         2100
       ],
-      "note": "꽈당 키 이미지 두 번째 의뢰. 다리, 구두, 닦는 팔, 우는 얼굴만 쓴다. 치마는 반바지처럼 바뀌어 쓰지 않는다"
+      "note": "꽈당 키 이미지 두 번째 의뢰. 다리, 구두, 닦는 팔, 우는 얼굴만 쓴다. 치마는 반바지처럼 바뀌어 쓰지 않는다",
+      "set": "fall"
     },
     {
       "file": "gemini-fall/key_fall_v3.png",
@@ -421,7 +423,8 @@
         1400,
         2100
       ],
-      "note": "꽈당 키 이미지 세 번째 의뢰. 다리 모양은 좋지만 엉덩이가 바닥에 닿지 않고 떠 보여 쓰지 않는다"
+      "note": "꽈당 키 이미지 세 번째 의뢰. 다리 모양은 좋지만 엉덩이가 바닥에 닿지 않고 떠 보여 쓰지 않는다",
+      "set": "fall"
     },
     {
       "file": "gemini-fall/key_fall_v4.png",
@@ -433,7 +436,8 @@
         1400,
         2100
       ],
-      "note": "꽈당 키 이미지. 상체만 주고 바닥에 앉은 치마와 다리를 함께 새로 그린다. 두 다리를 화면 오른쪽으로 모아 앉은 자세. PO 의견 2026-12-27: 상체 방향에 맞게 다리를 반대쪽으로"
+      "note": "꽈당 키 이미지. 상체만 주고 바닥에 앉은 치마와 다리를 함께 새로 그린다. 두 다리를 화면 오른쪽으로 모아 앉은 자세. PO 의견 2026-12-27: 상체 방향에 맞게 다리를 반대쪽으로",
+      "set": "fall"
     },
     {
       "file": "gemini-fall/key_fall_v5.png",
@@ -445,7 +449,8 @@
         1400,
         2100
       ],
-      "note": "꽈당 키 이미지 다섯 번째. 다리 방향은 맞음. PO 의견 2026-12-27: 오른쪽 허벅지, 무릎, 치마 앞쪽 수정 필요"
+      "note": "꽈당 키 이미지 다섯 번째. 다리 방향은 맞음. PO 의견 2026-12-27: 오른쪽 허벅지, 무릎, 치마 앞쪽 수정 필요",
+      "set": "fall"
     },
     {
       "file": "gemini-fall/key_fall_v6.png",
@@ -457,8 +462,200 @@
         1400,
         2100
       ],
-      "note": "꽈당 키 이미지 여섯 번째. 허벅지, 무릎, 치마, 구두, 왼손만 쓴다. 얼굴이 웃는 표정으로 바뀌어 상체는 쓰지 않는다"
+      "note": "꽈당 키 이미지 여섯 번째. 허벅지, 무릎, 치마, 구두, 왼손만 쓴다. 얼굴이 웃는 표정으로 바뀌어 상체는 쓰지 않는다",
+      "set": "fall"
     }
   ],
-  "pending": []
+  "pending": [
+    {
+      "file": "gemini-fall/sit/sit_leg_front.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_leg_front"
+      ],
+      "note": "앞쪽 다리. 허벅지, 무릎, 종아리, 구두"
+    },
+    {
+      "file": "gemini-fall/sit/sit_leg_back.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_leg_back"
+      ],
+      "note": "뒤쪽 다리. 허벅지, 무릎, 종아리, 구두"
+    },
+    {
+      "file": "gemini-fall/sit/sit_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_skirt"
+      ],
+      "note": "앉은 치마, 허리띠, 체인"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_wipe"
+      ],
+      "note": "눈물 닦는 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_floor.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_floor"
+      ],
+      "note": "바닥을 짚는 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_lap_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_lap_left"
+      ],
+      "note": "무릎 위에 얹은 왼쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_lap_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_lap_right"
+      ],
+      "note": "무릎 위에 얹은 오른쪽 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/down/down_low_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_2"
+      ],
+      "note": "컷2 기우뚱. 치마와 두 다리"
+    },
+    {
+      "file": "gemini-fall/down/down_low_3.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_3"
+      ],
+      "note": "컷3 사르르. 치마와 두 다리"
+    },
+    {
+      "file": "gemini-fall/down/down_low_4.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_4"
+      ],
+      "note": "컷4 폭. 치마와 두 다리"
+    },
+    {
+      "file": "gemini-fall/down/down_arm_chest.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_chest"
+      ],
+      "note": "가슴에 모은 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/down/down_arm_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_skirt"
+      ],
+      "note": "치마를 잡은 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/up/up_low_1.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_low_1"
+      ],
+      "note": "무릎 모아 한쪽 세우기. 치마와 두 다리"
+    },
+    {
+      "file": "gemini-fall/up/up_low_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_low_2"
+      ],
+      "note": "반쯤 일어서기. 치마와 두 다리"
+    },
+    {
+      "file": "gemini-fall/up/up_hands.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_hands"
+      ],
+      "note": "치마 앞에 포갠 두 아래팔과 손"
+    },
+    {
+      "file": "gemini-fall/face/face_round.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_round"
+      ],
+      "note": "놀란 눈과 입"
+    },
+    {
+      "file": "gemini-fall/face/face_shut.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_shut"
+      ],
+      "note": "꼭 감은 눈과 입"
+    },
+    {
+      "file": "gemini-fall/face/face_cry.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_cry"
+      ],
+      "note": "눈물 맺힌 눈과 울먹이는 입"
+    },
+    {
+      "file": "gemini-fall/face/face_calm.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_calm"
+      ],
+      "note": "내리깐 눈과 옅은 미소"
+    }
+  ]
 }

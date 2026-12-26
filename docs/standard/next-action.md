@@ -73,6 +73,16 @@ the same pixel position. Exactly five fingers on each hand.
 - 의뢰하기 전에 Idle 파츠를 새 자세로 돌려 겹쳐 보고, **다시 쓸 수 있는 파츠는 의뢰에서 뺀다.** 예: 손 인사는 위팔과 소매를 Idle에서 가져오고 아래팔, 손, 표정만 새로 받는다.
 - Next Action set을 먼저 받아 조립하고, 그 시작 자세와 Idle 사이에 맞춰 T1 6컷을 받는다.
 
+### 파츠가 많은 액션: 섞이지 않게 나누기
+
+구간이 여럿인 액션은 `sources/<캐릭터>/parts-<액션>.json`에 파츠를 먼저 나눠 적는다. 예: [`parts-fall.json`](../../sources/hyangdani/parts-fall.json)
+
+- **그림 한 장에 부위 하나, 레이어 하나.** 팔과 다리를 한 장에 같이 받지 않는다. 짧은 컷의 하체처럼 떨어지지 않는 것만 한 부위로 본다.
+- 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다: `gemini-fall/sit/sit_skirt.png` → `sit_skirt`
+- 다른 구간의 그림을 가져다 쓰지 않는다. Idle이나 다른 액션 파츠를 다시 쓸 때는 `reuse`에 적고 그림을 의뢰하지 않는다.
+- `art.json`에는 `"set": "<액션>"`, `"group": "<액션>/<구간>"`을 적는다. `set`이 `action`이면 손 인사 빌드가 가져간다.
+- 의뢰하기 전과 그림을 받은 뒤에 `python scripts/characters/check_art.py`를 돌린다. 섞이면 멈춘다.
+
 ## ⑤ 조립
 
 확인할 것:
