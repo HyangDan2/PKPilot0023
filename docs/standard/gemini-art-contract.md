@@ -28,11 +28,12 @@ Human Office가 전달할 때의 형식은 [AGENTS.md](../../AGENTS.md)를 따�
 - 일부만 필요하면 기준 그림에서 그 구역을 **832×1248로 원본 배율 그대로 잘라** 보낸다. 결과가 832×1248로 나와도 화질이 줄지 않는다. 자른 위치는 `art.json`의 `crop`에 적는다
 - 제미나이 워터마크(오른쪽 아래 스파클)는 **받은 뒤 Claude가 잘라 낸다.** 파츠와 겹치면 다시 받는다
 - 단색 초록 `#00FF00` 배경. 그림자, 번짐, 글자, 워터마크 없음
+- **기준 그림은 `sources/<캐릭터>/key_idle.png` 한 장이다.** 지금 화면에 나오는 Idle과 같다. 옛 원화(`00_fullbody_master.png` 등)를 붙이면 옛 소매가 섞이므로 붙이지 않는다(PO 2026-12-26)
 - 매번 기준 그림을 입력으로 편집한다. 결과물을 다시 편집하지 않는다
 - left / right는 **보는 사람 기준**
 
 ```text
-Edit the input image 00_fullbody_master.png. Keep the exact same canvas size,
+Edit the input image key_idle.png. Keep the exact same canvas size,
 framing, scale and position. Do not crop, zoom, rotate, re-center or re-pose.
 Keep the same line art style, colors and lighting.
 Background: perfectly flat solid green #00FF00, with no shadow, glow, gradient,

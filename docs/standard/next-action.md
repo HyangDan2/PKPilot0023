@@ -44,14 +44,14 @@ T0 Main(Idle) → T1 Transient → T2 Next → T1' Reverse Transient → T0
 
 ## ② 키 이미지
 
-다음 액션의 **완성 자세 전신 한 장**이다. Idle 기준 그림을 입력으로 편집한다. 엔진에는 들어가지 않는다(`use: reference`).
+다음 액션의 **완성 자세 전신 한 장**이다. Idle 기준 그림(`key_idle.png`)을 입력으로 편집한다. 엔진에는 들어가지 않는다(`use: reference`).
 
 - 파일 이름: `key_<액션>.png`
 - 얼굴, 머리, 의상, 크기, 발 위치는 Idle과 같게 하고 바뀌는 부위만 다르게 그린다.
 - PO가 키 이미지를 확인한 뒤에 다음 단계로 간다. 여기서 바꾸는 것이 가장 싸다.
 
 ```text
-Edit 00_fullbody_master.png. Same character, outfit, face, canvas size, scale and foot
+Edit key_idle.png. Same character, outfit, face, canvas size, scale and foot
 position. Change only the pose: <POSE>. Everything not involved in the pose stays at
 the same pixel position. Exactly five fingers on each hand.
 ```
