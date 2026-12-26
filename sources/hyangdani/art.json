@@ -590,6 +590,70 @@
         1400,
         2100
       ]
+    },
+    {
+      "file": "gemini-fall/face/face_round.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_round"
+      ],
+      "note": "놀란 눈과 입 전신이 아니라 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_shut.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_shut"
+      ],
+      "note": "꼭 감은 눈과 입 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_cry.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_cry"
+      ],
+      "note": "눈물 맺힌 눈과 울먹이는 입 머리 부분 그림이고, 눈과 입, 눈물만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_calm.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_calm"
+      ],
+      "note": "내리깐 눈과 옅은 미소 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
     }
   ],
   "pending": [
@@ -672,46 +736,6 @@
         "up_hands"
       ],
       "note": "치마 앞에 포갠 두 아래팔과 손"
-    },
-    {
-      "file": "gemini-fall/face/face_round.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/face",
-      "layers": [
-        "face_round"
-      ],
-      "note": "놀란 눈과 입"
-    },
-    {
-      "file": "gemini-fall/face/face_shut.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/face",
-      "layers": [
-        "face_shut"
-      ],
-      "note": "꼭 감은 눈과 입"
-    },
-    {
-      "file": "gemini-fall/face/face_cry.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/face",
-      "layers": [
-        "face_cry"
-      ],
-      "note": "눈물 맺힌 눈과 울먹이는 입"
-    },
-    {
-      "file": "gemini-fall/face/face_calm.png",
-      "use": "part",
-      "set": "fall",
-      "group": "fall/face",
-      "layers": [
-        "face_calm"
-      ],
-      "note": "내리깐 눈과 옅은 미소"
     }
   ]
 }
