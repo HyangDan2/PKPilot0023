@@ -143,6 +143,22 @@
   ],
   "pending": [
     {
+      "file": "gemini-fix2/01_hair_back.png",
+      "use": "part",
+      "set": "idle",
+      "crop": [404, 60, 832, 1248],
+      "layers": ["hair_back"],
+      "note": "기준 그림 길이의 짧은 뒷머리. 받으면 v1을 reference로 바꾼다"
+    },
+    {
+      "file": "gemini-fix2/12_hair_side.png",
+      "use": "part",
+      "set": "idle",
+      "crop": [404, 60, 832, 1248],
+      "layers": ["hair_side"],
+      "note": "기준 그림 길이의 짧은 옆머리. 받으면 v1을 reference로 바꾼다"
+    },
+    {
       "file": "gemini-greet/t2_fore_left.png",
       "use": "part",
       "set": "action",

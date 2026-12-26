@@ -20,6 +20,7 @@ ART = {Path(item['file']).name.split('_')[0]: item for item in sorted(
 OUT = ROOT / 'assets/characters/hyangdani/idle'
 W, H = 1664, 2496
 PAD = 6
+HEM_SHADE = np.array([0.08, 0.17, 0.17], np.float32)
 
 
 def load(name):
@@ -92,6 +93,16 @@ def sheer(part, opacity):
     return colour, alpha * (opacity + (1 - opacity) * detail)
 
 
+def skin(part):
+    """Dark skin outlines keep some green from the screen. Bring them back to brown."""
+    colour, alpha = part
+    r, g, b = np.moveaxis(colour, -1, 0)
+    dark = np.clip((190 - r) / 60, 0, 1)
+    out = colour.copy()
+    out[..., 1] = g + (np.minimum(g, 0.45 * r + 0.55 * b) - g) * dark
+    return out, alpha
+
+
 def build():
     art = {name: key(load(name)) for name in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12', '13', '14a', '14b', '15']}
     master, half, closed = load('00'), load('10'), load('11')
@@ -109,7 +120,22 @@ def build():
                    (835, 600), (834, 592), (835, 584), (837, 577), (840, 566), (900, 400)], 0.8)
     # The torso came with a stub of the left arm, which would show when the arm swings.
     stub = region([(560, 590), (655, 590), (668, 700), (676, 760), (680, 900), (560, 900)])
-    torso = torso[0], torso[1] * (1 - neck) * (1 - stub)
+    # Green showed through one bit of lace at the waist. The master has it clean.
+    lace = ellipse(832, 960, 26, 20, 3)[..., None]
+    torso = torso[0] * (1 - lace) + master * lace, torso[1] * (1 - neck) * (1 - stub)
+    # The arm came with skin from the chest, which hid the sheer panel beside the shoulder.
+    chest = region([(694, 540), (800, 540), (800, 900), (671, 900), (675, 790), (680, 745)], 1.5)
+    # The skirt came with its own waist, which hid the knot and the jewel under the bust.
+    waist = region([(400, 800), (1300, 800), (1300, 985), (400, 985)], 4)
+    # The hem throws a shadow on both thighs.
+    hem = region([(560, 1100), (1200, 1100), (1200, 1530), (1045, 1556), (947, 1583), (887, 1583), (860, 1570),
+                  (833, 1561), (773, 1572), (681, 1556), (560, 1530)], 2)[..., None]
+    for name in ('02', '03', '04', '07'):
+        art[name] = skin(art[name])
+    art['02'] = art['02'][0], art['02'][1] * (1 - chest)
+    art['06'] = art['06'][0], art['06'][1] * (1 - waist)
+    for name in ('03', '04'):
+        art[name] = art[name][0] * (1 - hem * HEM_SHADE), art[name][1]
     # Only the two round cups lie on the collar. The band has to pass behind the neck.
     cups = np.maximum.reduce([ellipse(755, 584.5, 39.5, 41, 0.8), ellipse(887, 618, 36, 46, 0.8),
                               region([(695, 518), (728, 526), (735, 550), (730, 612), (695, 612)], 0.8)])
@@ -119,7 +145,7 @@ def build():
     mouth = region([(800, 474), (872, 474), (872, 524), (800, 524)], 4)
     layers = {
         'hair_back': art['01'], 'headphone_band': phones, 'leg_left': art['03'], 'leg_right': art['04'],
-        'arm_right': art['07'], 'sleeve_right': sheer(art['15'], 0.84), 'head': head, 'torso': torso, 'skirt': art['06'],
+        'arm_right': art['07'], 'sleeve_right': sheer(art['15'], 0.62), 'head': head, 'torso': torso, 'skirt': art['06'],
         'sleeve_left_back': sheer(art['14b'], 0.86), 'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
         'headphone_cups': (phones[0], phones[1] * cups),
         'eyes_open': face_art(master, head, eyes), 'eyes_half': face_art(half, head, eyes),
