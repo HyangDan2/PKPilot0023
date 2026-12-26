@@ -7,6 +7,13 @@
   ],
   "art": [
     {
+      "file": "key_idle.png",
+      "use": "reference",
+      "set": "key",
+      "layers": [],
+      "note": "**지금 Idle의 기준 그림(키 이미지).** 의뢰에는 이 그림을 붙인다. 가공 스크립트가 엔진 파츠로 만든다 (PO 2026-12-26)"
+    },
+    {
       "file": "gemini-v1/00_fullbody_master.png",
       "use": "both",
       "layers": [
@@ -34,7 +41,7 @@
           60
         ]
       },
-      "note": "모든 그림의 위치 기준. 뜬 눈, 입, 목뒤의 짧은 머리만 잘라 엔진에 쓴다"
+      "note": "모든 그림의 위치 기준. 뜬 눈, 입, 목뒤의 짧은 머리만 잘라 엔진에 쓴다. 소매가 옛 모양이라 의뢰에는 붙이지 않는다. 의뢰는 key_idle.png로 한다"
     },
     {
       "file": "gemini-v1/01_hair_back.png",
@@ -200,7 +207,7 @@
       "use": "reference",
       "set": "key",
       "layers": [],
-      "note": "손 인사 T2의 완성 자세와 웃는 표정. 832x1248로 받음. PO 승인 2026-12-26"
+      "note": "손 인사 T2의 완성 자세와 웃는 표정. 832x1248로 받음. PO 승인 2026-12-26. 소매는 옛 모양"
     },
     {
       "file": "gemini-fix2/12_hair_side.png",

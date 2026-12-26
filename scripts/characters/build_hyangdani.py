@@ -118,9 +118,36 @@ def skin(part):
     return out, alpha
 
 
+def turn(image, centre, degrees):
+    """Clockwise on screen, like the engine. Premultiplied, so soft edges keep their colour."""
+    rgba = np.array(image).astype(np.float32)
+    rgba[..., :3] *= rgba[..., 3:] / 255
+    planes = [np.array(Image.fromarray(rgba[..., i]).rotate(-degrees, center=centre, resample=Image.BICUBIC)) for i in range(4)]
+    alpha = planes[3].clip(0, 255)
+    colour = np.stack(planes[:3], -1) / np.maximum(alpha, 1)[..., None] * 255
+    return Image.fromarray(np.dstack([colour, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
 def other_side(part):
-    """The left sleeve in the mirror, moved to the right shoulder. Both arms wear the same one, in every action."""
-    return tuple(np.roll(layer[:, ::-1], (20, -22), (0, 1)) for layer in part)
+    """The left sleeve in the mirror, moved to the right arm. Both arms wear the same one, in every action."""
+    colour, alpha = (np.roll(layer[:, ::-1], (20, -22), (0, 1)) for layer in part)
+    image = Image.fromarray(np.dstack([colour, alpha * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
+    # Close to the body, where the PO placed it (2026-12-26). Every action keeps it there.
+    out = np.roll(np.array(turn(image, (985, 700), -2)), -28, 1).astype(np.float32)
+    return out[..., :3], out[..., 3] / 255
+
+
+def key_image(layers, opaque):
+    """The idle as she looks now, on green, for art requests and comparison. Cloth is sheer only over the body."""
+    z = {layer['name']: layer['z'] for layer in json.loads((OUT / 'manifest.json').read_text())['layers']}
+    names = sorted((name for name in layers if name != 'shadow' and not name.startswith('eyes_')), key=z.get)
+    names.insert(next(i for i, name in enumerate(names) if z[name] > z['eyes']), 'eyes_open')
+    seen, cover = np.full((H, W, 3), (214, 208, 232), np.float32), np.zeros((H, W), np.float32)
+    for name in names:
+        colour, alpha = layers[name]
+        seen += (colour - seen) * alpha[..., None]
+        cover = np.maximum(cover, opaque.get(name, alpha))
+    return seen, cover
 
 
 def build():
@@ -185,13 +212,21 @@ def build():
     # when the arm was one picture, the elbow moved the shoulder too and its outline showed twice.
     crease = [(1060, 966), (1045, 981), (1031, 1003), (1025, 1022), (1024, 1040), (1030, 1075), (1040, 1130)]
     front = region([*crease, (1300, 1130), (1300, 600), (1075, 600)], 0.8)
+    front *= 1 - region([(1048, 938), (1071, 938), (1066, 954), (1059, 964), (1048, 970)], 0.6)      # a stray tick of the old outline
     under = region([*[(x + 14, y + 6) for x, y in crease], (1300, 1136), (1300, 600), (1089, 600)], 0.8)
     skin_only = nd.gaussian_filter(nd.grey_closing(art['07'][0], size=(21, 21, 1)), (3, 3, 0))
     fold = region([(1017, 940), (1090, 940), (1090, 1078), (1017, 1078)], 3)[..., None]
     upper = art['07'][0] + (skin_only - art['07'][0]) * fold
+    # Upper arm and forearm part in a small notch, and the background showed through it below the hem of the sleeve.
+    notch = region([(1046, 949), (1078, 949), (1074, 966), (1060, 980), (1046, 976)], 1.2)
+    tone = np.median(upper[952:962, 1040:1050].reshape(-1, 3), 0)
+    drawn = art['07'][1] * (1 - under)
+    edge = np.clip(nd.gaussian_filter(notch, 1), 0, 1)[..., None]
+    upper = upper + (tone - upper) * edge
+    upper_alpha = np.maximum(drawn, notch)
     layers = {
         'hair_back': art['01'], 'headphone_band': phones, 'leg_left': art['03'], 'leg_right': art['04'],
-        'arm_right': (upper, art['07'][1] * (1 - under)), 'arm_right_front': (art['07'][0], art['07'][1] * front),
+        'arm_right': (upper, upper_alpha), 'arm_right_front': (art['07'][0], art['07'][1] * front),
         'head': head, 'torso': torso, 'skirt': art['06'],
         'arm_left': art['02'], 'sleeve_left': sheer(art['14a'], 0.72),
         'headphone_cups': (phones[0], phones[1] * cups),
@@ -221,7 +256,10 @@ def build():
         rgba = np.dstack([colour, alpha * 255])[y0:y1, x0:x1]
         Image.fromarray(rgba.clip(0, 255).round().astype(np.uint8), 'RGBA').save(images / f'{name}.png', optimize=True)
         rects[name] = [x0, y0, x1 - x0, y1 - y0]
-    colour, alpha = key(master)
+    solid = art['14a'][0], art['14a'][1]
+    colour, alpha = key_image(layers, {'sleeve_left': np.roll(solid[1], 20, 0), 'sleeve_right': other_side(solid)[1]})
+    green = colour * alpha[..., None] + np.array([0, 255, 0], np.float32) * (1 - alpha[..., None])
+    Image.fromarray(green.clip(0, 255).round().astype(np.uint8), 'RGB').save(SRC / 'key_idle.png', optimize=True)
     rgba = Image.fromarray(np.dstack([colour, alpha * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
     rgba.resize((W // 2, H // 2), Image.LANCZOS).save(images / 'reference.png', optimize=True)
     return rects

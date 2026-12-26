@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from build_hyangdani import H, OUT as IDLE, PAD, ROOT, SRC, W, key, picture, region, skin
+from build_hyangdani import H, OUT as IDLE, PAD, ROOT, SRC, W, key, picture, region, skin, turn
 
 OUT = ROOT / 'assets/characters/hyangdani/greet'
 ART = {layer: item for item in json.loads((SRC / 'art.json').read_text())['art']
@@ -21,12 +21,11 @@ IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.js
 SHOULDER = {'left': (657, 665), 'right': (985, 700)}
 ELBOW = {'left': (588, 968), 'right': (1082, 975)}
 # Turn of the upper arm and of the sleeve, in degrees, for each still of T1 and for T2.
-# The right sleeve slides in toward the body and its arm follows, or it stands off the body like a loose piece (PO 2026-12-26).
-TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -1)}, 't1_2': {'left': (1.2, 1.2), 'right': (-3, -1.3)},
-        't1_3': {'left': (1, 1), 'right': (-4, -1.7)}, 't1_4': {'left': (0.5, 0.5), 'right': (-4, -1.8)},
-        't1_5': {'left': (0, 0), 'right': (-4, -2)}, 't1_6': {'left': (0, 0), 'right': (-4, -2)},
-        't2': {'left': (0, 0), 'right': (-4, -2)}}
-SLIDE = {'left': {}, 'right': {'t1_1': -11, 't1_2': -20, 't1_3': -28, 't1_4': -28, 't1_5': -28, 't1_6': -28, 't2': -28}}
+# The right sleeve stays where it is in the idle, close to the body, in every pose (PO 2026-12-26).
+TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, 0)}, 't1_2': {'left': (1.2, 1.2), 'right': (-3, 0)},
+        't1_3': {'left': (1, 1), 'right': (-4, 0)}, 't1_4': {'left': (0.5, 0.5), 'right': (-4, 0)},
+        't1_5': {'left': (0, 0), 'right': (-4, 0)}, 't1_6': {'left': (0, 0), 'right': (-4, 0)},
+        't2': {'left': (0, 0), 'right': (-4, 0)}}
 CUTS = 6
 # Bits of the upper arm that were drawn onto a folded forearm. They belong inside the sleeve, not in front of it.
 INSIDE = {('t1_2', 'right'): [(1056, 914), (1040, 942), (1031, 965), (1029, 985), (1033, 1008), (1041, 1030), (1055, 1080), (990, 1080), (990, 890), (1056, 890)],
@@ -65,16 +64,6 @@ def whole_arm(side):
     if side == 'right':
         arm.alpha_composite(idle('arm_right_front'))
     return arm
-
-
-def turn(image, centre, degrees):
-    """Clockwise on screen, like the engine. Premultiplied, so soft edges keep their colour."""
-    rgba = np.array(image).astype(np.float32)
-    rgba[..., :3] *= rgba[..., 3:] / 255
-    planes = [np.array(Image.fromarray(rgba[..., i]).rotate(-degrees, center=centre, resample=Image.BICUBIC)) for i in range(4)]
-    alpha = planes[3].clip(0, 255)
-    colour = np.stack(planes[:3], -1) / np.maximum(alpha, 1)[..., None] * 255
-    return Image.fromarray(np.dstack([colour, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def masked(image, mask):
@@ -128,9 +117,7 @@ def upper(side, degrees, sleeve, bent=False):
 
 def worn(side, prefix):
     """The sleeve as it lies in one pose."""
-    image = Image.new('RGBA', (W, H))
-    image.paste(turn(idle(f'sleeve_{side}'), SHOULDER[side], TURN[prefix][side][1]), (SLIDE[side].get(prefix, 0), 0))
-    return image
+    return turn(idle(f'sleeve_{side}'), SHOULDER[side], TURN[prefix][side][1])
 
 
 def add(name, image, z, pivot, state, parent, **extra):
@@ -187,9 +174,8 @@ def sleeves(prefix, state):
     """One picture of each sleeve for all of T1, so the sheer cloth never flickers between cuts."""
     for side in ('right', 'left'):
         s, c, base = side[0], SHOULDER[side], IDLE_LAYERS[f'arm_{side}']['z']
-        slide = SLIDE[side].get('t2', 0) if state == 'T2' else 0
         image = worn(side, 't2') if state == 'T2' else idle(f'sleeve_{side}')
-        add(f'{prefix}_cuff_{s}', image, base + 0.8, (c[0] + slide, c[1]), state, 'torso', limb=f'sleeve_{side}', flow=CUFF,
+        add(f'{prefix}_cuff_{s}', image, base + 0.8, c, state, 'torso', limb=f'sleeve_{side}', flow=CUFF,
             replaces=f't1_cuff_{s}' if state == 'T2' else f'sleeve_{side}')
 
 
@@ -201,8 +187,7 @@ def limbs():
         x, y = SHOULDER[side]
         for which, limb in enumerate(('upper', 'sleeve')):
             angles = [0] + [TURN[name][side][which] for name in names]
-            slides = [0] + [SLIDE[side].get(name, 0) if limb == 'sleeve' else 0 for name in names]
-            poses = [[[x + s, y], [round(x + s - 300 * np.sin(np.radians(d)), 1), round(y + 300 * np.cos(np.radians(d)), 1)]] for d, s in zip(angles, slides)]
+            poses = [[[x, y], [round(x - 300 * np.sin(np.radians(d)), 1), round(y + 300 * np.cos(np.radians(d)), 1)]] for d in angles]
             found[f'{limb}_{side}'] = {'poses': poses, 'anchor': 0, 'stretch': 0, 'from': f'arm_{side}'}
         found[f'fore_{side}'] = {'poses': [[list(bone[0]), PALMS[side][i]] for i, bone in enumerate(BONES[side])], 'anchor': 0.9, 'stretch': 0.5, 'from': f'arm_{side}'}
     return found
