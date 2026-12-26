@@ -27,9 +27,11 @@ TURN = {'t1_1': {'left': (1.5, 1.5), 'right': (-2, -6)}, 't1_2': {'left': (1.2, 
         't2': {'left': (0, 0), 'right': (-10, -12)}}
 CUTS = 6
 # Small corrections of a drawn forearm that missed the approved pose: turn about the elbow, size, move.
-FIT = {'t1_3': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
-       't1_5': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))}}
-T1, T2 = 0.6, 2.2     # seconds: the six cuts of T1 share T1 equally, and T1R takes as long as T1
+FIT = {'t1_1': {'left': (0, 1, (2, -12))},
+       't1_3': {'right': (12, 0.9, (0, 0)), 'left': (0, 1, (-6, 0))},
+       't1_5': {'right': (0, 0.92, (0, 0)), 'left': (0, 0.92, (-6, 0))},
+       't2': {'left': (0, 0.96, (3, -13)), 'right': (0, 0.96, (-3, -13))}}
+T1, T2 = 0.3, 2.2     # seconds: the six cuts of T1 share T1 equally (0.6 was too slow, three cuts in 0.2 too short), and T1R takes as long as T1
 # Where each panel of the chiffon picture lies on the canvas: its corner, and canvas pixels per picture pixel.
 CHIFFON = {name: ((round(x), round(y)), (0.4, 832 / 1662 / 1.25)) for name, (x, y) in
            {'t1_1': (404 + 600 - 90 / 1.25, 260 + 400 - 130 / 1.25),
@@ -144,17 +146,19 @@ def add(name, image, z, pivot, state, parent, **extra):
 
 def arms(prefix, fore, state, **extra):
     z = {name: layer['z'] for name, layer in IDLE_LAYERS.items()}
-    hang = {'t1_1': ('left', 'right'), 't1_2': ('left', 'right'), 't1_3': ('left',)}.get(prefix, ())     # low arm: the sleeve lies over the elbow
+    # The sleeve lies over the elbow, or the forearm looks pasted on. A raised hand still passes in front of the hair.
+    hang = ('left', 'right') if prefix in ('t1_1', 't1_2') else ('left',)
+    raised = prefix not in ('t1_1', 't1_2')
     flow = {'flow': DRAPE} if state == 'T2' else {}
     for side, base in (('right', z['arm_right']), ('left', z['arm_left'])):
         arm, cloth = TURN[prefix][side]
         s, c = side[0], SHOULDER[side]
         add(f'{prefix}_drape_{s}', sleeve('sleeve_left_back', side, cloth), base - 0.5, c, state, 'torso', **flow, **extra)
         add(f'{prefix}_upper_{s}', upper(side, arm, fore[side]), base, c, state, 'torso', **extra)
-        add(f'{prefix}_cuff_{s}', sleeve('sleeve_left', side, cloth), base + 0.8, c, state, 'torso', **extra)
+        add(f'{prefix}_cuff_{s}', sleeve('sleeve_left', side, cloth), 30.5 if raised and side in hang else base + 0.8, c, state, 'torso', **extra)
         wrist = {'joints': [f'greet_wrist_{side}']} if state == 'T2' else {}
         name = f't2_fore_{side}' if state == 'T2' else f'{prefix}_fore_{s}'
-        add(name, fore[side], base + 0.4 if side in hang else 30, ELBOW[side], state, f'{prefix}_upper_{s}', **wrist, **extra)
+        add(name, fore[side], 30 if raised else base + 0.4, ELBOW[side], state, f'{prefix}_upper_{s}', **wrist, **extra)
 
 
 def face(prefix, state, eyes, mouth, **extra):
@@ -197,7 +201,8 @@ if __name__ == '__main__':
             fore[side] = fit(fore[side], side, *how)
         arms(f't1_{cut}', fore, 'T1', cut=cut)
         face(f't1_{cut}', 'T1', *((idle('eyes', 'images/eyes_half.png'), idle('mouth')) if cut <= 2 else happy), cut=cut)
-    arms('t2', {'left': forearms('t2_fore_left')['left'], 'right': forearms('t2_fore_right')['right']}, 'T2')
+    fore = {side: fit(forearms(f't2_fore_{side}')[side], side, *FIT['t2'][side]) for side in ('left', 'right')}
+    arms('t2', fore, 'T2')
     face('t2', 'T2', *happy)
     left, right = wave(-4), wave(4)
     motion = {

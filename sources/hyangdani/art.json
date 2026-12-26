@@ -385,6 +385,13 @@
         ]
       },
       "note": "화면 오른쪽 아래팔의 쉬폰이 손목에서 팔꿈치로 내려가는 세 컷. t1_1~t1_3의 fore_r에 입힌다"
+    },
+    {
+      "file": "gemini-greet/elbow_left.png",
+      "use": "reference",
+      "set": "transient",
+      "layers": [],
+      "note": "왼쪽 팔꿈치 이음새 수정 시도. 소매를 팔꿈치 앞에 덮는 것으로 해결해 엔진에는 쓰지 않는다"
     }
   ],
   "pending": []
