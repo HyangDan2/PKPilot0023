@@ -224,6 +224,9 @@ HANG = table("""1283 1347 1262 1404|1251 1362 1228 1412|1242 1335 1220 1382|1261
 # Its right end lies over the thigh and past it, so the thigh only comes out from under the hem (PO 2026-12-27).
 _over = np.interp(HANG[:, 2], [1100, 1150, 1185, 1225], [0, 0.35, 0.8, 1]) * np.interp(HANG[:, 3], [1240, 1350], [0, 1])
 HANG[:, 2:] += _over[:, None] * (52, 20)
+# As in the key picture: the hem lies flat across the left thigh, and the middle tip hangs between the thighs, not over the left one.
+for (_x, _y), (_dx, _dy), (_w, _h) in (((895, 1375), (0, 38), (85, 75)), ((1050, 1490), (36, -26), (55, 75))):
+    HANG[:, 2:] += np.exp(-((HANG[:, 2] - _x) / _w) ** 2 - ((HANG[:, 3] - _y) / _h) ** 2)[:, None] * (_dx, _dy)
 
 
 def bend(old, new, step=16):
