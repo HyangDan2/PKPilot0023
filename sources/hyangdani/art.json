@@ -895,7 +895,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. 이전 합성본에 새 다리(key_cover_leg)를 합쳤다. PO 확인 대기"
+      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. 이전 합성본에 새 다리(key_cover_leg)를 합쳤다. PO 승인 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_aim.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지. 오른쪽으로 조금 튼 뒷모습으로 서서 소총을 어깨에 대고 화면 안쪽을 겨눈다. 벽, 불꽃, 고리는 그리지 않는다. 받음 2026-12-27, PO 확인 대기"
     }
   ],
   "pending": []
