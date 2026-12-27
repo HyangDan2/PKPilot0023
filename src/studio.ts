@@ -34,12 +34,15 @@ function say(text: string, error = false): void {
   message.classList.toggle('is-error', error);
 }
 
+/** The parts in the cells now. An action changes them on the way. */
+let celled = '';
 function applyView(): void {
   if (!scene) return;
   const names = scene.parts, { width, height } = wrap.getBoundingClientRect();
   // The column count that leaves the largest near-square cells.
   const size = (columns: number) => Math.min(width / columns, height / Math.ceil(names.length / columns));
   const columns = names.map((_, i) => i + 1).reduce((best, n) => size(n) >= size(best) ? n : best, 1);
+  celled = names.join();
   scene.skeleton = bones.checked;
   scene.partColumns = split.checked ? columns : null;
   bones.disabled = split.checked;
@@ -48,7 +51,7 @@ function applyView(): void {
   cells.replaceChildren(...names.map(name => {
     const cell = document.createElement('span');
     const sways = artwork.manifest.layers.some(layer => layer.name === name && layer.motion.hair > 0);
-    cell.textContent = (partNames[name] ?? name) + (sways ? ` · 흔들림 ${IdleScene.hairGain}배` : '');
+    cell.textContent = (move?.def.parts?.find(part => part.name === name)?.label ?? partNames[name] ?? name) + (sways ? ` · 흔들림 ${IdleScene.hairGain}배` : '');
     return cell;
   }));
 }
@@ -67,7 +70,11 @@ function show(action?: Action, over?: Action): void {
   move = over;
   scene.breath = scene.hair = selected.strength;
   blink = createBlink(scene, artwork.manifest.rig.blink);
-  scene.onFrame = t => { blink.update(t); sync(); };
+  scene.onFrame = t => {
+    blink.update(t);
+    sync();
+    if (split.checked && scene!.parts.join() !== celled) applyView();
+  };
   applyView();
   scene.resize();
   // A loop is meant to be running; a one-shot waits for the play button.

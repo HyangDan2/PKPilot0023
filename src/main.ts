@@ -424,6 +424,7 @@ function syncTime(): void {
   $('head').style.left = `${(strip.slice(0, index).reduce((sum, item) => sum + item.share, 0) + part * (strip[index]?.share ?? 0)) * 100}%`;
   $('time-out').textContent = `${Math.floor((state?.time ?? at) * 60 + 1e-3)}프레임 ${at.toFixed(2)}초`;
   listParts();
+  if (over.split && scene.parts.join() !== celled) showCells(true);
 }
 
 function setPlaying(playing: boolean): void { scene.paused = !playing; }
@@ -462,19 +463,11 @@ function placeReference(): void {
 
 function applyView(): void {
   if (!scene) return;
-  const make = tab === 'make', names = scene.parts, cells = $('cells');
+  const make = tab === 'make';
   // The part grid uses the free part of the screen, so it is measured after the class is set.
   frame.classList.toggle('is-split', make && over.split);
-  const { clientWidth: width, clientHeight: height } = frame;
-  const cell = (columns: number) => Math.min(width / columns, height / Math.ceil(names.length / columns));
-  const columns = names.map((_, i) => i + 1).reduce((best, n) => cell(n) >= cell(best) ? n : best, 1);
   scene.skeleton = make && over.bones;
-  scene.partColumns = make && over.split ? columns : null;
-  cells.hidden = !scene.partColumns;
-  // The canvas splits its size evenly, so the cells must too: long names may not widen them.
-  cells.style.gridTemplate = `repeat(${Math.ceil(names.length / columns)}, minmax(0, 1fr)) / repeat(${columns}, minmax(0, 1fr))`;
-  cells.replaceChildren(...names.map(name =>
-    Object.assign(document.createElement('span'), { textContent: partLabels[name] ?? name, title: name })));
+  showCells(make && over.split);
   if (!make) {
     scene.hidden.clear();
     listed = '';
@@ -485,6 +478,27 @@ function applyView(): void {
   $('speed').setAttribute('aria-label', `재생 속도 ${scene.speed}배`);
   placeReference();
   scene.resize();
+}
+
+/** One cell for each part on the screen. An action changes its parts on the way, and the cells with them. */
+let celled = '';
+function showCells(on: boolean): void {
+  const names = on ? scene.parts : [], cells = $('cells');
+  celled = names.join();
+  cells.hidden = !on;
+  if (!on) {
+    scene.partColumns = null;
+    return;
+  }
+  const { clientWidth: width, clientHeight: height } = frame;
+  const cell = (columns: number) => Math.min(width / columns, height / Math.ceil(names.length / columns));
+  const columns = names.map((_, i) => i + 1).reduce((best, n) => cell(n) >= cell(best) ? n : best, 1);
+  scene.partColumns = columns;
+  // The canvas splits its size evenly, so the cells must too: long names may not widen them.
+  cells.style.gridTemplate = `repeat(${Math.ceil(names.length / columns)}, minmax(0, 1fr)) / repeat(${columns}, minmax(0, 1fr))`;
+  const own = new Map(scene.move?.action.def.parts?.map(part => [part.name, part.label]));
+  cells.replaceChildren(...names.map(name =>
+    Object.assign(document.createElement('span'), { textContent: own.get(name) ?? partLabels[name] ?? name, title: name })));
 }
 
 // ---------- menus and the sheet ----------

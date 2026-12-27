@@ -1,7 +1,7 @@
 import { ArtworkError, type Artwork, type LayerDef, type Manifest, type Articulation } from './artwork';
 import { makeHairSpring, secondaryFlags, type secondaryMode } from './secondary';
 import { jointIndices } from './refine-mesh';
-import { makePoser, stateAt, type Action, type ActionState } from './action';
+import { makePoser, stateAt, type Action, type ActionState, type Pose } from './action';
 
 type Layer = {
   def: LayerDef;
@@ -563,7 +563,14 @@ export class IdleScene {
     ];
     const idx = jointIndices(segX, segY, append, logicalBox);
     if (pos.length / 2 > 65535) throw new ArtworkError('joint mesh is too dense');
-    const { morph } = layer.def, moved: number[] = [];
+    const vao = this.vertexArray(pos, uv, idx, this.moved(layer.def, uv));
+    layer.vao = vao;
+    layer.count = idx.length;
+  }
+
+  /** How far each point of a part, given as u, v, goes in the part's other shape. */
+  private moved({ morph }: LayerDef, uv: number[]): number[] {
+    const moved: number[] = [];
     if (morph) for (let i = 0; i < uv.length; i += 2) {
       const x = uv[i] * (morph.columns - 1), y = uv[i + 1] * (morph.rows - 1);
       const c = Math.min(morph.columns - 2, Math.floor(x)), r = Math.min(morph.rows - 2, Math.floor(y)), u = x - c, v = y - r;
@@ -572,9 +579,7 @@ export class IdleScene {
         moved.push((at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
       }
     }
-    const vao = this.vertexArray(pos, uv, idx, moved);
-    layer.vao = vao;
-    layer.count = idx.length;
+    return moved;
   }
 
   private vertexArray(pos: number[], uv: number[], idx: number[], moved: number[] = []): WebGLVertexArrayObject {
@@ -607,22 +612,23 @@ export class IdleScene {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
       return tex;
     };
-    const mesh = ({ pos, idx }: { pos: number[]; idx: number[] }) =>
-      ({ vao: this.vertexArray(pos, pos.map(() => 0.5), idx), count: idx.length });
+    const mesh = ({ pos, idx }: { pos: number[]; idx: number[] }, def?: LayerDef) => {
+      // A bone bends with its part.
+      const inside = (value: number, i: number) => Math.min(1, Math.max(0, (value - def!.rect[i % 2]) / def!.rect[i % 2 + 2]));
+      const moved = def?.morph ? this.moved(def, pos.map(inside)) : [];
+      return { vao: this.vertexArray(pos, pos.map(() => 0.5), idx, moved), count: idx.length };
+    };
     const { stage: { w, h }, skeleton } = this.manifest;
     this.shade = { ...mesh({ pos: [0, 0, w, 0, 0, h, w, h], idx: [0, 1, 2, 1, 3, 2] }), colour: colour(12, 10, 16, 255) };
 
     const paths = (skeleton?.bones ?? []).map(({ layer, path }) =>
       ({ layer, points: path.map(name => skeleton!.joints[name]) }));
-    // Action parts: a joint at each pivot, joined to the parent part's pivot.
-    const drawn = new Set<string>();
-    for (const own of [this.action, ...this.moves].map(action => action?.def.skeleton)) {
-      for (const { layer, path } of own?.bones ?? []) {
-        drawn.add(layer);
-        paths.push({ layer, points: path.map(name => own!.joints[name]) });
-      }
+    const actions = [this.action, ...this.moves].flatMap(action => action ? [action.def] : []);
+    for (const { skeleton: own } of actions) {
+      for (const { layer, path } of own?.bones ?? []) paths.push({ layer, points: path.map(name => own!.joints[name]) });
     }
-    const parts = [this.action, ...this.moves].flatMap(action => action?.def.parts ?? []).filter(part => !drawn.has(part.name));
+    // An action without a skeleton shows the pivot of each part, joined to the parent part's pivot.
+    const parts = actions.filter(def => !def.skeleton).flatMap(def => def.parts ?? []);
     for (const part of parts) {
       paths.push({ layer: part.name, points: [part.pivot] });
       const parent = parts.find(other => other.name === part.parent);
@@ -633,7 +639,7 @@ export class IdleScene {
       ({ layer, meshes: skeletonMesh(paths.filter(path => path.layer === layer.def.name).map(path => path.points)) }));
     // Every line first, so joints stay on top.
     const bones = colours.flatMap((tint, i) => byLayer.filter(({ meshes }) => meshes[i].idx.length)
-      .map(({ layer, meshes }): Bone => ({ layer, colour: tint, ...mesh(meshes[i]) })));
+      .map(({ layer, meshes }): Bone => ({ layer, colour: tint, ...mesh(meshes[i], layer.def) })));
     return bones;
   }
 
@@ -644,23 +650,41 @@ export class IdleScene {
       .sort((a, b) => (pose?.get(a)?.z ?? 0) - (pose?.get(b)?.z ?? 0));
   }
 
-  /** Parts that can move, back to front. */
+  /** Parts that can move, back to front. While an action plays, the ones it draws at this moment. */
   get parts(): string[] {
     const moving = new Set(this.moves.flatMap(move => move.layers.map(def => def.name)));
+    if (this.move) {
+      const still = new Set(this.layers.filter(({ def }) => !moving.has(def.name) && !def.motion.breath && !def.motion.hair).map(({ def }) => def.name));
+      return this.drawn.filter(name => !still.has(name));
+    }
     return this.layers.map(layer => layer.def).filter(({ name }) => !moving.has(name))
       .filter(({ name, motion }) => motion.breath || motion.hair || this.action?.layers.some(part => part.name === name))
       .map(({ name }) => name);
   }
 
-  private partCells() {
+  /** The part of the stage that a layer covers in this pose. */
+  private covered({ rect: [x, y, w, h], morph }: LayerDef, pose: Pose): LayerDef['rect'] {
+    const outline = morph ? Array.from({ length: morph.columns * morph.rows }, (_, i) => [
+      x + w * (i % morph.columns) / (morph.columns - 1) + morph.points[i * 2] * pose.morph,
+      y + h * Math.floor(i / morph.columns) / (morph.rows - 1) + morph.points[i * 2 + 1] * pose.morph,
+    ]) : [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+    const corners = outline.map(([px, py]) => {
+      const sy = pose.floor + (py - pose.floor) * pose.stretch;
+      return [pose.a * px - pose.b * sy + pose.x, pose.b * px + pose.a * sy + pose.y];
+    });
+    const xs = corners.map(([px]) => px), ys = corners.map(([, py]) => py), left = Math.min(...xs), top = Math.min(...ys);
+    return [left, top, Math.max(...xs) - left, Math.max(...ys) - top];
+  }
+
+  private partCells(poses?: Map<string, Pose>) {
     const names = this.parts, columns = this.partColumns!, rows = Math.ceil(names.length / columns);
     const { stage } = this.manifest, w = this.viewW / columns, h = this.viewH / rows;
     const label = 34 * this.viewH / Math.max(1, this.canvas.clientHeight);
     return new Map(names.map((name, i) => {
       const own = this.action?.layers.some(part => part.name === name);
-      // An action's part can travel anywhere, so its cell shows the whole stage.
-      const [rx, ry, rw, rh] = own ? [0, 0, stage.w, stage.h]
-        : this.layers.find(layer => layer.def.name === name)!.def.rect;
+      const { def } = this.layers.find(layer => layer.def.name === name)!, pose = this.move ? poses?.get(name) : undefined;
+      // A part of the loop can travel anywhere, so its cell shows the whole stage. In an action the cell follows the part.
+      const [rx, ry, rw, rh] = pose ? this.covered(def, pose) : own ? [0, 0, stage.w, stage.h] : def.rect;
       const x = i % columns * w, y = Math.floor(i / columns) * h;
       const scale = Math.min(w / rw, (h - label) / rh) * 0.86;
       return [name, { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), scale,
@@ -790,7 +814,7 @@ export class IdleScene {
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
     };
     if (this.partColumns) {
-      const cells = this.partCells();
+      const cells = this.partCells(pose?.poses);
       gl.enable(gl.SCISSOR_TEST);
       for (const layer of layers) {
         const cell = cells.get(layer.def.name);

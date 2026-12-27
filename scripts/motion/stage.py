@@ -10,18 +10,24 @@ from contextlib import contextmanager
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-DRAW = """([t, action, end, breath]) => {
+DRAW = """([t, action, end, breath, only]) => {
   const k = window.__pkpilot;
   if (t < 0) k.seek(0); else if (end && t >= end) k.seek(t - end); else k.seek(t, action);
   if (!breath) k.scene.breath = 0;
+  const before = new Set(k.scene.hidden);
+  if (only) for (const name of k.scene.drawn) if (!only.includes(name)) k.scene.hidden.add(name);
   k.scene.draw();
-  return document.getElementById('stage').toDataURL('image/png');
+  const data = document.getElementById('stage').toDataURL('image/png');
+  k.scene.hidden.clear();
+  before.forEach(name => k.scene.hidden.add(name));
+  return data;
 }"""
 
 
 @contextmanager
 def stage(args):
-    """draw(seconds) gives the whole stage. Below 0 it is the idle, and from `end` on it is the idle again."""
+    """draw(seconds) gives the whole stage. Below 0 it is the idle, and from `end` on it is the idle again.
+    only: names of the layers to draw."""
     with sync_playwright() as p:
         browser = p.chromium.launch(args=['--enable-gpu'])
         page = browser.new_page(viewport={'width': 1086, 'height': 1448})
@@ -31,8 +37,8 @@ def stage(args):
         page.wait_for_function('window.__pkpilot && window.__pkpilot.ready', timeout=30000)
         page.evaluate('window.__pkpilot.pause()')
 
-        def draw(t, end=None, breath=True):
-            data = page.evaluate(DRAW, [t, args.action, end, breath])
+        def draw(t, end=None, breath=True, only=None):
+            data = page.evaluate(DRAW, [t, args.action, end, breath, only])
             image = Image.open(io.BytesIO(base64.b64decode(data.split(',')[1]))).convert('RGBA')
             back = Image.new('RGBA', image.size, args.back)
             back.alpha_composite(image)

@@ -41,14 +41,6 @@
           "body": "arm_right",
           "draws": "바닥을 짚는 아래팔과 손"
         },
-        "sit_arm_lap_left": {
-          "body": "arm_left",
-          "draws": "무릎 위에 얹은 왼쪽 아래팔과 손"
-        },
-        "sit_arm_lap_right": {
-          "body": "arm_right",
-          "draws": "무릎 위에 얹은 오른쪽 아래팔과 손"
-        },
         "sit_arm_ankle": {
           "body": "arm_left",
           "draws": "발목 쪽으로 내린 왼팔",
@@ -57,6 +49,14 @@
         "sit_upper_wipe": {
           "body": "upper_right",
           "draws": "눈물 닦을 때 든 어깨와 위팔, 소매"
+        },
+        "sit_arm_lap_left_v2": {
+          "body": "arm_left",
+          "draws": "무릎 위에 얹은 왼쪽 아래팔과 손"
+        },
+        "sit_arm_lap_right_v2": {
+          "body": "arm_right",
+          "draws": "무릎 위에 얹은 오른쪽 아래팔과 손"
         }
       }
     },
