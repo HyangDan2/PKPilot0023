@@ -909,14 +909,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 대기(엄폐) 키 이미지. 다리를 기본 자세보다 길게 다시 그린다. key_cover_final2를 대신한다. 받음 2026-12-27, PO 확인 대기"
+      "note": "HD2Cops 대기(엄폐) 키 이미지. 다리를 기본 자세보다 길게 다시 그린다. key_cover_final2를 대신한다. 받음 2026-12-27, PO 반려: 이전 엄폐 그림(key_cover_final2)이 나음"
     },
     {
       "file": "gemini-cops/key_aim2.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지. 왼발은 벽 쪽, 오른발은 뒤로 빼고 상체를 숙여 겨눈다. key_aim을 대신한다. 받음 2026-12-27, PO 확인 대기"
+      "note": "HD2Cops 총격 키 이미지. 왼발은 벽 쪽, 오른발은 뒤로 빼고 상체를 숙여 겨눈다. key_aim을 대신한다. 받음 2026-12-27, PO 선택"
     }
   ],
   "pending": []
