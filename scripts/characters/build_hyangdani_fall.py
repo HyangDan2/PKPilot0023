@@ -142,10 +142,41 @@ def reshape(picture_rect, points, towards):
     return {'columns': 24, 'rows': 24, 'points': [round(float(v), 1) for v in moved.ravel()]}
 
 
+# Legs were drawn half as thick again as the standing ones (PO 2026-12-27). Outline points and where they go; shoes stay.
+SLIM = {
+    'sit_leg_front': """858 1997 826 2027|980 2095 946 2125|1068 2200 1036 2226|1130 2290 1106 2304|1138 2335 1120 2342|690 2165 690 2174|760 2215 758 2228
+830 2243 830 2260|980 2300 986 2314|730 2248 730 2262|620 2258 620 2264|1100 2405 1088 2407|1030 2430 1030 2430|950 2415 950 2415|830 2395 830 2393
+700 2365 700 2363|540 2328 540 2328|530 2250 530 2250|300 2300 300 2300|400 2210 400 2210|400 2350 400 2350|480 2230 480 2230""",
+    'sit_leg_back': """1000 1890 978 1908|1144 2011 1120 2033|1272 2145 1246 2167|1355 2234 1332 2249|1366 2279 1350 2287|1336 2343 1326 2345|1272 2366 1272 2366
+1144 2358 1144 2358|952 2333 952 2332|761 2298 761 2297|1221 2250 1222 2264|1093 2211 1093 2230|1080 2206 1080 2226|978 2151 976 2162|863 2081 861 2090
+952 2221 952 2236|799 2227 799 2236|671 2219 671 2222|620 2289 620 2289|390 2300 390 2300|530 2130 530 2130|620 2150 620 2150|600 2220 600 2220""",
+    'down_low_3': """777 1997 785 1997|890 2140 899 2140|950 2240 954 2244|1000 1940 984 1940|1072 2130 1054 2130|1100 2230 1080 2234|1155 1940 1117 1940|1192 2130 1152 2130
+1200 2230 1162 2234|1190 2280 1156 2282|1120 2320 1104 2320|1010 2340 1006 2340|900 2297 900 2296|800 2262 800 2260|700 2215 700 2213|850 2140 850 2146
+700 2125 700 2128|560 2170 560 2170|400 2100 400 2100|480 2320 480 2320|600 2060 600 2060|620 2200 620 2200|680 2300 680 2300|640 2040 640 2040|780 2060 780 2060"""}
+
+
+def slim(name, image):
+    """Narrows drawn legs across their length. The outline moves, and what lies between follows."""
+    if name not in SLIM:
+        return image
+    points = np.array([line.split() for line in SLIM[name].replace('\n', '|').split('|')], float)
+    old, new = points[:, :2], points[:, 2:]
+    corners = np.array([(0, 0), (W, 0), (0, H), (W, H)], float)
+    y, x = np.mgrid[0:H + 16:16, 0:W + 16:16]
+    field = RBFInterpolator(np.vstack([new, corners]), np.vstack([old - new, corners * 0]), kernel='linear')(np.stack([x.ravel(), y.ravel()], 1).astype(float))
+    dx, dy = (nd.zoom(field[:, i].reshape(x.shape), 16, order=1, grid_mode=True, mode='nearest')[8:H + 8, 8:W + 8] for i in (0, 1))
+    y, x = np.mgrid[:H, :W]
+    rgba = np.array(image).astype(float)
+    rgba[..., :3] *= rgba[..., 3:] / 255
+    out = np.stack([nd.map_coordinates(rgba[..., c], [y + dy, x + dx], order=1) for c in range(4)], -1)
+    out[..., :3] *= 255 / np.maximum(out[..., 3:], 1)
+    return Image.fromarray(out.clip(0, 255).round().astype(np.uint8))
+
+
 def legs(name, hem, left, right, knee, longer, shoes=None):
     """Only the legs of a drawn lower body. The thighs, between their left and right outline, are made longer
     towards the hip, so they reach up behind the skirt. shoes: rows from which everything beside the thighs stays."""
-    image = np.array(cloth(name))
+    image = np.array(slim(name, cloth(name)))
     y, x = np.mgrid[:H, :W].astype(float)
     side = lambda line, rows: line[0][0] + (rows - line[0][1]) * (line[1][0] - line[0][0]) / (line[1][1] - line[0][1])
     sy = np.where(y < knee, knee - (knee - y) / longer, y)
@@ -261,9 +292,9 @@ if __name__ == '__main__':
                                ((797, 1652), (900, 1780)), ((1125, 1635), (1134, 1785)), 1780, 1.8),
           7.5, 170, 28, [[down[0], down[1]], [up[1], up[0]]])
     lower('fall_legs_3', legs('down_low_3', [(782, 2005), (822, 1988), (850, 1962), (880, 1960), (905, 1935), (950, 1925), (980, 1950), (1010, 1975), (1035, 2000), (1100, 1986), (1127, 1972), (1160, 1964)],
-                               ((777, 1997), (890, 2140)), ((1155, 1940), (1192, 2130)), 2140, 2.1, 2024),
+                               ((785, 1997), (899, 2140)), ((1117, 1940), (1152, 2130)), 2140, 2.1, 2024),
           7.5, 515, 28, [[down[1], down[2]], [up[2], up[1]]], 85)
-    back = np.array(flesh('sit_leg_back'))
+    back = np.array(slim('sit_leg_back', flesh('sit_leg_back')))
     unit = lambda x, y: (round(135 + x * 1400 / W), round(600 + y * 2100 / H))
     x, y = unit(640, 1640)
     back[:y, :x] = 0
@@ -271,7 +302,7 @@ if __name__ == '__main__':
     back[:y, :x] = 0
     hidden = unit(0, 1480)[1]
     lower('fall_leg_back', rows(Image.fromarray(back), hidden), 8.4, SEAT, 0, seat)
-    lower('fall_leg_front', rows(flesh('sit_leg_front'), hidden), 8.5, SEAT, 0, seat)
+    lower('fall_leg_front', rows(slim('sit_leg_front', flesh('sit_leg_front')), hidden), 8.5, SEAT, 0, seat)
 
     # One skirt all the way: the standing drawing bends into the seated shape, and hands over to the seated drawing in the same shape.
     down_mid, up_mid, blend = when(400, 0, T1), when(400, UP, END), 0.025
