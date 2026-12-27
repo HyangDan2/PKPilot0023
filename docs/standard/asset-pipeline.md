@@ -1,4 +1,4 @@
-# 표준 3. 원화 처리 가이드 (Claude 작업용)
+# 표준 3. 원화 처리 가이드 (담당 엔지니어용)
 
 받은 원화를 엔진 파츠로 만드는 순서다. 예: [`scripts/characters/build_hyangdani.py`](../../scripts/characters/build_hyangdani.py)
 

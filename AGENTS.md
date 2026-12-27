@@ -1,5 +1,7 @@
 # PKPilot0023 에이전트 가이드
 
+**새 동작을 만들거나 고칠 때는 [작업 순서](docs/standard/workflow.md)를 먼저 읽고 그 순서대로 한다.** Claude, Codex 등 모든 에이전트에 똑같이 적용한다.
+
 ## 원화 표기: 참고용인지 엔진 파츠인지
 
 받은 그림은 모두 `sources/<캐릭터>/art.json`에 적는다. 예: [`sources/hyangdani/art.json`](sources/hyangdani/art.json)
@@ -27,7 +29,7 @@
 2. 요청서의 파일 표에 **용도**(참고용 / 엔진 파츠)와 **실제로 쓰는 부분**을 적는다. 전신으로 받는 이유가 위치 맞추기면 그렇게 쓴다.
 3. 함께 올리는 참고 그림은 파일명을 `ref_`로 시작한다.
 4. 파츠는 다른 레이어 모양대로 자르지 않고 온전히, 넉넉히 겹치게 받는다. 앞뒤 순서와 마스크는 이쪽에서 처리한다. 비치는 천은 불투명하게 받고 투명도는 조립할 때 넣는다.
-5. 의뢰 글은 드라이브 `messages`에 남기고, 입력 그림과 지시문은 Claude가 크롬에서 제미나이에 직접 보낸다. 방법은 [원화 의뢰](docs/standard/gemini-art-contract.md)를 따른다. 크롬을 쓸 수 없으면 입력 그림을 zip으로 **세션에서** Human Office(PO)에게 준다.
+5. 의뢰 글은 드라이브 `messages`에 남기고, 입력 그림과 지시문은 담당 엔지니어가 크롬에서 제미나이에 직접 보낸다. 방법은 [원화 의뢰](docs/standard/gemini-art-contract.md)를 따른다. 크롬을 쓸 수 없으면 입력 그림을 zip으로 **세션에서** Human Office(PO)에게 준다.
 6. **한 번에 한 장 작업만** 전달하고, 검사가 끝나면 다음 작업을 준다. 세션에서는 매번 아래 대시보드로 보고한다.
 
    ```text
@@ -46,7 +48,7 @@
 
 **화면으로 확인하거나 조합을 만들 때는 [모션 스튜디오](docs/standard/studio.md)를 먼저 읽는다.**
 
-[Manifest](docs/standard/manifest.md) · [원화 의뢰](docs/standard/gemini-art-contract.md) · [원화 처리와 확인](docs/standard/asset-pipeline.md) · [다음 액션](docs/standard/next-action.md) · [배포](docs/deployment-guide.md)
+[작업 순서](docs/standard/workflow.md) · [Manifest](docs/standard/manifest.md) · [원화 의뢰](docs/standard/gemini-art-contract.md) · [원화 처리와 확인](docs/standard/asset-pipeline.md) · [다음 액션](docs/standard/next-action.md) · [배포](docs/deployment-guide.md)
 
 배포 전에는 원화 처리 문서의 **확대 확인**을 빠짐없이 한다.
 
@@ -56,6 +58,7 @@
 - `assets/characters/<캐릭터>/<동작>/`: 엔진이 읽는 완성 파츠와 manifest. 여기 `layers`는 모두 엔진 파츠이고, `reference`만 검사용 참고 그림이다.
 - `assets/background/<배경>/`: 배경
 - `assets/scenes/<조합>.json`: 배경, 캐릭터, 자리와 크기를 묶은 예시 조합
+- `scripts/motion/`: 받은 그림 비교, 확대 시트, 확인용 영상
 - `sources/<캐릭터>/`: 원화와 `art.json`. 제미나이 원본 PNG는 용량 때문에 Git에 넣지 않는다.
 - 다른 사이트에는 `npm run export -- --character <이름> --to <경로>`로만 보낸다. 받은 쪽 사본은 고치지 않는다.
 
