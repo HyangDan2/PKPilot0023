@@ -360,7 +360,7 @@ def lifted(t, rise, fall):
 
 def lift_arm(picture_rect, cells=24):
     """The grid that lifts the upper arm to the wiping elbow (PO 2026-12-27). The round shoulder stays on the body,
-    the arm bends out below it, gets shorter only along the bone, and keeps its thickness."""
+    the arm bends out below it, and gets shorter only along the bone."""
     x, y, w, h = picture_rect
     grid = np.array([(x + w * i / (cells - 1), y + h * j / (cells - 1)) for j in range(cells) for i in range(cells)], float)
     shoulder, rest, wipe = np.array(IDLE_LAYERS['arm_right']['pivot'], float), np.array(BONE['lap_r'][0], float), np.array(BONE['wipe'][0], float)
@@ -387,6 +387,12 @@ def lift_arm(picture_rect, cells=24):
     s = (grid - shoulder) @ axis / length
     aside = (grid - shoulder) @ np.array([-axis[1], axis[0]])
     a = np.interp(s, along, angle)
+    # The drawn arm is a third thinner than the left one: the body hid that. Lifted, it gets the left one's thickness (PO 2026-12-27).
+    outline = -20
+    fuller = np.interp(s, [0, 0.12, 0.28, 0.6, 1], [1, 1.25, 1.48, 1.36, 1.25])
+    aside = np.where(aside > outline, outline + (aside - outline) * fuller, aside)
+    aside = np.where((aside < -45) & (s > 0.55), -45 + (aside + 45) * 0.35, aside)      # the flare of the sleeve stays behind the elbow
+    aside = aside - np.interp(s, [0, 0.12, 0.3, 0.5, 0.8, 1], [0, 9, 22, 22, 10, 0])      # a round upper line, no hollow below the shoulder
     near = np.maximum(aside, -78)      # the empty corner outside the arm keeps its shape: folded, it left a dot
     to = np.stack([np.interp(s, along, line[:, k]) for k in (0, 1)], 1) + near[:, None] * side(a) + (aside - near)[:, None] * side(start)
     moved = np.where((s > 0)[:, None], to - grid, 0)
