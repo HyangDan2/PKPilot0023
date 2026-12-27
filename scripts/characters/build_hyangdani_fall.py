@@ -64,6 +64,17 @@ def lean(t):
     return float(rising(1, t) if t >= UP else GET_UP[0, 1] * smooth((t - UP + HELD + BOW) / BOW))
 
 
+def swing(t, late=0.0):
+    """Getting up sways a little from side to side, from 1 (right) to -1 (left). late: how much later a part follows.
+    The hips lead, then the upper body, the skirt, the head and the hands (PO 2026-12-27)."""
+    x = t - late - UP
+    beats = [(0, 0), (MOVE, 0.8), (2 * MOVE, 1), (RISE + 0.03, -0.9), (RISE + 0.15, 0.4), (RISE + 0.28, 0)]
+    for (a, v), (b, w) in zip(beats, beats[1:]):
+        if a <= x < b:
+            return float(v + (w - v) * smooth((x - a) / (b - a)))
+    return 0.0
+
+
 def drop(t):
     t = np.asarray(t, float)
     late = np.clip(t - T1, 0, None)
@@ -87,7 +98,7 @@ def seated(t):
         puff = 0.1 * abs(np.sin(np.pi * (t - UP) / MOVE)) * (not MOVE < t - UP < 2 * MOVE)
     if t > STOOD:
         puff = 0.12 * np.exp(-9 * (t - STOOD)) * np.sin(np.pi * np.clip((t - STOOD) / 0.25, 0, 1))
-    return float(np.clip(drop(t) / SEAT, 0, 1) + puff)
+    return float(np.clip(drop(max(UP, t - 0.02) if t > UP else t) / SEAT, 0, 1) + puff)
 
 
 def when(level, start, stop):
@@ -247,11 +258,11 @@ def slim(name, image):
     return bent(image, np.vstack([old, shoe]), np.vstack([new, landed + (shoe - ankle) * SHOE]))
 
 
-def lit(image, dark, bright, where):
-    """Skin in the shade gets the colour of skin in the light."""
+def shade(image, now, wanted, where):
+    """Gives skin of one shade another one."""
     a = np.array(image).astype(float)
     is_skin = np.clip((a[..., 0] - a[..., 2] - 8) / 12, 0, 1)
-    gain = np.array(bright, float) / np.array(dark, float) - 1
+    gain = np.array(wanted, float) / np.array(now, float) - 1
     a[..., :3] *= 1 + gain * (where * is_skin)[..., None]
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8))
 
@@ -366,13 +377,15 @@ if __name__ == '__main__':
     below = np.clip(line[None] - np.arange(H)[:, None] + 1, 0, 1)
     add('fall_body', masked(idle('torso'), below), IDLE_LAYERS['torso']['z'], IDLE_LAYERS['torso']['pivot'], 'torso', [[0, END]])
 
-    # In this action the calves are lit alike. The idle loop has its left one in the shade, so that comes and goes slowly.
-    LIGHT, SHADE, BACK = (254, 227, 216), (241, 202, 194), (227, 184, 179)
-    below = smooth((np.arange(H) - 1790) / 90)[:, None] * np.ones((1, W))
-    behind = region([(1140, 1840), (1016, 1866), (962, 1935), (912, 1996), (848, 2175), (820, 2430), (1030, 2430), (960, 2150), (1100, 1960)], 3) * smooth((np.arange(H) - 1850) / 60)[:, None]
-    add('fall_leg_lit', lit(idle('leg_left'), SHADE, LIGHT, below), 3.05, (835, FLOOR), None, [[0, down[0]], [up[0], END]])
-    tracks['fall_leg_lit.opacity'] = [[0, 0], [0.09, 1, 'linear'], [STOOD + STAND, 1, 'linear'], [END, 0, 'linear']]
-    lower('fall_legs_2', legs(lit(cloth('down_low_2'), BACK, LIGHT, behind), [(797, 1660), (865, 1644), (910, 1636), (965, 1632), (1000, 1648), (1012, 1672), (1070, 1664), (1105, 1652), (1128, 1648)],
+    # Each leg keeps the shade it has in the idle loop, in every drawing (PO 2026-12-27): the left calf dark, the right one light.
+    DARK, LIGHT = (241, 202, 194), (254, 227, 216)
+    right_calf = region([(1140, 1840), (1016, 1866), (962, 1935), (912, 1996), (848, 2175), (820, 2430), (1030, 2430), (960, 2150), (1100, 1960)], 3)
+    under_knee = smooth((np.arange(H) - 1850) / 90)[:, None]
+    crouch = shade(cloth('down_low_2'), (227, 184, 179), LIGHT, right_calf * under_knee)
+    crouch = shade(crouch, (251, 223, 212), DARK, (1 - right_calf) * under_knee)
+    left_calf = region([(270, 2170), (530, 2236), (830, 2243), (895, 2262), (985, 2302), (1080, 2330), (1080, 2450), (270, 2450)], 3) * smooth((1060 - np.arange(W)) / 160)[None]
+    front = slim('sit_leg_front', shade(flesh('sit_leg_front'), (254, 234, 220), DARK, left_calf))
+    lower('fall_legs_2', legs(crouch, [(797, 1660), (865, 1644), (910, 1636), (965, 1632), (1000, 1648), (1012, 1672), (1070, 1664), (1105, 1652), (1128, 1648)],
                                ((797, 1652), (900, 1780)), ((1125, 1635), (1134, 1785)), 1780, 1.8),
           7.5, 170, 28, [[down[0], down[1]], [up[1], up[0]]])
     back = np.array(slim('sit_leg_back', flesh('sit_leg_back')))
@@ -383,7 +396,7 @@ if __name__ == '__main__':
     back[:y, :x] = 0
     hidden = unit(0, 1480)[1]
     lower('fall_leg_back', rows(Image.fromarray(back), hidden), 8.4, SEAT, 0, seat)
-    lower('fall_leg_front', rows(slim('sit_leg_front', flesh('sit_leg_front')), hidden), 8.5, SEAT, 0, seat)
+    lower('fall_leg_front', rows(front, hidden), 8.5, SEAT, 0, seat)
 
     # One skirt all the way: the standing drawing bends into the seated shape, and hands over to the seated drawing in the same shape.
     down_mid, up_mid, blend = when(400, START, T1), when(400, UP, STOOD), 0.017
@@ -405,8 +418,8 @@ if __name__ == '__main__':
     w1 = pass_on('lap_r', 'wipe', *RAISE)
     w2 = pass_on('wipe', 'lap_r', *LOWER)
     # The hands stay gathered until she stands. Then the right one opens to the side, not across the body.
-    o1 = pass_on('lap_l', 'idle_l', STOOD + STAND, END)
-    o2 = pass_on('lap_r', 'idle_r', STOOD + STAND, END, nearer=0.2, lift=40)
+    o1 = pass_on('lap_l', 'idle_l', STOOD + STAND - 0.03, END - 0.04)
+    o2 = pass_on('lap_r', 'idle_r', STOOD + STAND + 0.02, END, nearer=0.2, lift=40)
     left, right = 11.5, 11.6
     shoulder = {'left': (657, 665), 'right': (985, 700)}
     for side in ('left', 'right'):
@@ -444,27 +457,35 @@ if __name__ == '__main__':
         windows[leg] = [[0, down[0]], [up[0], END]]
         tracks[f'{leg}.stretch'] = keys(lambda t: (FLOOR - BELT - drop(t)) / (FLOOR - BELT), tolerance=0.0004)
         tracks[f'{leg}.x'] = keys(shift)
-    for what in ('stretch', 'x'):
-        tracks[f'fall_leg_lit.{what}'] = tracks[f'leg_left.{what}']
     # Their pictures are taken over by the parts, but their motion is still followed.
     hide = {name: [[END - 0.001, END]] for name in ('torso', 'skirt', 'arm_left', 'arm_right', 'arm_right_front')}
     hide.update({name: [[CALM, END]] for name in ('eyes', 'mouth')})
     windows.update(hide)
     tracks['torso.y'] = keys(drop)
     # The bow turns about the hip. The waist stays over the legs, and the skirt gives way to only part of the turn.
-    tracks['torso.x'] = keys(lambda t: shift(t) - 0.6 * (1290 - 1040) * np.sin(np.radians(lean(t))))
-    tracks['torso.rotate'] = keys(lean, tolerance=0.1)
-    tracks['skirt.rotate'] = keys(lambda t: -0.25 * lean(t), tolerance=0.1)
-    tracks['head.y'] = keys(lambda t: 1.2 * lean(t))
+    tracks['torso.x'] = keys(lambda t: shift(t) - 0.6 * (1290 - 1040) * np.sin(np.radians(lean(t))) + 17 * swing(t))
+    tracks['torso.rotate'] = keys(lambda t: lean(t) + 2.2 * swing(t, 0.03), tolerance=0.1)
+    tracks['skirt.rotate'] = keys(lambda t: -0.25 * lean(t) - 2.2 * swing(t, 0.03) + 3 * swing(t, 0.07), tolerance=0.1)
+    tracks['head.y'] = keys(lambda t: 1.2 * lean(max(0, t - 0.03)))
     tracks['shadow.scale'] = keys(lambda t: 1 + 0.42 * max(0, drop(t)) / SEAT, tolerance=0.004)
     tracks['shadow.x'] = keys(lambda t: 45 * max(0, drop(t)) / SEAT)
-    # In front of the body only while the forearms are.
-    aside = IDLE_LAYERS['sleeve_right']['z']
-    tracks['sleeve_right.z'] = [[0, aside], [START, 12.2, 'step'], [END - 0.03, aside, 'step']]
+    # The right sleeve stays behind the body, as in the idle loop, yet over the forearm in front of the body:
+    # so it is drawn in front without what the body hides. While wiping lifts it away, the whole sleeve is back.
+    hides = 1 - np.array(idle('torso'))[..., 3] / 255
+    add('fall_sleeve_right', masked(idle('sleeve_right'), hides), 12.2, IDLE_LAYERS['arm_right']['pivot'], 'arm_right', [[START, RAISE[0]], [LOWER[1], END - 0.03]])
+    add('fall_sleeve_lifted', idle('sleeve_right'), IDLE_LAYERS['sleeve_right']['z'], IDLE_LAYERS['arm_right']['pivot'], 'arm_right', [[RAISE[0], LOWER[1]]])
+    for part in parts[-2:]:      # it stays with the arm: trailing behind the quick wipe, it came off the body
+        part.update(breath=1, flow={**IDLE_LAYERS['sleeve_right']['flow'], 'lag': 0})
+    windows['sleeve_right'] = [[0, START], [END - 0.03, END]]
     tracks['fall_idle_right.z'] = [[0, 6.5], [START, right, 'step'], [END - 0.03, 6.5, 'step']]
     tracks['head.rotate'] = [[t, v] for t, v in (
         (0, 0), (0.035, -5), (START, -5), (T1 + 0.06, 4), (T1 + 0.2, 0), (CRY, 0), (T1 + 0.52, -6), (RAISE[1], 0), (T1 + 1.11, 4), (T1 + 1.28, 0),
-        (T1 + 1.47, 4), (SMILE, 4), (T1 + 2.05, 10), (UP - HELD - BOW, 9), (UP - HELD, 2), *((UP + t, float(rising(2, UP + t))) for t in (0, MOVE / 2, MOVE, 2 * MOVE, 2.5 * MOVE, RISE)), (STOOD + 0.1, 5), (STOOD + STAND, 5), (END, 0))]
+        (T1 + 1.47, 4), (SMILE, 4), (T1 + 2.05, 10), (UP - HELD - BOW, 9), (UP - HELD, 2), (UP, 2))]
+
+    def nod(t):
+        still = float(rising(2, t)) if t < STOOD else np.interp(t, [STOOD, STOOD + 0.1, STOOD + STAND, END], [3, 5, 5, 0])
+        return still - 2.2 * swing(t, 0.03) + 4 * swing(t, 0.09)
+    tracks['head.rotate'] += keys(nod, UP, END, 0.1)[1:]
     motion = {
         'format': 'pkp-action/1', 'id': 'fall', 'characterId': 'hyangdani', 'label': '꽈당',
         'description': '깜짝 놀라 폭 주저앉고, 울먹이며 눈물을 닦다가 웃으며 몸을 숙여 일어나기', 'duration': END,
