@@ -14,6 +14,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.interpolate import RBFInterpolator
+from scipy.ndimage import gaussian_filter1d, label, map_coordinates, zoom
+from scipy.optimize import fsolve
 
 from build_hyangdani import H, OUT as IDLE, PAD, ROOT, SRC, W, fabric, key, picture, region, skin
 from build_hyangdani_greet import IDLE_LAYERS, idle, masked, smile
@@ -334,13 +336,61 @@ def elbow_cap(image, elbow, top, radius=44):
     return masked(image, np.maximum(np.clip((y - top) / 3, 0, 1), disc))
 
 
-def upper_follow(t, rise, fall):
-    """The upper arm and its sleeve keep pointing at the elbow while wiping lifts it: degrees and length."""
-    level = smooth((t - rise[0]) / (rise[1] - rise[0])) - smooth((t - fall[0]) / (fall[1] - fall[0]))
-    shoulder = np.array(IDLE_LAYERS['arm_right']['pivot'])
-    rest, wipe = (np.array(BONE[name][0]) - shoulder for name in ('lap_r', 'wipe'))
-    now = rest + (wipe - rest) * level
-    return np.degrees(np.arctan2(now[1], now[0]) - np.arctan2(rest[1], rest[0])), np.hypot(*now) / np.hypot(*rest)
+def one_piece(image):
+    """Without the loose specks around it."""
+    pieces, _ = label(np.array(image)[..., 3] > 5)
+    return masked(image, (pieces == np.bincount(pieces.ravel())[1:].argmax() + 1).astype(float))
+
+
+def even_line(image, start, amount=5):
+    """Smooths the steps of a nearly upright outline, down its length only. Shortening the arm would crowd them."""
+    p = np.array(image).astype(float)
+    p[..., :3] *= p[..., 3:] / 255
+    soft = gaussian_filter1d(p, amount, axis=0, mode='nearest')
+    much = smooth((np.arange(H) - start) / 40)[:, None, None]
+    p = p + (soft - p) * much
+    p[..., :3] /= np.maximum(p[..., 3:], 1) / 255
+    return Image.fromarray(p.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+def lifted(t, rise, fall):
+    """How far wiping has lifted the upper arm, 0 to 1. The elbow moves in a straight line with it."""
+    return float(smooth((t - rise[0]) / (rise[1] - rise[0])) - smooth((t - fall[0]) / (fall[1] - fall[0])))
+
+
+def lift_arm(picture_rect, cells=24):
+    """The grid that lifts the upper arm to the wiping elbow (PO 2026-12-27). The round shoulder stays on the body,
+    the arm bends out below it, gets shorter only along the bone, and keeps its thickness."""
+    x, y, w, h = picture_rect
+    grid = np.array([(x + w * i / (cells - 1), y + h * j / (cells - 1)) for j in range(cells) for i in range(cells)], float)
+    shoulder, rest, wipe = np.array(IDLE_LAYERS['arm_right']['pivot'], float), np.array(BONE['lap_r'][0], float), np.array(BONE['wipe'][0], float)
+    shoulder = shoulder - 0.1 * (rest - shoulder)      # the bend starts where the round of the shoulder ends
+    length = np.hypot(*(rest - shoulder))
+    start = np.arctan2(*(rest - shoulder)[::-1])
+    along = np.linspace(0, 1.3, 1301)
+    bent = smooth((along + 0.05) / 0.33)
+
+    def bone(turn, short):
+        angle = start + turn * bent
+        step = length * (1 + (short - 1) * bent)[:, None] * np.stack([np.cos(angle), np.sin(angle)], 1) / 1000
+        return shoulder + np.vstack([[0, 0], np.cumsum(step, 0)[:-1]]), angle
+    # The bend follows the upper outline, so that line stays smooth. The other side stretches, behind the body.
+    edge = -46
+    axis = np.array([np.cos(start), np.sin(start)])
+    side = lambda a: np.stack([-np.sin(a), np.cos(a)], -1)
+
+    def middle(turn, short):
+        line, angle = bone(turn, short)
+        return line + edge * (side(start) - side(angle)), angle
+    turn, short = fsolve(lambda v: middle(*v)[0][1000] - wipe, (-1.0, 0.7))
+    line, angle = middle(turn, short)
+    s = (grid - shoulder) @ axis / length
+    aside = (grid - shoulder) @ np.array([-axis[1], axis[0]])
+    a = np.interp(s, along, angle)
+    near = np.maximum(aside, -78)      # the empty corner outside the arm keeps its shape: folded, it left a dot
+    to = np.stack([np.interp(s, along, line[:, k]) for k in (0, 1)], 1) + near[:, None] * side(a) + (aside - near)[:, None] * side(start)
+    moved = np.where((s > 0)[:, None], to - grid, 0)
+    return {'columns': cells, 'rows': cells, 'points': [round(float(v), 1) for v in moved.ravel()]}
 
 
 def arm_tracks(name, part, extra=None):
@@ -423,7 +473,10 @@ if __name__ == '__main__':
     left, right = 11.5, 11.6
     shoulder = {'left': (657, 665), 'right': (985, 700)}
     for side in ('left', 'right'):
-        upper = masked(idle(f'arm_{side}'), np.clip((985 - np.arange(H)) / 3, 0, 1)[:, None])
+        upper = idle(f'arm_{side}')
+        if side == 'right':
+            upper = even_line(one_piece(upper), 715)
+        upper = masked(upper, np.clip((985 - np.arange(H)) / 3, 0, 1)[:, None])
         add(f'fall_upper_{side}', upper, IDLE_LAYERS[f'arm_{side}']['z'], shoulder[side], f'arm_{side}', [[0, END]])
     add('fall_idle_left', rows(idle('arm_left'), 930), left, BONE['idle_l'][0], 'torso', [[0, c1], [o1, END]])
     fore = rows(idle('arm_right'), 985)
@@ -437,8 +490,10 @@ if __name__ == '__main__':
     arm_tracks('wipe', 'fall_arm_wipe', wipes)
     for name, part in (('idle_l', 'fall_idle_left'), ('idle_r', 'fall_idle_right'), ('lap_l', 'fall_lap_left'), ('lap_r', 'fall_lap_right')):
         arm_tracks(name, part)
-    for i, what in enumerate(('rotate', 'scale')):
-        tracks[f'arm_right.{what}'] = keys(lambda t: upper_follow(t, RAISE, LOWER)[i], tolerance=(0.2, 0.003)[i])
+    for part in parts:
+        if part['name'] == 'fall_upper_right':
+            part['morph'] = lift_arm(part['rect'])
+    tracks['fall_upper_right.morph'] = keys(lambda t: lifted(t, RAISE, LOWER), tolerance=0.003)
 
     # Eyes and mouth, cut like the smile of the greeting.
     head = np.array(idle('head'))[..., 3] / 255
@@ -472,10 +527,25 @@ if __name__ == '__main__':
     # The right sleeve stays behind the body, as in the idle loop, yet over the forearm in front of the body:
     # so it is drawn in front without what the body hides. While wiping lifts it away, the whole sleeve is back.
     hides = 1 - np.array(idle('torso'))[..., 3] / 255
-    add('fall_sleeve_right', masked(idle('sleeve_right'), hides), 12.2, IDLE_LAYERS['arm_right']['pivot'], 'arm_right', [[START, RAISE[0]], [LOWER[1], END - 0.03]])
-    add('fall_sleeve_lifted', idle('sleeve_right'), IDLE_LAYERS['sleeve_right']['z'], IDLE_LAYERS['arm_right']['pivot'], 'arm_right', [[RAISE[0], LOWER[1]]])
-    for part in parts[-2:]:      # it stays with the arm: trailing behind the quick wipe, it came off the body
-        part.update(breath=1, flow={**IDLE_LAYERS['sleeve_right']['flow'], 'lag': 0})
+    sleeve, joint = one_piece(idle('sleeve_right')), IDLE_LAYERS['arm_right']['pivot']
+    behind = IDLE_LAYERS['sleeve_right']['z']
+    # What the body hides changes while the arm rises, so the cut is made twice: for the hanging and for the half lifted arm.
+    half = 0.36
+    grid = lift_arm((0, 0, W, H), 97)
+    body = np.array(idle('torso'))[..., 3] / 255
+    ys, xs = np.mgrid[:H, :W].astype(float)
+    shift_x, shift_y = (zoom(np.array(grid['points']).reshape(97, 97, 2)[..., k], (H / 97, W / 97), order=1, grid_mode=False) for k in (0, 1))
+    raised = 1 - map_coordinates(body, [ys + half * shift_y, xs + half * shift_x], order=1)
+    t1, t2 = (round(a + 0.345 * (b - a), 4) for a, b in (RAISE, LOWER[::-1]))
+    kept = len(parts)
+    add('fall_sleeve_right', masked(sleeve, hides), 12.2, joint, 'arm_right', [[START, t1], [t2, END - 0.03]])
+    add('fall_sleeve_tucked', masked(sleeve, 1 - hides), behind, joint, 'arm_right', [[RAISE[0], t1], [t2, LOWER[1]]])      # what the body hid comes out
+    add('fall_sleeve_rising', masked(sleeve, raised), 12.2, joint, 'arm_right', [[t1, w1], [w2, t2]])
+    add('fall_sleeve_rising_tucked', masked(sleeve, 1 - raised), behind, joint, 'arm_right', [[t1, w1], [w2, t2]])
+    add('fall_sleeve_lifted', sleeve, behind, joint, 'arm_right', [[w1, w2]])
+    for part in parts[kept:]:      # it stays with the arm: trailing behind the quick wipe, it came off the body
+        part.update(breath=1, flow={**IDLE_LAYERS['sleeve_right']['flow'], 'lag': 0}, morph=lift_arm(part['rect']))
+        tracks[f"{part['name']}.morph"] = tracks['fall_upper_right.morph']
     windows['sleeve_right'] = [[0, START], [END - 0.03, END]]
     tracks['fall_idle_right.z'] = [[0, 6.5], [START, right, 'step'], [END - 0.03, 6.5, 'step']]
     tracks['head.rotate'] = [[t, v] for t, v in (
