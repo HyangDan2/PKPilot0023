@@ -2,7 +2,7 @@
   "format": "pkp-parts/1",
   "character": "hyangdani",
   "action": "cops",
-  "keyImage": "gemini-cops/key_cover_final3.png, gemini-cops/key_aim_final.png",
+  "keyImage": "gemini-cops/key_cover_final3.png, key_aim_final.png(오른쪽), key_aim_left.png, key_aim_front.png",
   "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 다른 구간의 레이어를 가져다 쓰지 않는다. 쉬폰은 초록이 섞이지 않게 불투명한 연보라로 받고 투명도는 조립할 때 넣는다. 가려진 곳까지 온전히 그린다. 고리, 불꽃, 탄창이 나오는 빛은 엔진이 그린다.",
   "bodies": [
     "head",
@@ -65,40 +65,118 @@
         }
       }
     },
-    "aim": {
-      "label": "총격",
-      "state": "T2",
-      "time": "사격 0.7초",
+    "aim_right": {
+      "label": "총격 오른쪽",
+      "state": "T2, T2'",
+      "time": "조준과 반동",
       "parts": {
-        "aim_head": {
+        "aim_right_head": {
           "body": "head",
           "draws": "뒤통수, 양갈래, 헤드폰 띠"
         },
-        "aim_torso": {
+        "aim_right_torso": {
           "body": "torso",
           "draws": "등, 목의 헤드폰, 코르셋, 허리 리본"
         },
-        "aim_skirt": {
+        "aim_right_skirt": {
           "body": "skirt",
           "draws": "선 자세의 치마 뒷면과 끝단"
         },
-        "aim_leg_back": {
+        "aim_right_leg_back": {
           "body": "leg_back",
           "draws": "뒤로 뻗은 오른다리 전체와 구두"
         },
-        "aim_leg_front": {
+        "aim_right_leg_front": {
           "body": "leg_front",
           "draws": "벽 쪽 왼다리 전체와 구두"
         },
-        "aim_arm_right": {
+        "aim_right_arm_right": {
           "body": "arm_right",
           "draws": "손잡이를 제대로 감싸 쥔 팔, 손, 쉬폰"
         },
-        "aim_arm_left": {
+        "aim_right_arm_left": {
           "body": "arm_left",
           "draws": "총열을 받친 아래팔과 손"
         },
-        "aim_rifle": {
+        "aim_right_rifle": {
+          "body": "rifle",
+          "draws": "탄창 끼운 소총. 어깨와 손에 가린 곳까지"
+        }
+      }
+    },
+    "aim_front": {
+      "label": "총격 정면",
+      "state": "T2, T2'",
+      "time": "조준과 반동",
+      "parts": {
+        "aim_front_head": {
+          "body": "head",
+          "draws": "뒤통수, 양갈래, 헤드폰 띠"
+        },
+        "aim_front_torso": {
+          "body": "torso",
+          "draws": "등, 목의 헤드폰, 코르셋, 허리 리본"
+        },
+        "aim_front_skirt": {
+          "body": "skirt",
+          "draws": "선 자세의 치마 뒷면과 끝단"
+        },
+        "aim_front_leg_back": {
+          "body": "leg_back",
+          "draws": "뒤로 뻗은 오른다리 전체와 구두"
+        },
+        "aim_front_leg_front": {
+          "body": "leg_front",
+          "draws": "벽 쪽 왼다리 전체와 구두"
+        },
+        "aim_front_arm_right": {
+          "body": "arm_right",
+          "draws": "손잡이를 제대로 감싸 쥔 팔, 손, 쉬폰"
+        },
+        "aim_front_arm_left": {
+          "body": "arm_left",
+          "draws": "총열을 받친 아래팔과 손"
+        },
+        "aim_front_rifle": {
+          "body": "rifle",
+          "draws": "탄창 끼운 소총. 어깨와 손에 가린 곳까지"
+        }
+      }
+    },
+    "aim_left": {
+      "label": "총격 왼쪽",
+      "state": "T2, T2'",
+      "time": "조준과 반동",
+      "parts": {
+        "aim_left_head": {
+          "body": "head",
+          "draws": "뒤통수, 양갈래, 헤드폰 띠"
+        },
+        "aim_left_torso": {
+          "body": "torso",
+          "draws": "등, 목의 헤드폰, 코르셋, 허리 리본"
+        },
+        "aim_left_skirt": {
+          "body": "skirt",
+          "draws": "선 자세의 치마 뒷면과 끝단"
+        },
+        "aim_left_leg_back": {
+          "body": "leg_back",
+          "draws": "뒤로 뻗은 오른다리 전체와 구두"
+        },
+        "aim_left_leg_front": {
+          "body": "leg_front",
+          "draws": "벽 쪽 왼다리 전체와 구두"
+        },
+        "aim_left_arm_right": {
+          "body": "arm_right",
+          "draws": "손잡이를 제대로 감싸 쥔 팔, 손, 쉬폰"
+        },
+        "aim_left_arm_left": {
+          "body": "arm_left",
+          "draws": "총열을 받친 아래팔과 손"
+        },
+        "aim_left_rifle": {
           "body": "rifle",
           "draws": "탄창 끼운 소총. 어깨와 손에 가린 곳까지"
         }
@@ -132,11 +210,20 @@
           "body": "whole_body",
           "draws": "컷2 벽 쪽으로 돌며 반쯤 일어서기. 전신과 소총"
         },
-        "rise_3": {
+        "rise_3_right": {
           "body": "whole_body",
-          "draws": "컷3 거의 선 채 소총을 어깨로. 전신과 소총"
+          "draws": "컷3 오른쪽을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
+        },
+        "rise_3_front": {
+          "body": "whole_body",
+          "draws": "컷3 정면을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
+        },
+        "rise_3_left": {
+          "body": "whole_body",
+          "draws": "컷3 왼쪽을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
         }
       }
     }
-  }
+  },
+  "states": "T0 숨쉬기 → T1 → T2 조준 ⇄ T2' 반동 → T1' → T0. 총격은 하체까지 세 방향으로 따로 선다. 방향을 바꿀 때 뒷발, 앞발 순서로 옮겨 디딘다"
 }
