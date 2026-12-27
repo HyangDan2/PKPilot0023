@@ -530,19 +530,19 @@
       ]
     },
     {
-      "file": "gemini-fall/sit/sit_arm_lap_left.png",
+      "file": "gemini-fall/sit/sit_arm_lap_left_v2.png",
       "use": "part",
       "set": "fall",
       "group": "fall/sit",
       "layers": [
-        "sit_arm_lap_left"
+        "sit_arm_lap_left_v2"
       ],
-      "note": "무릎 위에 얹은 왼쪽 아래팔과 손",
+      "note": "무릎 위에 얹은 왼쪽 아래팔과 손. 손등과 손가락이 같은 색",
       "crop": [
-        135,
-        600,
-        1400,
-        2100
+        472,
+        1357,
+        700,
+        1050
       ]
     },
     {
@@ -553,19 +553,19 @@
       "note": "무릎에 얹은 두 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
     },
     {
-      "file": "gemini-fall/sit/sit_arm_lap_right.png",
+      "file": "gemini-fall/sit/sit_arm_lap_right_v2.png",
       "use": "part",
       "set": "fall",
       "group": "fall/sit",
       "layers": [
-        "sit_arm_lap_right"
+        "sit_arm_lap_right_v2"
       ],
-      "note": "무릎 위에 얹은 오른쪽 아래팔과 손",
+      "note": "무릎 위에 얹은 오른쪽 아래팔과 손. 손등과 손가락이 같은 색",
       "crop": [
-        135,
-        600,
-        1400,
-        2100
+        472,
+        1357,
+        700,
+        1050
       ]
     },
     {

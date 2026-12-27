@@ -577,6 +577,7 @@
   "parts": [
     {
       "name": "t1_cuff_r",
+      "label": "오른소매",
       "src": "images/t1_cuff_r.png",
       "rect": [
         905,
@@ -612,6 +613,7 @@
     },
     {
       "name": "t1_cuff_l",
+      "label": "왼소매",
       "src": "images/t1_cuff_l.png",
       "rect": [
         490,
@@ -647,6 +649,7 @@
     },
     {
       "name": "t1_1_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_1_upper_r.png",
       "rect": [
         927,
@@ -667,6 +670,7 @@
     },
     {
       "name": "t1_1_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_1_fore_r.png",
       "rect": [
         1013,
@@ -687,6 +691,7 @@
     },
     {
       "name": "t1_1_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_1_upper_l.png",
       "rect": [
         557,
@@ -707,6 +712,7 @@
     },
     {
       "name": "t1_1_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_1_fore_l.png",
       "rect": [
         439,
@@ -727,6 +733,7 @@
     },
     {
       "name": "t1_1_eyes",
+      "label": "눈",
       "src": "images/t1_1_eyes.png",
       "rect": [
         740,
@@ -746,6 +753,7 @@
     },
     {
       "name": "t1_1_mouth",
+      "label": "입",
       "src": "images/t1_1_mouth.png",
       "rect": [
         786,
@@ -765,6 +773,7 @@
     },
     {
       "name": "t1_2_elbow_r",
+      "label": "오른 팔꿈치",
       "src": "images/t1_2_elbow_r.png",
       "rect": [
         998,
@@ -785,6 +794,7 @@
     },
     {
       "name": "t1_2_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_2_upper_r.png",
       "rect": [
         926,
@@ -805,6 +815,7 @@
     },
     {
       "name": "t1_2_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_2_fore_r.png",
       "rect": [
         972,
@@ -825,6 +836,7 @@
     },
     {
       "name": "t1_2_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_2_upper_l.png",
       "rect": [
         559,
@@ -845,6 +857,7 @@
     },
     {
       "name": "t1_2_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_2_fore_l.png",
       "rect": [
         537,
@@ -865,6 +878,7 @@
     },
     {
       "name": "t1_2_eyes",
+      "label": "눈",
       "src": "images/t1_2_eyes.png",
       "rect": [
         740,
@@ -884,6 +898,7 @@
     },
     {
       "name": "t1_2_mouth",
+      "label": "입",
       "src": "images/t1_2_mouth.png",
       "rect": [
         786,
@@ -903,6 +918,7 @@
     },
     {
       "name": "t1_3_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_3_upper_r.png",
       "rect": [
         925,
@@ -923,6 +939,7 @@
     },
     {
       "name": "t1_3_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_3_fore_r.png",
       "rect": [
         887,
@@ -943,6 +960,7 @@
     },
     {
       "name": "t1_3_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_3_upper_l.png",
       "rect": [
         560,
@@ -963,6 +981,7 @@
     },
     {
       "name": "t1_3_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_3_fore_l.png",
       "rect": [
         551,
@@ -983,6 +1002,7 @@
     },
     {
       "name": "t1_3_eyes",
+      "label": "눈",
       "src": "images/t1_3_eyes.png",
       "rect": [
         736,
@@ -1002,6 +1022,7 @@
     },
     {
       "name": "t1_3_mouth",
+      "label": "입",
       "src": "images/t1_3_mouth.png",
       "rect": [
         783,
@@ -1021,6 +1042,7 @@
     },
     {
       "name": "t1_4_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_4_upper_r.png",
       "rect": [
         925,
@@ -1041,6 +1063,7 @@
     },
     {
       "name": "t1_4_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_4_fore_r.png",
       "rect": [
         867,
@@ -1061,6 +1084,7 @@
     },
     {
       "name": "t1_4_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_4_upper_l.png",
       "rect": [
         563,
@@ -1081,6 +1105,7 @@
     },
     {
       "name": "t1_4_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_4_fore_l.png",
       "rect": [
         562,
@@ -1101,6 +1126,7 @@
     },
     {
       "name": "t1_4_eyes",
+      "label": "눈",
       "src": "images/t1_4_eyes.png",
       "rect": [
         736,
@@ -1120,6 +1146,7 @@
     },
     {
       "name": "t1_4_mouth",
+      "label": "입",
       "src": "images/t1_4_mouth.png",
       "rect": [
         783,
@@ -1139,6 +1166,7 @@
     },
     {
       "name": "t1_5_elbow_r",
+      "label": "오른 팔꿈치",
       "src": "images/t1_5_elbow_r.png",
       "rect": [
         1053,
@@ -1159,6 +1187,7 @@
     },
     {
       "name": "t1_5_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_5_upper_r.png",
       "rect": [
         925,
@@ -1179,6 +1208,7 @@
     },
     {
       "name": "t1_5_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_5_fore_r.png",
       "rect": [
         858,
@@ -1199,6 +1229,7 @@
     },
     {
       "name": "t1_5_elbow_l",
+      "label": "왼 팔꿈치",
       "src": "images/t1_5_elbow_l.png",
       "rect": [
         564,
@@ -1219,6 +1250,7 @@
     },
     {
       "name": "t1_5_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_5_upper_l.png",
       "rect": [
         565,
@@ -1239,6 +1271,7 @@
     },
     {
       "name": "t1_5_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_5_fore_l.png",
       "rect": [
         564,
@@ -1259,6 +1292,7 @@
     },
     {
       "name": "t1_5_eyes",
+      "label": "눈",
       "src": "images/t1_5_eyes.png",
       "rect": [
         736,
@@ -1278,6 +1312,7 @@
     },
     {
       "name": "t1_5_mouth",
+      "label": "입",
       "src": "images/t1_5_mouth.png",
       "rect": [
         783,
@@ -1297,6 +1332,7 @@
     },
     {
       "name": "t1_6_upper_r",
+      "label": "오른팔 위",
       "src": "images/t1_6_upper_r.png",
       "rect": [
         925,
@@ -1317,6 +1353,7 @@
     },
     {
       "name": "t1_6_fore_r",
+      "label": "오른팔 아래",
       "src": "images/t1_6_fore_r.png",
       "rect": [
         871,
@@ -1337,6 +1374,7 @@
     },
     {
       "name": "t1_6_upper_l",
+      "label": "왼팔 위",
       "src": "images/t1_6_upper_l.png",
       "rect": [
         565,
@@ -1357,6 +1395,7 @@
     },
     {
       "name": "t1_6_fore_l",
+      "label": "왼팔 아래",
       "src": "images/t1_6_fore_l.png",
       "rect": [
         565,
@@ -1377,6 +1416,7 @@
     },
     {
       "name": "t1_6_eyes",
+      "label": "눈",
       "src": "images/t1_6_eyes.png",
       "rect": [
         736,
@@ -1396,6 +1436,7 @@
     },
     {
       "name": "t1_6_mouth",
+      "label": "입",
       "src": "images/t1_6_mouth.png",
       "rect": [
         783,
@@ -1415,6 +1456,7 @@
     },
     {
       "name": "t2_cuff_r",
+      "label": "오른소매",
       "src": "images/t2_cuff_r.png",
       "rect": [
         905,
@@ -1450,6 +1492,7 @@
     },
     {
       "name": "t2_cuff_l",
+      "label": "왼소매",
       "src": "images/t2_cuff_l.png",
       "rect": [
         490,
@@ -1485,6 +1528,7 @@
     },
     {
       "name": "t2_upper_r",
+      "label": "오른팔 위",
       "src": "images/t2_upper_r.png",
       "rect": [
         925,
@@ -1504,6 +1548,7 @@
     },
     {
       "name": "t2_fore_right",
+      "label": "오른팔 아래",
       "src": "images/t2_fore_right.png",
       "rect": [
         920,
@@ -1526,6 +1571,7 @@
     },
     {
       "name": "t2_upper_l",
+      "label": "왼팔 위",
       "src": "images/t2_upper_l.png",
       "rect": [
         565,
@@ -1545,6 +1591,7 @@
     },
     {
       "name": "t2_fore_left",
+      "label": "왼팔 아래",
       "src": "images/t2_fore_left.png",
       "rect": [
         559,
@@ -1567,6 +1614,7 @@
     },
     {
       "name": "t2_eyes",
+      "label": "눈",
       "src": "images/t2_eyes.png",
       "rect": [
         736,
@@ -1585,6 +1633,7 @@
     },
     {
       "name": "t2_mouth",
+      "label": "입",
       "src": "images/t2_mouth.png",
       "rect": [
         783,
@@ -1602,6 +1651,502 @@
       "breath": 1
     }
   ],
+  "skeleton": {
+    "joints": {
+      "t1_1_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_1_upper_l_1": [
+        600,
+        985
+      ],
+      "t1_1_fore_l_0": [
+        600,
+        985
+      ],
+      "t1_1_fore_l_1": [
+        537,
+        1246
+      ],
+      "t1_1_fore_l_2": [
+        505.4,
+        1338.7
+      ],
+      "t1_1_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_1_upper_r_1": [
+        1072,
+        1062
+      ],
+      "t1_1_fore_r_0": [
+        1072,
+        1062
+      ],
+      "t1_1_fore_r_1": [
+        1165,
+        858
+      ],
+      "t1_1_fore_r_2": [
+        1140.1,
+        764.2
+      ],
+      "t1_2_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_2_upper_l_1": [
+        596,
+        988
+      ],
+      "t1_2_fore_l_0": [
+        596,
+        988
+      ],
+      "t1_2_fore_l_1": [
+        590,
+        1190
+      ],
+      "t1_2_fore_l_2": [
+        591.1,
+        1290.5
+      ],
+      "t1_2_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_2_upper_r_1": [
+        1075,
+        1032
+      ],
+      "t1_2_fore_r_0": [
+        1075,
+        1032
+      ],
+      "t1_2_fore_r_1": [
+        1105,
+        820
+      ],
+      "t1_2_fore_r_2": [
+        1064.6,
+        730.3
+      ],
+      "t1_3_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_3_upper_l_1": [
+        582,
+        980
+      ],
+      "t1_3_fore_l_0": [
+        582,
+        980
+      ],
+      "t1_3_fore_l_1": [
+        654,
+        1110
+      ],
+      "t1_3_fore_l_2": [
+        724.6,
+        1098.3
+      ],
+      "t1_3_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_3_upper_r_1": [
+        1085,
+        1020
+      ],
+      "t1_3_fore_r_0": [
+        1085,
+        1020
+      ],
+      "t1_3_fore_r_1": [
+        1040,
+        850
+      ],
+      "t1_3_fore_r_2": [
+        986.0,
+        748.2
+      ],
+      "t1_4_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_4_upper_l_1": [
+        586,
+        975
+      ],
+      "t1_4_fore_l_0": [
+        586,
+        975
+      ],
+      "t1_4_fore_l_1": [
+        715,
+        960
+      ],
+      "t1_4_fore_l_2": [
+        773.4,
+        897.6
+      ],
+      "t1_4_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_4_upper_r_1": [
+        1082,
+        985
+      ],
+      "t1_4_fore_r_0": [
+        1082,
+        985
+      ],
+      "t1_4_fore_r_1": [
+        975,
+        797
+      ],
+      "t1_4_fore_r_2": [
+        926.8,
+        730.6
+      ],
+      "t1_5_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_5_upper_l_1": [
+        582,
+        968
+      ],
+      "t1_5_fore_l_0": [
+        582,
+        968
+      ],
+      "t1_5_fore_l_1": [
+        685,
+        896
+      ],
+      "t1_5_fore_l_2": [
+        747.1,
+        786.6
+      ],
+      "t1_5_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_5_upper_r_1": [
+        1082,
+        975
+      ],
+      "t1_5_fore_r_0": [
+        1082,
+        975
+      ],
+      "t1_5_fore_r_1": [
+        977,
+        893
+      ],
+      "t1_5_fore_r_2": [
+        922.4,
+        782.1
+      ],
+      "t1_6_upper_l_0": [
+        657,
+        665
+      ],
+      "t1_6_upper_l_1": [
+        588,
+        968
+      ],
+      "t1_6_fore_l_0": [
+        588,
+        968
+      ],
+      "t1_6_fore_l_1": [
+        742,
+        790
+      ],
+      "t1_6_fore_l_2": [
+        722.8,
+        707.5
+      ],
+      "t1_6_upper_r_0": [
+        985,
+        700
+      ],
+      "t1_6_upper_r_1": [
+        1082,
+        975
+      ],
+      "t1_6_fore_r_0": [
+        1082,
+        975
+      ],
+      "t1_6_fore_r_1": [
+        940,
+        793
+      ],
+      "t1_6_fore_r_2": [
+        958.1,
+        712.0
+      ],
+      "t2_upper_l_0": [
+        657,
+        665
+      ],
+      "t2_upper_l_1": [
+        591,
+        955
+      ],
+      "t2_fore_left_0": [
+        591,
+        955
+      ],
+      "t2_fore_left_1": [
+        706,
+        775
+      ],
+      "t2_fore_left_2": [
+        717.6,
+        671.2
+      ],
+      "t2_upper_r_0": [
+        985,
+        700
+      ],
+      "t2_upper_r_1": [
+        1079,
+        962
+      ],
+      "t2_fore_right_0": [
+        1079,
+        962
+      ],
+      "t2_fore_right_1": [
+        968,
+        784
+      ],
+      "t2_fore_right_2": [
+        1005.3,
+        672.6
+      ]
+    },
+    "bones": [
+      {
+        "layer": "t1_1_upper_l",
+        "path": [
+          "t1_1_upper_l_0",
+          "t1_1_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_1_fore_l",
+        "path": [
+          "t1_1_fore_l_0",
+          "t1_1_fore_l_1",
+          "t1_1_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_1_upper_r",
+        "path": [
+          "t1_1_upper_r_0",
+          "t1_1_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_1_fore_r",
+        "path": [
+          "t1_1_fore_r_0",
+          "t1_1_fore_r_1",
+          "t1_1_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t1_2_upper_l",
+        "path": [
+          "t1_2_upper_l_0",
+          "t1_2_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_2_fore_l",
+        "path": [
+          "t1_2_fore_l_0",
+          "t1_2_fore_l_1",
+          "t1_2_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_2_upper_r",
+        "path": [
+          "t1_2_upper_r_0",
+          "t1_2_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_2_fore_r",
+        "path": [
+          "t1_2_fore_r_0",
+          "t1_2_fore_r_1",
+          "t1_2_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t1_3_upper_l",
+        "path": [
+          "t1_3_upper_l_0",
+          "t1_3_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_3_fore_l",
+        "path": [
+          "t1_3_fore_l_0",
+          "t1_3_fore_l_1",
+          "t1_3_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_3_upper_r",
+        "path": [
+          "t1_3_upper_r_0",
+          "t1_3_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_3_fore_r",
+        "path": [
+          "t1_3_fore_r_0",
+          "t1_3_fore_r_1",
+          "t1_3_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t1_4_upper_l",
+        "path": [
+          "t1_4_upper_l_0",
+          "t1_4_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_4_fore_l",
+        "path": [
+          "t1_4_fore_l_0",
+          "t1_4_fore_l_1",
+          "t1_4_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_4_upper_r",
+        "path": [
+          "t1_4_upper_r_0",
+          "t1_4_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_4_fore_r",
+        "path": [
+          "t1_4_fore_r_0",
+          "t1_4_fore_r_1",
+          "t1_4_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t1_5_upper_l",
+        "path": [
+          "t1_5_upper_l_0",
+          "t1_5_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_5_fore_l",
+        "path": [
+          "t1_5_fore_l_0",
+          "t1_5_fore_l_1",
+          "t1_5_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_5_upper_r",
+        "path": [
+          "t1_5_upper_r_0",
+          "t1_5_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_5_fore_r",
+        "path": [
+          "t1_5_fore_r_0",
+          "t1_5_fore_r_1",
+          "t1_5_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t1_6_upper_l",
+        "path": [
+          "t1_6_upper_l_0",
+          "t1_6_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t1_6_fore_l",
+        "path": [
+          "t1_6_fore_l_0",
+          "t1_6_fore_l_1",
+          "t1_6_fore_l_2"
+        ]
+      },
+      {
+        "layer": "t1_6_upper_r",
+        "path": [
+          "t1_6_upper_r_0",
+          "t1_6_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t1_6_fore_r",
+        "path": [
+          "t1_6_fore_r_0",
+          "t1_6_fore_r_1",
+          "t1_6_fore_r_2"
+        ]
+      },
+      {
+        "layer": "t2_upper_l",
+        "path": [
+          "t2_upper_l_0",
+          "t2_upper_l_1"
+        ]
+      },
+      {
+        "layer": "t2_fore_left",
+        "path": [
+          "t2_fore_left_0",
+          "t2_fore_left_1",
+          "t2_fore_left_2"
+        ]
+      },
+      {
+        "layer": "t2_upper_r",
+        "path": [
+          "t2_upper_r_0",
+          "t2_upper_r_1"
+        ]
+      },
+      {
+        "layer": "t2_fore_right",
+        "path": [
+          "t2_fore_right_0",
+          "t2_fore_right_1",
+          "t2_fore_right_2"
+        ]
+      }
+    ]
+  },
   "tracks": {
     "t2_fore_left.rotate": [
       [

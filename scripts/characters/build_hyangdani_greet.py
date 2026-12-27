@@ -120,12 +120,34 @@ def worn(side, prefix):
     return turn(idle(f'sleeve_{side}'), SHOULDER[side], TURN[prefix][side][1])
 
 
+LABELS = {'cuff_r': '오른소매', 'cuff_l': '왼소매', 'upper_r': '오른팔 위', 'upper_l': '왼팔 위', 'fore_r': '오른팔 아래', 'fore_l': '왼팔 아래',
+          'fore_right': '오른팔 아래', 'fore_left': '왼팔 아래', 'elbow_r': '오른 팔꿈치', 'elbow_l': '왼 팔꿈치', 'eyes': '눈', 'mouth': '입'}
+
+
+def label(name):
+    return next(text for end, text in LABELS.items() if name.endswith(f'_{end}'))
+
+
+def skeleton():
+    """The joints of both arms in every picture, for the skeleton view. The rest keeps the ones of the idle loop."""
+    points, bones = {}, []
+    for prefix, pose in POSE_OF.items():
+        for side in ('left', 'right'):
+            elbow, wrist = BONES[side][pose]
+            fore = f't2_fore_{side}' if prefix == 't2' else f'{prefix}_fore_{side[0]}'
+            for layer, path in ((f'{prefix}_upper_{side[0]}', (SHOULDER[side], elbow)), (fore, (elbow, wrist, PALMS[side][pose]))):
+                names = [f'{layer}_{i}' for i in range(len(path))]
+                points.update({name: list(point) for name, point in zip(names, path)})
+                bones.append({'layer': layer, 'path': names})
+    return {'joints': points, 'bones': bones}
+
+
 def add(name, image, z, pivot, state, parent, **extra):
     alpha = np.array(image)[..., 3] > 5
     ys, xs = np.where(alpha)
     x0, y0, x1, y1 = max(0, xs.min() - PAD), max(0, ys.min() - PAD), min(W, xs.max() + PAD), min(H, ys.max() + PAD)
     image.crop((x0, y0, x1, y1)).save(OUT / 'images' / f'{name}.png', optimize=True)
-    parts.append({'name': name, 'src': f'images/{name}.png', 'rect': [int(x0), int(y0), int(x1 - x0), int(y1 - y0)],
+    parts.append({'name': name, 'label': label(name), 'src': f'images/{name}.png', 'rect': [int(x0), int(y0), int(x1 - x0), int(y1 - y0)],
                   'z': z, 'pivot': list(pivot), 'parent': parent, 'state': state, 'breath': 1, **extra})
 
 
@@ -251,6 +273,7 @@ if __name__ == '__main__':
                    'greet_wrist_right': {'pivot': [966, 790], 'toward': [-20, -110], 'soft': 30, 'limit': 15}},
         'limbs': limbs(),
         'parts': parts,
+        'skeleton': skeleton(),
         'tracks': {
             't2_fore_left.rotate': left, 't2_fore_right.rotate': right,
             'joint.greet_wrist_left': later(wave(-12)), 'joint.greet_wrist_right': later(wave(12)),

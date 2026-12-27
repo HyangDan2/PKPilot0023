@@ -9,6 +9,8 @@ type Point = [number, number];
 export type ActionPart = {
   name: string; src: string; rect: [number, number, number, number]; z: number;
   pivot: Point; parent?: string; breath?: number; placeholder?: boolean; note?: string;
+  /** What people call this part. */
+  label?: string;
   joints?: string[]; flow?: Flow; state?: ActionState;
   /** Another shape for this picture. Its `morph` track goes from 0, as drawn, to 1. */
   morph?: Morph;
@@ -185,6 +187,7 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     requireValid(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && w <= maxSide && h <= maxSide,
       `${at}: ${name}.rect size must be whole pixels up to ${maxSide}`);
     number(part.z, `${at}: ${name}.z`);
+    requireValid(part.label === undefined || (typeof part.label === 'string' && part.label.length > 0 && part.label.length <= 40), `${at}: ${name}.label must be a short text`);
     tuple(part.pivot, 2, `${at}: ${name}.pivot`);
     if (part.breath !== undefined) number(part.breath, `${at}: ${name}.breath`, 0, 1);
     requireValid((part.flow === undefined && part.joints === undefined) || manifest.rig.puppet, `${at}: ${name}: flow and joints need rig.puppet`);

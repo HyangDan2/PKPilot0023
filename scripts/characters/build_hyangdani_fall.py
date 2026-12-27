@@ -38,6 +38,13 @@ BONE = {'idle_l': ((608, 995), (482, 1268)), 'idle_r': ((1060, 1072), (1150, 872
         'lap_l': ((615, 1030), (930, 1270)), 'lap_r': ((1045, 1010), (1030, 1260)),
         'wipe': ((1190, 800), (950, 515)),}
 
+LABELS = {'fall_body': '허리', 'fall_legs_2': '굽힌 다리', 'fall_leg_back': '접은 뒷다리', 'fall_leg_front': '접은 앞다리',
+          'fall_skirt': '치마', 'fall_skirt_seated': '앉은 치마', 'fall_upper_left': '왼팔 위', 'fall_upper_right': '오른팔 위',
+          'fall_idle_left': '왼팔 아래', 'fall_idle_right': '오른팔 아래', 'fall_lap_left': '무릎 위 왼손', 'fall_lap_right': '무릎 위 오른손',
+          'fall_arm_wipe': '닦는 손', 'fall_upper_wipe': '든 팔 위', 'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입',
+          'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입', 'fall_smile_eyes': '웃는 눈', 'fall_smile_mouth': '웃는 입',
+          'fall_sleeve_right': '오른소매', 'fall_sleeve_tucked': '오른소매 뒤', 'fall_sleeve_rising': '드는 소매', 'fall_sleeve_rising_tucked': '드는 소매 뒤'}
+
 CRY = T1 + 0.29
 RAISE, LOWER = (T1 + 0.69, T1 + 0.95), (T1 + 1.64, T1 + 1.9)      # the wiping hand
 SMILE = T1 + 1.79
@@ -139,9 +146,34 @@ def add(name, image, z, pivot, parent, when_shown, move=(0, 0)):
     ys, xs = np.where(alpha)
     x0, y0, x1, y1 = max(0, xs.min() - PAD), max(0, ys.min() - PAD), min(W, xs.max() + PAD), min(H, ys.max() + PAD)
     image.crop((x0, y0, x1, y1)).save(OUT / 'images' / f'{name}.png', optimize=True)
-    parts.append({'name': name, 'src': f'images/{name}.png', 'rect': [int(x0 + move[0]), int(y0 + move[1]), int(x1 - x0), int(y1 - y0)],
+    parts.append({'name': name, 'label': LABELS[name], 'src': f'images/{name}.png', 'rect': [int(x0 + move[0]), int(y0 + move[1]), int(x1 - x0), int(y1 - y0)],
                   'z': z, 'pivot': list(pivot), **({'parent': parent} if parent else {}), 'breath': 0})
     windows[name] = [[round(a, 4), round(b, 4)] for a, b in when_shown]
+
+
+def palm(part, elbow, wrist):
+    """The middle of the hand: everything drawn farther from the elbow than the wrist."""
+    item = next(p for p in parts if p['name'] == part)
+    y, x = np.where(np.array(Image.open(OUT / item['src']))[..., 3] > 127)
+    x, y = x + item['rect'][0], y + item['rect'][1]
+    (x0, y0), (x1, y1) = elbow, wrist
+    hand = (x - x0) * (x1 - x0) + (y - y0) * (y1 - y0) > 1.04 * ((x1 - x0) ** 2 + (y1 - y0) ** 2)
+    return round(float(x[hand].mean()), 1), round(float(y[hand].mean()), 1)
+
+
+def skeleton():
+    """The joints of every arm and leg of this action, for the skeleton view. The head keeps the ones of the idle loop."""
+    hip, neck, chest = 1290, (800, 610), (830, 800)
+    bones = {'fall_body': [(neck, chest, (835, hip)), ((657, 665), chest, (985, 700))],
+             'fall_legs_2': [((820, hip + 170), (1006, 1825), (728, 2184)), ((1000, hip + 170), (1107, 1825), (875, 2198))],
+             'fall_leg_back': [((930, hip + SEAT - 170), (1290, 2290), (865, 2248))], 'fall_leg_front': [((745, hip + SEAT - 110), (1077, 2345), (619, 2289))],
+             'fall_upper_left': [((657, 665), BONE['lap_l'][0])], 'fall_upper_right': [((985, 700), BONE['lap_r'][0])],
+             'fall_upper_wipe': [((985, 700), BONE['wipe'][0])]}
+    for name, part in (('idle_l', 'fall_idle_left'), ('idle_r', 'fall_idle_right'), ('lap_l', 'fall_lap_left'), ('lap_r', 'fall_lap_right'), ('wipe', 'fall_arm_wipe')):
+        bones[part] = [(*BONE[name], palm(part, *BONE[name]))]
+    points = {f'{layer}_{i}_{j}': list(point) for layer, paths in bones.items() for i, path in enumerate(paths) for j, point in enumerate(path)}
+    return {'joints': points, 'bones': [{'layer': layer, 'path': [f'{layer}_{i}_{j}' for j in range(len(path))]}
+                                        for layer, paths in bones.items() for i, path in enumerate(paths)]}
 
 
 def rgba(colour, alpha):
@@ -155,6 +187,13 @@ def cloth(name):
 
 def flesh(name):
     return rgba(*skin(key(picture(ART[name]))))
+
+
+def warmer(image, shift=(1, -2, 5)):
+    """The whole arm came a little more yellow than the upper arm it joins."""
+    rgba = np.array(image).astype(int)
+    rgba[..., :3] = (rgba[..., :3] + shift).clip(0, 255)
+    return Image.fromarray(rgba.astype(np.uint8), 'RGBA')
 
 
 # The seated calves were drawn longer than the standing ones: knee, ankle, wanted length, the box around
@@ -182,6 +221,12 @@ HANG = table("""1283 1347 1262 1404|1251 1362 1228 1412|1242 1335 1220 1382|1261
 1229 1290 1209 1324|1213 1317 1191 1354|1165 1251 1153 1270|1159 1279 1146 1302|1098 1392 1098 1494|1107 1259 1101 1276
 1057 1254 1057 1266|1116 1184 1116 1184|1093 1342 1091 1412|1066 1414 1068 1506|1016 1378 1016 1450|1021 1396 1022 1480|935 1297 935 1310|1066 1220 1066 1222
 926 1390 930 1424|903 1341 905 1362|846 1423 846 1432|844 1374 844 1380|812 1453 812 1453|1051 1242 1051 1250|959 1171 959 1171""")
+# Its right end lies over the thigh and past it, so the thigh only comes out from under the hem (PO 2026-12-27).
+_over = np.interp(HANG[:, 2], [1100, 1150, 1185, 1225], [0, 0.35, 0.8, 1]) * np.interp(HANG[:, 3], [1240, 1350], [0, 1])
+HANG[:, 2:] += _over[:, None] * (52, 20)
+# As in the key picture: the hem lies flat across the left thigh, and the middle tip hangs between the thighs, not over the left one.
+for (_x, _y), (_dx, _dy), (_w, _h) in (((895, 1375), (0, 38), (85, 75)), ((1050, 1490), (36, -26), (55, 75))):
+    HANG[:, 2:] += np.exp(-((HANG[:, 2] - _x) / _w) ** 2 - ((HANG[:, 3] - _y) / _h) ** 2)[:, None] * (_dx, _dy)
 
 
 def bend(old, new, step=16):
@@ -466,14 +511,14 @@ if __name__ == '__main__':
     below = np.clip(line[None] - np.arange(H)[:, None] + 1, 0, 1)
     add('fall_body', masked(idle('torso'), below), IDLE_LAYERS['torso']['z'], IDLE_LAYERS['torso']['pivot'], 'torso', [[0, END]])
 
-    # Each leg keeps the shade it has in the idle loop, in every drawing (PO 2026-12-27): the left calf dark, the right one light.
-    DARK, LIGHT = (241, 202, 194), (254, 227, 216)
+    # The left calf is dark while standing and nearly as light as the thigh once folded (PO 2026-12-27). The crouch lies between.
+    DARK, FOLDED, LIGHT = (246, 212, 203), (250, 225, 213), (254, 227, 216)
     right_calf = region([(1140, 1840), (1016, 1866), (962, 1935), (912, 1996), (848, 2175), (820, 2430), (1030, 2430), (960, 2150), (1100, 1960)], 3)
     under_knee = smooth((np.arange(H) - 1850) / 90)[:, None]
     crouch = shade(cloth('down_low_2'), (227, 184, 179), LIGHT, right_calf * under_knee)
     crouch = shade(crouch, (251, 223, 212), DARK, (1 - right_calf) * under_knee)
     left_calf = region([(270, 2170), (530, 2236), (830, 2243), (895, 2262), (985, 2302), (1080, 2330), (1080, 2450), (270, 2450)], 3) * smooth((1060 - np.arange(W)) / 160)[None]
-    front = slim('sit_leg_front', shade(flesh('sit_leg_front'), (254, 234, 220), DARK, left_calf))
+    front = slim('sit_leg_front', shade(flesh('sit_leg_front'), (254, 234, 220), FOLDED, left_calf))
     lower('fall_legs_2', legs(crouch, [(797, 1660), (865, 1644), (910, 1636), (965, 1632), (1000, 1648), (1012, 1672), (1070, 1664), (1105, 1652), (1128, 1648)],
                                ((797, 1652), (900, 1780)), ((1125, 1635), (1134, 1785)), 1780, 1.8),
           7.5, 170, 28, [[down[0], down[1]], [up[1], up[0]]])
@@ -522,8 +567,8 @@ if __name__ == '__main__':
     fore.alpha_composite(idle('arm_right_front'))
     add('fall_idle_right', fore, right, BONE['idle_r'][0], 'torso', [[0, c2], [o2, END]])
     lift = (0, -SEAT)
-    add('fall_lap_left', rows(flesh('sit_arm_lap_left'), 945 + SEAT), left, BONE['lap_l'][0], 'torso', [[c1, o1]], lift)
-    add('fall_lap_right', elbow_cap(flesh('sit_arm_lap_right'), (1045, 1010 + SEAT), 1005 + SEAT), right, BONE['lap_r'][0], 'torso', [[c2, w1], [w2, o2]], lift)
+    add('fall_lap_left', rows(flesh('sit_arm_lap_left_v2'), 945 + SEAT), left, BONE['lap_l'][0], 'torso', [[c1, o1]], lift)
+    add('fall_lap_right', elbow_cap(warmer(flesh('sit_arm_lap_right_v2')), (1045, 1010 + SEAT), 1005 + SEAT), right, BONE['lap_r'][0], 'torso', [[c2, w1], [w2, o2]], lift)
     add('fall_arm_wipe', flesh('sit_arm_wipe'), 30, BONE['wipe'][0], 'torso', [[w1, w2]], lift)
     wipes = [[RAISE[1] + step, turn] for step, turn in ((0.16, 9), (0.33, -2), (0.52, 9))]
     arm_tracks('wipe', 'fall_arm_wipe', wipes)
@@ -565,7 +610,8 @@ if __name__ == '__main__':
     # The bow turns about the hip. The waist stays over the legs, and the skirt gives way to only part of the turn.
     tracks['torso.x'] = keys(lambda t: shift(t) - 0.6 * (1290 - 1040) * np.sin(np.radians(lean(t))) + 17 * swing(t))
     tracks['torso.rotate'] = keys(lambda t: lean(t) + 2.2 * swing(t, 0.03), tolerance=0.1)
-    tracks['skirt.rotate'] = keys(lambda t: -0.25 * lean(t) - 2.2 * swing(t, 0.03) + 3 * swing(t, 0.07), tolerance=0.1)
+    # Seated, the skirt lies on the thighs and does not turn with the body. It is free again as she rises.
+    tracks['skirt.rotate'] = keys(lambda t: -(0.25 + 0.7 * np.clip((drop(t) - 540) / (SEAT - 540), 0, 1)) * lean(t) - 2.2 * swing(t, 0.03) + 3 * swing(t, 0.07), tolerance=0.1)
     tracks['head.y'] = keys(lambda t: 1.2 * lean(max(0, t - 0.03)))
     tracks['shadow.scale'] = keys(lambda t: 1 + 0.42 * max(0, drop(t)) / SEAT, tolerance=0.004)
     tracks['shadow.x'] = keys(lambda t: 45 * max(0, drop(t)) / SEAT)
@@ -604,7 +650,7 @@ if __name__ == '__main__':
         'format': 'pkp-action/1', 'id': 'fall', 'characterId': 'hyangdani', 'label': '꽈당',
         'description': '깜짝 놀라 폭 주저앉고, 울먹이며 눈물을 닦다가 웃으며 몸을 숙여 일어나기', 'duration': END,
         'states': {'T1': T1, 'T2': T2, 'T1R': round(RISE + STAND + OPEN, 3)}, 'floor': FLOOR,
-        'keep': list(IDLE_LAYERS), 'windows': windows, 'parts': parts,
+        'keep': list(IDLE_LAYERS), 'windows': windows, 'parts': parts, 'skeleton': skeleton(),
         'tracks': {name: [[round(k[0], 4), *k[1:]] for k in track] for name, track in tracks.items()},
     }
     (OUT / 'motion.json').write_text(json.dumps(motion, ensure_ascii=False, separators=(',', ':')) + '\n')
