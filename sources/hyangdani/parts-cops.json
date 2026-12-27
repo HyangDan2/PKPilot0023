@@ -1,0 +1,142 @@
+{
+  "format": "pkp-parts/1",
+  "character": "hyangdani",
+  "action": "cops",
+  "keyImage": "gemini-cops/key_cover_final3.png, gemini-cops/key_aim_final.png",
+  "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 다른 구간의 레이어를 가져다 쓰지 않는다. 쉬폰은 초록이 섞이지 않게 불투명한 연보라로 받고 투명도는 조립할 때 넣는다. 가려진 곳까지 온전히 그린다. 고리, 불꽃, 탄창이 나오는 빛은 엔진이 그린다.",
+  "bodies": [
+    "head",
+    "face",
+    "torso",
+    "skirt",
+    "leg_front",
+    "leg_back",
+    "arm_right",
+    "arm_left",
+    "rifle",
+    "magazine",
+    "whole_body"
+  ],
+  "groups": {
+    "cover": {
+      "label": "대기 (엄폐)",
+      "state": "T0",
+      "time": "반복",
+      "parts": {
+        "cover_head": {
+          "body": "head",
+          "draws": "고개 숙인 머리. 얼굴, 머리카락, 양갈래, 헤드폰 띠"
+        },
+        "cover_eyes": {
+          "body": "face",
+          "draws": "감은 눈 (깜빡임)"
+        },
+        "cover_torso": {
+          "body": "torso",
+          "draws": "목, 헤드폰, 가슴, 허리. 소총에 가린 곳까지"
+        },
+        "cover_skirt": {
+          "body": "skirt",
+          "draws": "꿇은 자세의 치마와 끝단"
+        },
+        "cover_leg_front": {
+          "body": "leg_front",
+          "draws": "꿇은 다리 전체와 구두. 종아리 15% 길게"
+        },
+        "cover_leg_back": {
+          "body": "leg_back",
+          "draws": "세운 다리 전체와 구두. 소총에 가린 곳까지"
+        },
+        "cover_arm_right": {
+          "body": "arm_right",
+          "draws": "손잡이를 쥔 팔, 손, 쉬폰"
+        },
+        "cover_arm_left": {
+          "body": "arm_left",
+          "draws": "총열을 받친 팔, 손, 쉬폰"
+        },
+        "cover_rifle": {
+          "body": "rifle",
+          "draws": "탄창 없는 소총. 손에 가린 곳까지"
+        },
+        "cover_mag": {
+          "body": "magazine",
+          "draws": "탄창 하나. 끼우는 윗부분까지"
+        }
+      }
+    },
+    "aim": {
+      "label": "총격",
+      "state": "T2",
+      "time": "사격 0.7초",
+      "parts": {
+        "aim_head": {
+          "body": "head",
+          "draws": "뒤통수, 양갈래, 헤드폰 띠"
+        },
+        "aim_torso": {
+          "body": "torso",
+          "draws": "등, 목의 헤드폰, 코르셋, 허리 리본"
+        },
+        "aim_skirt": {
+          "body": "skirt",
+          "draws": "선 자세의 치마 뒷면과 끝단"
+        },
+        "aim_leg_back": {
+          "body": "leg_back",
+          "draws": "뒤로 뻗은 오른다리 전체와 구두"
+        },
+        "aim_leg_front": {
+          "body": "leg_front",
+          "draws": "벽 쪽 왼다리 전체와 구두"
+        },
+        "aim_arm_right": {
+          "body": "arm_right",
+          "draws": "손잡이를 제대로 감싸 쥔 팔, 손, 쉬폰"
+        },
+        "aim_arm_left": {
+          "body": "arm_left",
+          "draws": "총열을 받친 아래팔과 손"
+        },
+        "aim_rifle": {
+          "body": "rifle",
+          "draws": "탄창 끼운 소총. 어깨와 손에 가린 곳까지"
+        }
+      }
+    },
+    "load": {
+      "label": "탄창 교체",
+      "state": "대기 중",
+      "time": "1.35초",
+      "parts": {
+        "load_arm_mag": {
+          "body": "arm_left",
+          "draws": "탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
+        },
+        "load_arm_open": {
+          "body": "arm_left",
+          "draws": "빈손으로 뻗는 왼팔과 손"
+        }
+      }
+    },
+    "rise": {
+      "label": "전환 (일어서기)",
+      "state": "T1, 되감으면 복귀",
+      "time": "0.25초",
+      "parts": {
+        "rise_1": {
+          "body": "whole_body",
+          "draws": "컷1 소총을 들며 몸 세우기. 전신과 소총"
+        },
+        "rise_2": {
+          "body": "whole_body",
+          "draws": "컷2 벽 쪽으로 돌며 반쯤 일어서기. 전신과 소총"
+        },
+        "rise_3": {
+          "body": "whole_body",
+          "draws": "컷3 거의 선 채 소총을 어깨로. 전신과 소총"
+        }
+      }
+    }
+  }
+}

@@ -930,14 +930,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 대기(엄폐) 기준 그림. key_cover_final2에 key_cover_shin의 다리와 쉬폰을 합치고 쉬폰의 초록빛을 뺐다. PO 확인 대기"
+      "note": "HD2Cops 대기(엄폐) 기준 그림. key_cover_final2에 key_cover_shin의 다리와 쉬폰을 합치고 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27"
     },
     {
       "file": "gemini-cops/key_aim_final.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확인 대기"
+      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27"
     }
   ],
   "pending": []
