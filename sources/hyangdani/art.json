@@ -860,7 +860,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 대기(엄폐) 키 이미지. 벽에 등을 대고 앉아 소총을 들고 사선 아래를 본다. 벽은 그리지 않는다. 받음 2026-12-27. 첫 원본이며 확정본은 key_cover_final.png"
+      "note": "HD2Cops 대기(엄폐) 키 이미지. 벽에 등을 대고 앉아 소총을 들고 사선 아래를 본다. 벽은 그리지 않는다. 받음 2026-12-27. 첫 원본이며 확정본은 key_cover_final2.png"
     },
     {
       "file": "gemini-cops/key_cover_v2.png",
@@ -881,7 +881,21 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. key_cover에 v2의 시선, 무릎, 구두와 새 원판을 합쳤다. 받은 그림을 합친 것이며 PO 확인 대기"
+      "note": "HD2Cops 대기(엄폐) 키 이미지 이전 합성본. 무릎 꿇은 다리가 짧아 key_cover_final2로 바뀜"
+    },
+    {
+      "file": "gemini-cops/key_cover_leg.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지의 무릎 꿇은 다리(사진 왼쪽)를 길게 다시 그린 부분 그림. 440,1780에서 700px 확대. 다리와 구두만 확정본에 쓴다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final2.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. 이전 합성본에 새 다리(key_cover_leg)를 합쳤다. PO 확인 대기"
     }
   ],
   "pending": []
