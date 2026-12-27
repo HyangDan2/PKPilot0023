@@ -13,26 +13,8 @@
     <script src="%BASE_URL%hd2lab/hd2-theme.js" defer></script>
   </head>
   <body class="studio-body ms-body" data-tab="view">
-    <header class="st-header">
-      <a class="st-brand" href="https://hyangdan2.github.io/" aria-label="HD2Lab Web-HQ">
-        <span class="st-mark" aria-hidden="true"></span>
-        <span>HD2Lab</span>
-      </a>
-      <h1>모션 스튜디오</h1>
-      <nav class="ms-tabs" aria-label="화면">
-        <button type="button" data-tab="view">보기</button>
-        <button type="button" data-tab="make">제작</button>
-      </nav>
-      <span class="st-theme" data-hd2-theme-slot></span>
-    </header>
-
-    <aside class="ms-list" aria-label="고르기">
-      <section><h2>예시 조합</h2><div id="scenes" class="ms-rows"></div></section>
-      <section><h2>캐릭터</h2><div id="characters" class="ms-rows"></div></section>
-    </aside>
-
     <main class="ms-stage" id="stage-wrap">
-      <div class="ms-frame" id="frame" tabindex="0" role="group" aria-label="무대. 끌거나 화살표 키로 캐릭터를 옮깁니다">
+      <div class="ms-frame" id="frame" tabindex="0" role="group" aria-label="무대. 끌거나 화살표 키로 캐릭터를 옮기고, 두 손가락이나 휠로 크기를 바꿉니다">
         <div class="st-cells" id="cells" hidden></div>
         <canvas id="stage" aria-label="캐릭터 미리보기"></canvas>
         <img id="reference" class="ms-reference" alt="원화" hidden />
@@ -40,61 +22,82 @@
       </div>
     </main>
 
-    <aside class="ms-panel" id="panel" aria-label="설정">
-      <div class="ms-tools" data-for="view">
-        <section><h2>배경</h2><div id="backgrounds" class="ms-chips"></div></section>
-        <section id="place-tools">
-          <label class="ms-range"><span>캐릭터 크기 <output id="size-out"></output></span>
-            <input id="size" type="range" min="35" max="125" step="1" /></label>
-          <button id="reset" class="ms-button" type="button">처음 크기와 자리로</button>
-        </section>
-        <section>
+    <header class="ms-top">
+      <h1 class="ms-title">모션 스튜디오</h1>
+      <details class="ms-menu">
+        <summary class="ms-pill"><span id="who">캐릭터</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+        <div class="ms-pop"><h2>캐릭터</h2><div id="characters" class="ms-rows"></div></div>
+      </details>
+      <details class="ms-menu ms-right">
+        <summary class="ms-icon" aria-label="메뉴" title="메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ms-dots"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></g></svg></summary>
+        <div class="ms-pop">
+          <h2>예시 시나리오</h2>
+          <div id="scenes" class="ms-rows"></div>
+          <h2>화면</h2>
+          <div class="ms-rows ms-tabs">
+            <button type="button" data-tab="view">보기</button>
+            <button type="button" data-tab="make">제작</button>
+          </div>
+          <h2>더 보기</h2>
+          <div class="ms-rows">
+            <button type="button" data-panel="look">배경 · 크기 · 움직임</button>
+            <button id="link" type="button">링크 복사</button>
+            <label class="ms-file"><input id="file" type="file" accept=".zip,application/zip" />동작 zip 열기</label>
+            <div class="ms-theme"><span>밝게 / 어둡게</span><span data-hd2-theme-slot></span></div>
+            <a href="https://hyangdan2.github.io/">HD2Lab 홈</a>
+          </div>
+        </div>
+      </details>
+    </header>
+
+    <div id="moves" class="ms-moves" role="group" aria-label="동작"></div>
+
+    <div class="ms-tools" role="group" aria-label="겹쳐 보기">
+      <button id="bones" class="ms-icon" type="button" aria-label="뼈대" title="뼈대"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="m8 8 8 8" /></svg></button>
+      <button id="split" class="ms-icon" type="button" aria-label="파츠별로 보기" title="파츠별로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg></button>
+      <button id="compare" class="ms-icon" type="button" aria-label="원화 비교" title="원화 비교"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M12 5v14" /></svg></button>
+      <button id="layers" class="ms-icon" type="button" aria-label="파츠 목록과 조합" title="파츠 목록과 조합" data-panel="parts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4-8 4-8-4z" /><path d="m4 12 8 4 8-4" /><path d="m4 16 8 4 8-4" /></svg></button>
+    </div>
+
+    <div class="ms-dock" id="dock">
+      <p id="message" role="status"></p>
+      <section class="ms-panel" id="panel" aria-label="설정" hidden>
+        <button id="close" class="ms-icon ms-close" type="button" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        <div class="ms-sheet" data-for="look">
+          <div><h2>배경</h2><div id="backgrounds" class="ms-chips"></div></div>
+          <div id="place-tools" class="ms-sheet">
+            <label class="ms-range"><span>캐릭터 크기 <output id="size-out"></output></span>
+              <input id="size" type="range" min="35" max="250" step="1" /></label>
+            <button id="reset" class="ms-button" type="button">처음 크기와 자리로</button>
+          </div>
           <label class="ms-range"><span>움직임 세기 <output id="strength-out"></output></span>
             <input id="strength" type="range" min="0" max="100" step="1" /></label>
-        </section>
-        <button id="link" class="ms-button" type="button">이 화면 링크 복사</button>
-      </div>
-
-      <div class="ms-tools" data-for="make">
-        <section>
-          <h2>겹쳐 보기</h2>
-          <label class="st-switch"><span>뼈대</span><input id="bones" type="checkbox" role="switch" /></label>
-          <label class="st-switch"><span>파츠별로 보기</span><input id="split" type="checkbox" role="switch" /></label>
-          <label class="st-switch"><span>원화 비교</span><input id="compare" type="checkbox" role="switch" /></label>
-        </section>
-        <section>
-          <h2>조합</h2>
-          <p id="numbers" class="ms-numbers"></p>
-          <button id="json" class="ms-button" type="button">조합 JSON 복사</button>
-          <label class="st-open"><input id="file" type="file" accept=".zip,application/zip" />동작 zip 열기</label>
-        </section>
-        <section>
-          <h2>지금 그려지는 파츠 <button id="show-all" class="ms-text" type="button" hidden>모두 보이기</button></h2>
-          <div id="parts" class="ms-parts"></div>
-        </section>
-        <a class="ms-text" href="https://github.com/HyangDan2/PKPilot0023/blob/main/docs/standard/studio.md">에이전트 가이드</a>
-      </div>
-    </aside>
-
-    <footer class="ms-bar" aria-label="재생">
-      <div class="ms-moves-row">
-        <button id="play" type="button" aria-label="재생">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5v14l11-7z" /><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
-        </button>
-        <div id="moves" class="ms-chips"></div>
-        <button id="more" class="ms-button ms-more" type="button" aria-expanded="false" aria-controls="panel">설정</button>
-      </div>
-      <div class="ms-timeline" id="timeline">
-        <div id="segments" class="ms-segments" role="group" aria-label="반복할 구간"></div>
-        <div class="ms-time"><input id="time" type="range" min="0" max="1" value="0" step="0.001" aria-label="시간" /><output id="time-out"></output></div>
-        <div class="ms-chips">
-          <button id="back" class="ms-chip" type="button">한 프레임 뒤로</button>
-          <button id="forward" class="ms-chip" type="button">한 프레임 앞으로</button>
-          <span id="speeds" class="ms-chips" role="group" aria-label="재생 속도"></span>
         </div>
-      </div>
-      <p id="message" role="status"></p>
-    </footer>
+        <div class="ms-sheet" data-for="parts">
+          <div><h2>조합</h2>
+            <p id="numbers" class="ms-numbers"></p>
+            <button id="json" class="ms-button" type="button">조합 JSON 복사</button></div>
+          <div><h2>지금 그려지는 파츠 <button id="show-all" class="ms-text" type="button" hidden>모두 보이기</button></h2>
+            <div id="parts" class="ms-parts"></div></div>
+          <a class="ms-text" href="https://github.com/HyangDan2/PKPilot0023/blob/main/docs/standard/studio.md">에이전트 가이드</a>
+        </div>
+      </section>
+      <section class="ms-bar" aria-label="재생">
+        <div class="ms-strip" id="strip">
+          <div id="segments" class="ms-segments" aria-hidden="true"></div>
+          <i id="head" class="ms-head" aria-hidden="true"></i>
+          <input id="time" type="range" min="0" max="1" value="0" step="0.001" aria-label="시간" />
+        </div>
+        <div class="ms-transport">
+          <button id="back" class="ms-icon" type="button" aria-label="한 프레임 뒤로" title="한 프레임 뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" /><path d="M18 6v12l-8-6z" /></svg></button>
+          <button id="play" type="button" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5v14l11-7z" /><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
+          <button id="forward" class="ms-icon" type="button" aria-label="한 프레임 앞으로" title="한 프레임 앞으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" /><path d="M6 6v12l8-6z" /></svg></button>
+          <output id="time-out"></output>
+          <button id="loop" class="ms-icon" type="button" aria-label="이 구간만 반복" title="이 구간만 반복" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 4v5h-5" /><path d="M19 13a7 7 0 0 1-12 4l-2-2M5 20v-5h5" /></svg></button>
+          <button id="speed" class="ms-icon" type="button"></button>
+        </div>
+      </section>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
