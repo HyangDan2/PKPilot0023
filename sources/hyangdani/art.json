@@ -938,9 +938,7 @@
       "set": "cops",
       "layers": [],
       "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-cops/key_aim_left.png",
       "use": "reference",
@@ -955,5 +953,6 @@
       "layers": [],
       "note": "HD2Cops 총격 키 이미지, 정면을 겨눈 자세. 하체까지 정면을 향한다"
     }
-  ]
+  ],
+  "pending": []
 }
