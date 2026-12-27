@@ -188,12 +188,14 @@ def build():
     leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
     leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
 
-    # Tight, cleanly feathered eye-socket masks strictly below bangs (hair_front z=14 sits in front)
-    # Using solid face_patch prevents any diff-threshold ghosting or holes on closed eyelids.
+    # Tight, cleanly feathered eye-socket masks strictly below hair_front bangs.
+    # Subtract dilated hair_front alpha so zero static bang pixels are baked into eyes_*.png
+    # (preventing double-bang ghosting when hair_front sways in Idle).
+    hair_cut = nd.gaussian_filter(nd.binary_dilation(hair_front[1] > 0.12, iterations=4).astype(np.float32), 1.5)
     eyes_mask = np.maximum(
-        region([(776, 232), (860, 238), (856, 286), (780, 282)], 5.0),
-        region([(884, 246), (956, 250), (952, 296), (882, 292)], 5.0),
-    )
+        region([(776, 232), (860, 238), (856, 286), (780, 282)], 4.0),
+        region([(884, 246), (956, 250), (952, 296), (882, 292)], 4.0),
+    ) * (1.0 - hair_cut)
     mouth_mask = region([(836, 326), (888, 328), (886, 354), (836, 352)], 4.0)
 
     layers = {
