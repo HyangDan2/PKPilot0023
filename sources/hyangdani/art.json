@@ -831,6 +831,22 @@
         1664,
         2496
       ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_upper_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_upper_wipe"
+      ],
+      "note": "눈물 닦을 때 든 어깨, 위팔, 소매. 아래팔은 sit_arm_wipe를 그대로 쓴다. key_fall.png의 팔을 그대로 떼어 낸다. PO 지시 2026-12-27. 소매 뒤의 팔 끝은 아래팔에 가려지게 잘라 쓴다",
+      "crop": [
+        850,
+        1180,
+        480,
+        720
+      ]
     }
   ],
   "pending": []

@@ -358,12 +358,44 @@ def lifted(t, rise, fall):
     return float(smooth((t - rise[0]) / (rise[1] - rise[0])) - smooth((t - fall[0]) / (fall[1] - fall[0])))
 
 
-def lift_arm(picture_rect, cells=24):
+def wiping_arm():
+    """The lifted shoulder, upper arm and sleeve, taken from the key image (PO 2026-12-27)."""
+    raw = picture(ART['sit_upper_wipe'])
+    colour, alpha = skin(key(raw))
+    # The lace was painted sheer over the green. Take the green out by its share, and what is left is thin lavender.
+    red, green, blue = np.moveaxis(raw, -1, 0)
+    thin = np.clip(1 - (green - 0.93 * (0.55 * red + 0.45 * blue)) / 255, 0, 1)
+    clear = raw / np.maximum(thin, 0.25)[..., None]
+    clear[..., 1] = np.minimum(clear[..., 1], 0.93 * (0.55 * clear[..., 0] + 0.45 * clear[..., 2]))
+    at = lambda points: [(850 + x * 480 / 832, 1180 + y * 720 / 1248) for x, y in points]      # points of the picture as it was drawn
+    lace = region(at([(265, 470), (300, 380), (420, 380), (580, 430), (590, 545), (500, 560), (545, 700), (560, 780), (380, 780), (320, 640)]), 2)
+    lace = lace * np.clip((0.93 - thin) / 0.08, 0, 1)
+    clear = clear * (1.1, 1.085, 1.107)       # as light as the lace of the other sleeve
+    colour = colour + (clear.clip(0, 255) - colour) * lace[..., None]
+    alpha = alpha + (np.where(thin < 0.1, 0, thin) - alpha) * lace
+    # The forearm is a picture of its own, so the arm ends under it.
+    end = region(at([(512, 545), (570, 546), (820, 600), (820, 820), (552, 820), (546, 706), (505, 640)]), 2)
+    # What the forearm hides stays, so the elbow is whole while the forearm is still level.
+    hidden = nd.binary_erosion(key(picture(ART['sit_arm_wipe']))[1] > 0.9, iterations=14).astype(np.float32)
+    alpha = alpha * np.maximum(1 - end, gaussian_filter1d(gaussian_filter1d(hidden, 1, axis=0), 1, axis=1))
+    # The key image has the shoulder 20 px above the body she has here. Bring its inner end down to the neck line.
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    ease = np.clip((1060 - xs) / 100, 0, 1)
+    ys -= 20 * ease * ease * (3 - 2 * ease)
+    whole = np.dstack([colour * alpha[..., None], alpha])
+    whole = np.dstack([map_coordinates(whole[..., i], (ys, xs), order=1, mode='nearest') for i in range(4)])
+    return rgba(whole[..., :3] / np.maximum(whole[..., 3:], 1e-3), whole[..., 3])
+
+
+def lift_arm(picture_rect, cells=24, back=None):
     """The grid that lifts the upper arm to the wiping elbow (PO 2026-12-27). The round shoulder stays on the body,
-    the arm bends out below it, and gets shorter only along the bone."""
+    the arm bends out below it, and gets shorter only along the bone.
+    back: the elbow to bend the drawn lifted arm back to."""
     x, y, w, h = picture_rect
     grid = np.array([(x + w * i / (cells - 1), y + h * j / (cells - 1)) for j in range(cells) for i in range(cells)], float)
     shoulder, rest, wipe = np.array(IDLE_LAYERS['arm_right']['pivot'], float), np.array(BONE['lap_r'][0], float), np.array(BONE['wipe'][0], float)
+    if back is not None:
+        rest, wipe = wipe, np.array(back, float)
     shoulder = shoulder - 0.1 * (rest - shoulder)      # the bend starts where the round of the shoulder ends
     length = np.hypot(*(rest - shoulder))
     start = np.arctan2(*(rest - shoulder)[::-1])
@@ -382,17 +414,18 @@ def lift_arm(picture_rect, cells=24):
     def middle(turn, short):
         line, angle = bone(turn, short)
         return line + edge * (side(start) - side(angle)), angle
-    turn, short = fsolve(lambda v: middle(*v)[0][1000] - wipe, (-1.0, 0.7))
+    turn, short = fsolve(lambda v: middle(*v)[0][1000] - wipe, (-1.0, 0.7) if back is None else (0.5, 1.0))
     line, angle = middle(turn, short)
     s = (grid - shoulder) @ axis / length
     aside = (grid - shoulder) @ np.array([-axis[1], axis[0]])
     a = np.interp(s, along, angle)
-    # The drawn arm is a third thinner than the left one: the body hid that. Lifted, it gets the left one's thickness (PO 2026-12-27).
-    outline = -20
-    fuller = np.interp(s, [0, 0.12, 0.28, 0.6, 1], [1, 1.25, 1.48, 1.36, 1.25])
-    aside = np.where(aside > outline, outline + (aside - outline) * fuller, aside)
-    aside = np.where((aside < -45) & (s > 0.55), -45 + (aside + 45) * 0.35, aside)      # the flare of the sleeve stays behind the elbow
-    aside = aside - np.interp(s, [0, 0.12, 0.3, 0.5, 0.8, 1], [0, 9, 22, 22, 10, 0])      # a round upper line, no hollow below the shoulder
+    if back is None:
+        # The drawn arm is a third thinner than the left one: the body hid that. Lifted, it gets the left one's thickness (PO 2026-12-27).
+        outline = -20
+        fuller = np.interp(s, [0, 0.12, 0.28, 0.6, 1], [1, 1.25, 1.48, 1.36, 1.25])
+        aside = np.where(aside > outline, outline + (aside - outline) * fuller, aside)
+        aside = np.where((aside < -45) & (s > 0.55), -45 + (aside + 45) * 0.35, aside)      # the flare of the sleeve stays behind the elbow
+        aside = aside - np.interp(s, [0, 0.12, 0.3, 0.5, 0.8, 1], [0, 9, 22, 22, 10, 0])      # a round upper line, no hollow below the shoulder
     near = np.maximum(aside, -78)      # the empty corner outside the arm keeps its shape: folded, it left a dot
     to = np.stack([np.interp(s, along, line[:, k]) for k in (0, 1)], 1) + near[:, None] * side(a) + (aside - near)[:, None] * side(start)
     moved = np.where((s > 0)[:, None], to - grid, 0)
@@ -496,6 +529,12 @@ if __name__ == '__main__':
     arm_tracks('wipe', 'fall_arm_wipe', wipes)
     for name, part in (('idle_l', 'fall_idle_left'), ('idle_r', 'fall_idle_right'), ('lap_l', 'fall_lap_left'), ('lap_r', 'fall_lap_right')):
         arm_tracks(name, part)
+    # While wiping, the drawn lifted arm. It takes over halfway up, bent back to where the elbow is, and straightens.
+    add('fall_upper_wipe', wiping_arm(), IDLE_LAYERS['sleeve_right']['z'], shoulder['right'], 'arm_right', [[w1, w2]], lift)
+    half_way = np.array(BONE['lap_r'][0]) + (np.array(BONE['wipe'][0]) - np.array(BONE['lap_r'][0])) * lifted(w1, RAISE, LOWER)
+    parts[-1]['morph'] = lift_arm(parts[-1]['rect'], back=half_way)
+    tracks['fall_upper_wipe.morph'] = keys(lambda t: (1 - lifted(t, RAISE, LOWER)) / (1 - lifted(w1, RAISE, LOWER)), w1, w2, 0.003)
+    windows['fall_upper_right'] = [[0, w1], [w2, END]]
     for part in parts:
         if part['name'] == 'fall_upper_right':
             part['morph'] = lift_arm(part['rect'])
@@ -548,7 +587,6 @@ if __name__ == '__main__':
     add('fall_sleeve_tucked', masked(sleeve, 1 - hides), behind, joint, 'arm_right', [[RAISE[0], t1], [t2, LOWER[1]]])      # what the body hid comes out
     add('fall_sleeve_rising', masked(sleeve, raised), 12.2, joint, 'arm_right', [[t1, w1], [w2, t2]])
     add('fall_sleeve_rising_tucked', masked(sleeve, 1 - raised), behind, joint, 'arm_right', [[t1, w1], [w2, t2]])
-    add('fall_sleeve_lifted', sleeve, behind, joint, 'arm_right', [[w1, w2]])
     for part in parts[kept:]:      # it stays with the arm: trailing behind the quick wipe, it came off the body
         part.update(breath=1, flow={**IDLE_LAYERS['sleeve_right']['flow'], 'lag': 0}, morph=lift_arm(part['rect']))
         tracks[f"{part['name']}.morph"] = tracks['fall_upper_right.morph']

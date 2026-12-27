@@ -12,7 +12,8 @@
     "arm_right",
     "hands",
     "lower_body",
-    "face"
+    "face",
+    "upper_right"
   ],
   "groups": {
     "sit": {
@@ -52,6 +53,10 @@
           "body": "arm_left",
           "draws": "발목 쪽으로 내린 왼팔",
           "reuse": "idle/arm_left"
+        },
+        "sit_upper_wipe": {
+          "body": "upper_right",
+          "draws": "눈물 닦을 때 든 어깨와 위팔, 소매"
         }
       }
     },
