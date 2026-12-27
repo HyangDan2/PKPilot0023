@@ -937,21 +937,28 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27"
+      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27. 총 높이는 key_aim_right가 대신한다. 옷, 다리, 개머리판 레이스 무늬의 기준"
+    },
+    {
+      "file": "gemini-cops/key_aim_right.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지, 오른쪽을 겨눈 자세. key_aim_final에서 총을 30px 내려 개머리판 상단을 어깨 상단에 맞췄다(PO 지적 2026-12-28 반영)"
     },
     {
       "file": "gemini-cops/key_aim_left.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 왼쪽을 겨눈 자세. 왼다리가 앞, 개머리판은 오른쪽 어깨 안쪽(PO 지적 2026-12-28 반영)"
+      "note": "HD2Cops 총격 키 이미지, 왼쪽을 겨눈 자세. 왼다리가 앞, 개머리판 상단이 오른쪽 어깨 상단 높이(PO 지적 2026-12-28 반영)"
     },
     {
       "file": "gemini-cops/key_aim_front.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 정면을 겨눈 자세. 하체까지 정면을 향한다"
+      "note": "HD2Cops 총격 키 이미지, 정면을 겨눈 자세. 하체까지 정면을 향하고 개머리판 상단이 어깨 상단 높이(PO 지적 2026-12-28 반영)"
     },
     {
       "file": "gemini-cops/cover/cover_head.png",

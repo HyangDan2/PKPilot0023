@@ -2,7 +2,7 @@
   "format": "pkp-parts/1",
   "character": "hyangdani",
   "action": "cops",
-  "keyImage": "gemini-cops/key_cover_final3.png, key_aim_final.png(오른쪽), key_aim_left.png, key_aim_front.png",
+  "keyImage": "gemini-cops/key_cover_final3.png, key_aim_right.png, key_aim_left.png, key_aim_front.png",
   "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 다른 구간의 레이어를 가져다 쓰지 않는다. 쉬폰은 초록이 섞이지 않게 불투명한 연보라로 받고 투명도는 조립할 때 넣는다. 가려진 곳까지 온전히 그린다. 고리, 불꽃, 탄창이 나오는 빛은 엔진이 그린다.",
   "bodies": [
     "head",
@@ -226,42 +226,7 @@
     }
   },
   "states": "T0 숨쉬기 → T1 → T2 조준 ⇄ T2' 반동 → T1' → T0. 총격은 하체까지 세 방향으로 따로 선다. 방향을 바꿀 때 뒷발, 앞발 순서로 옮겨 디딘다",
-  "aim": {
-    "rule": "소총은 견착점(shoulder)을 축으로 돌고, 겨눈 곳은 소총 각도(angle, 오른쪽 0도, 위 90도)로만 맞춘다. 세 방향을 바꿀 때도 견착점이 이어지게 놓는다. 세 방향 모두 왼다리가 앞이고, 왼쪽 방향에서는 왼다리를 오른다리 위에 놓는다.",
-    "left": {
-      "shoulder": [
-        1000,
-        625
-      ],
-      "muzzle": [
-        270,
-        400
-      ],
-      "angle": 162.9
-    },
-    "front": {
-      "shoulder": [
-        930,
-        665
-      ],
-      "muzzle": [
-        990,
-        440
-      ],
-      "angle": 75.1
-    },
-    "right": {
-      "shoulder": [
-        985,
-        640
-      ],
-      "muzzle": [
-        1500,
-        418
-      ],
-      "angle": 23.3
-    }
-  },
+  "aim": {"rule": "소총은 견착점(shoulder)을 축으로 돌고, 겨눈 곳은 소총 각도(angle, 오른쪽 0도, 위 90도)로만 맞춘다. 세 방향을 바꿀 때도 견착점이 이어지게 놓는다. 세 방향 모두 왼다리가 앞이고, 왼쪽 방향에서는 왼다리를 오른다리 위에 놓는다.", "left": {"shoulder": [1000, 730], "muzzle": [270, 505], "angle": 162.9}, "front": {"shoulder": [930, 720], "muzzle": [990, 495], "angle": 75.1}, "right": {"shoulder": [985, 670], "muzzle": [1475, 460], "angle": 23.2}, "stock": "개머리판 상단은 세 방향 모두 오른쪽 어깨 상단 높이(어깨선에서 0~20px 아래)에 둔다. 조준 각도는 바꾸지 않는다"},
   "coverStack": {
     "note": "엄폐 파츠를 뒤에서 앞으로 겹치는 순서. 키 이미지와 겹쳐 확인했다",
     "order": ["cover_skirt(세운 다리 뒤 끝단)", "cover_leg_back", "cover_leg_front", "cover_skirt(왼팔 뒤 자락)", "cover_arm_left", "cover_torso", "cover_skirt", "cover_arm_right", "cover_mag", "cover_rifle", "cover_arm_right(손, 원반 제외)", "cover_arm_left(손가락 끝)", "cover_head", "cover_eyes(깜빡일 때)"],
