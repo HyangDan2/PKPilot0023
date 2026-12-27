@@ -1,5 +1,5 @@
 import { ArtworkError, assetPath, loadImages, number, record, requireValid, tuple, validateBends, validateFlow, validateJoints,
-  type Artwork, type Flow, type Joint, type LayerDef, type Manifest, type Resolve } from './artwork';
+  type Artwork, type Flow, type Joint, type LayerDef, type Morph, type Manifest, type Resolve } from './artwork';
 
 export type Ease = 'smooth' | 'linear' | 'step';
 export type Key<T = number> = [number, T, Ease?];
@@ -10,6 +10,8 @@ export type ActionPart = {
   name: string; src: string; rect: [number, number, number, number]; z: number;
   pivot: Point; parent?: string; breath?: number; placeholder?: boolean; note?: string;
   joints?: string[]; flow?: Flow; state?: ActionState;
+  /** Another shape for this picture. Its `morph` track goes from 0, as drawn, to 1. */
+  morph?: Morph;
   /** Which still picture of T1 or T1R this belongs to, from 1. The cuts share the state's time equally. */
   cut?: number;
   /** The limb this picture shows. During T1 the engine carries the picture along the limb's poses. */
@@ -60,6 +62,13 @@ export type ActionDef = {
   limbs?: Record<string, Limb>;
   /** T1' goes from T2 straight to this cut of T1 and back from there. The later cuts are drawn on the way in only. */
   returnFrom?: number;
+  /**
+   * When each part and each named idle layer is drawn, as [from, to] in seconds from the start of the action.
+   * With this the parts have no state or cut, and the tracks run over the whole action: for motions whose body moves in every state.
+   */
+  windows?: Record<string, [number, number][]>;
+  /** The height that `stretch` tracks keep in place, such as the floor under the feet. */
+  floor?: number;
   /** Extra bends for this action's own parts. */
   joints?: Record<string, Joint>;
   /** Bones of this action's own parts, for reviewing the motion before there is artwork. */
@@ -68,10 +77,12 @@ export type ActionDef = {
 };
 
 export type Action = { def: ActionDef; layers: LayerDef[]; images: Artwork['images']; keyTimes: number[] };
-export type Pose = { a: number; b: number; x: number; y: number; opacity: number; z: number };
+export type Pose = { a: number; b: number; x: number; y: number; opacity: number; z: number;
+  /** Height about `floor`, before everything else. */
+  stretch: number; floor: number; morph: number };
 
-const rest = { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } as const;
-const partMotion = [...Object.keys(rest), 'z'], keptMotion = ['x', 'y', 'rotate', 'scale'];
+const rest = { x: 0, y: 0, rotate: 0, scale: 1, stretch: 1, morph: 0, opacity: 1 } as const;
+const partMotion = [...Object.keys(rest), 'z'], keptMotion = ['x', 'y', 'rotate', 'scale'], windowMotion = [...keptMotion, 'stretch', 'z'];
 const maxParts = 96, maxSide = 4096;
 
 /** Largest accepted value per rig channel. Beyond these the existing joints visibly tear. */
@@ -136,6 +147,9 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
   const duration = number(a.duration, `${at}: duration`, 0.2, 60);
 
   const base = new Set(manifest.layers.map(layer => layer.name));
+  const windows = a.windows === undefined ? undefined : record(a.windows, `${at}: windows`);
+  requireValid(!windows || (a.states && a.limbs === undefined && a.returnFrom === undefined), `${at}: windows need states, and no limbs or returnFrom`);
+  if (a.floor !== undefined) number(a.floor, `${at}: floor`);
   const states = a.states === undefined ? undefined : record(a.states, `${at}: states`) as Record<ActionState, number>;
   if (states) {
     const total = actionStates.reduce((sum, state) => sum + number(states[state], `${at}: states.${state}`, 0.03, 60), 0);
@@ -143,7 +157,7 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     requireValid(!a.loop && a.pivots === undefined, `${at}: an action with states cannot loop or change pivots`);
     for (const state of actionStates) {
       const drawn = Array.isArray(a.parts) ? a.parts.filter(part => part?.state === state) : [];
-      requireValid(drawn.length || state === 'T1R', `${at}: ${state} has no parts to draw`);
+      requireValid(windows || drawn.length || state === 'T1R', `${at}: ${state} has no parts to draw`);
       const cuts = drawn.map(part => part.cut).filter(cut => cut !== undefined), count = Math.max(0, ...cuts);
       requireValid(state === 'T2' ? !cuts.length : cuts.every(cut => Number.isInteger(cut) && cut > 0 && cut <= 12)
         && Array.from({ length: count }, (_, i) => i + 1).every(cut => cuts.includes(cut)),
@@ -175,12 +189,31 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     if (part.breath !== undefined) number(part.breath, `${at}: ${name}.breath`, 0, 1);
     requireValid((part.flow === undefined && part.joints === undefined) || manifest.rig.puppet, `${at}: ${name}: flow and joints need rig.puppet`);
     if (part.flow !== undefined) validateFlow(part.flow, `${at}: ${name}`);
+    if (part.morph !== undefined) {
+      const { columns, rows, points } = record(part.morph, `${at}: ${name}.morph`) as unknown as Morph;
+      requireValid([columns, rows].every(count => Number.isInteger(count) && count >= 2 && count <= 64)
+        && Array.isArray(points) && points.length === columns * rows * 2 && points.every(Number.isFinite),
+      `${at}: ${name}.morph needs columns and rows of 2 to 64, and dx, dy for each point`);
+    }
     // Parents come first, so a chain can never loop back on itself.
-    requireValid(part.parent === undefined || (states ? parts.some(other => other !== part && other.name === part.parent && other.state === part.state && names.has(other.name)) || kept.has(part.parent as string) : part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
+    requireValid(part.parent === undefined || (states ? parts.some(other => other !== part && other.name === part.parent && (windows || other.state === part.state) && names.has(other.name)) || kept.has(part.parent as string) : part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
       `${at}: ${name}.parent ${String(part.parent)} must be ${states ? 'a kept layer, or a part of the same state' : 'a layer or a part'} listed earlier`);
     requireValid(states || part.cut === undefined, `${at}: ${name}.cut needs states`);
-    requireValid(states ? actionStates.includes(part.state as ActionState) : part.state === undefined, `${at}: ${name}.state must be ${states ? actionStates.join(', ') : 'left out'}`);
+    requireValid(states && !windows ? actionStates.includes(part.state as ActionState) : part.state === undefined && part.cut === undefined, `${at}: ${name}.state must be ${states && !windows ? actionStates.join(', ') : 'left out'}`);
     names.add(name);
+  }
+  if (windows) {
+    for (const [name, list] of Object.entries(windows)) {
+      requireValid(kept.has(name) || (names.has(name) && !base.has(name)), `${at}: windows.${name} is not a part or a kept layer`);
+      requireValid(Array.isArray(list) && list.length, `${at}: windows.${name} needs [from, to]`);
+      let end = 0;
+      for (const item of list) {
+        const [from, to] = tuple(item, 2, `${at}: windows.${name}`);
+        requireValid(from >= end && to > from && to <= duration, `${at}: windows.${name} must be in order and inside the action`);
+        end = to;
+      }
+    }
+    for (const part of parts) requireValid(windows[part.name], `${at}: ${part.name} needs windows`);
   }
   const limbs = a.limbs === undefined ? {} : record(a.limbs, `${at}: limbs`);
   requireValid(states || a.limbs === undefined, `${at}: limbs need states`);
@@ -225,35 +258,37 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
 
   const limits = rigLimits(manifest);
   const tracks = Object.entries(record(a.tracks, `${at}: tracks`));
-  const moving = new Set(parts.filter(part => part.state === 'T2').map(part => part.name));
+  const moving = new Set(parts.filter(part => windows || part.state === 'T2').map(part => part.name));
   requireValid(states || tracks.length, `${at}: tracks are required`);
   for (const [id, keys] of tracks) {
     const label = `${at}: track ${id}`;
     const [target, property, extra] = id.split('.');
     const rig = target === 'rig', eyes = id === 'rig.eyes', joint = target === 'joint';
     requireValid(extra === undefined && names.has(target), `${label} has no such target`);
-    requireValid(!states || (joint ? Object.hasOwnProperty.call(own, property) : moving.has(target) || (kept.has(target) && keptMotion.includes(property))),
-      `${label}: only the parts and joints of T2 can move, and kept layers by ${keptMotion.join(', ')}`);
+    requireValid(!states || (joint ? Object.hasOwnProperty.call(own, property) : moving.has(target) || (kept.has(target) && (windows ? windowMotion : keptMotion).includes(property))),
+      `${label}: only the parts and joints of T2 can move, and kept layers by ${(windows ? windowMotion : keptMotion).join(', ')}`);
+    requireValid(property !== 'morph' || parts.some(part => part.name === target && part.morph), `${label} needs a part with a morph`);
+    requireValid(property !== 'stretch' || a.floor !== undefined, `${label} needs floor`);
     requireValid(joint ? Object.hasOwnProperty.call(joints, property) : rig ? eyes || Object.hasOwnProperty.call(limits, property) : partMotion.includes(property),
       `${label} is not animatable (use ${joint ? Object.keys(joints).join(', ') : rig ? ['eyes', ...Object.keys(limits)].join(', ') : partMotion.join(', ')})`);
     requireValid(Array.isArray(keys) && keys.length, `${label} needs keys`);
     let previous = -1;
     for (const key of keys) {
       requireValid(Array.isArray(key) && (key.length === 2 || key.length === 3), `${label}: a key is [time, value, ease?]`);
-      const time = number(key[0], `${label} time`, 0, states ? states.T2 : duration);
+      const time = number(key[0], `${label} time`, 0, states && !windows ? states.T2 : duration);
       requireValid(time > previous, `${label} times must increase`);
       previous = time;
       if (eyes) requireValid(['auto', 'open', 'half', 'closed'].includes(key[1]), `${label}: unknown eye state ${String(key[1])}`);
       else {
         const limit = joint ? joints[property].limit : rig ? limits[property] : Infinity;
-        const [low, high] = property === 'opacity' ? [0, 1] : property === 'scale' ? [0.05, 5] : [-limit, limit];
+        const [low, high] = property === 'opacity' ? [0, 1] : property === 'scale' || property === 'stretch' ? [0.05, 5] : [-limit, limit];
         number(key[1], `${label} at ${time}s (allowed ${low} to ${high})`, low, high);
       }
       requireValid(key[2] === undefined || ['smooth', 'linear', 'step'].includes(key[2]), `${label}: unknown ease ${String(key[2])}`);
     }
     // Idle takes over at both ends, so whatever idle also draws must be back in place there.
     if (states ? kept.has(target) : (rig || joint || (base.has(target) && property !== 'opacity' && property !== 'z'))) {
-      const still = eyes ? 'auto' : rig || joint ? 0 : rest[property as keyof typeof rest];
+      const still = eyes ? 'auto' : rig || joint ? 0 : property === 'z' ? manifest.layers.find(layer => layer.name === target)!.z : rest[property as keyof typeof rest];
       requireValid(keys[0][1] === still && keys[keys.length - 1][1] === still,
         `${label} must start and end at ${still}, or idle will jump`);
     }
@@ -282,10 +317,10 @@ export async function loadAction(path: string, resolve: Resolve, manifest: Manif
     requireValid(!known || (known[0] === size[0] && known[1] === size[1]), `conflicting dimensions for ${src}`);
     required.set(src, size);
     return { name: part.name, src, rect: part.rect, z: part.z, sway: 0, phase: 0, faceAnchor: false,
-      motion: { breath: part.breath ?? 0, hair: 0 }, joints: part.joints, flow: part.flow };
+      motion: { breath: part.breath ?? 0, hair: 0 }, joints: part.joints, flow: part.flow, morph: part.morph };
   });
   const { T1 = 0, T2 = 0 } = def.states ?? {};
-  const keyTimes = [...new Set([0, T1, T1 + T2, def.duration, ...Object.values(def.tracks).flat().map(key => T1 + key[0])])]
+  const keyTimes = [...new Set([0, T1, T1 + T2, def.duration, ...Object.values(def.tracks).flat().map(key => (def.windows ? 0 : T1) + key[0])])]
     .sort((x, y) => x - y);
   return { def, layers, images: await loadImages(required, resolve), keyTimes };
 }
@@ -339,12 +374,14 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     const step = now && cuts ? Math.min(cuts - 1, Math.floor(now.time / def!.states![now.state] * cuts + 1e-6)) : 0;
     const cut = back ? cuts - step : step + 1;
     // How far through T1, also on the way back. Null in T2, and in a T1R with pictures of its own.
-    const s = drawn !== 'T1' ? null : clamp(back ? 1 - now!.time / def!.states!.T1R : now!.time / def!.states!.T1);
+    const s = drawn !== 'T1' || def!.windows ? null : clamp(back ? 1 - now!.time / def!.states!.T1R : now!.time / def!.states!.T1);
     const all = def ? cutCount(def.parts!) : 0, count = back ? def!.returnFrom ?? all : all;
     // Cut c is itself at c / (count + 1), and is drawn half way from the pose before to the pose after. The ends belong to idle and T2.
     const edge = (c: number) => def?.limbs ? (c - 0.5) / (count + 1) : (c - 1) / Math.max(1, count);
     const replaced = new Set(def?.parts?.map(part => part.replaces));
+    const open = (name: string) => def!.windows![name].some(([from, to]) => over!.time >= from && over!.time < to);
     const shownNow = (part: ActionPart): boolean => {
+      if (def!.windows) return Boolean(now) && open(part.name);
       if (s === null) return part.state === drawn && (part.cut === undefined || part.cut === cut);
       if (part.state === 'T2') return s >= (part.replaces ? 1 : edge(count + 1));
       if (part.state !== 'T1') return false;
@@ -354,8 +391,8 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     };
     const visible = new Map(def?.parts?.map(part => [part.name, shownNow(part)]));
     const partOf = new Map(def?.parts?.map(part => [part.name, part]));
-    const own0 = new Map<string, Omit<Pose, 'opacity' | 'z'>>();
-    const local = def ? Math.min(def.states!.T2, Math.max(0, over!.time - def.states!.T1)) : 0;
+    const own0 = new Map<string, Pick<Pose, 'a' | 'b' | 'x' | 'y'>>();
+    const local = def?.windows ? Math.min(def.duration, over!.time) : def ? Math.min(def.states!.T2, Math.max(0, over!.time - def.states!.T1)) : 0;
     const own = (id: string, fallback: number) => def?.tracks[id] ? sample(def.tracks[id] as Key[], local) : fallback;
     // The loop's motion fades out over T1, so T2 starts from rest, where the loop also starts again.
     const gone = def ? Math.min(1, Math.max(0, over!.time / def.states!.T1)) : 0, idle = 1 - gone * gone * (3 - 2 * gone);
@@ -364,7 +401,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
     for (const { name, z, backdrop } of over ? [...layers, ...over.action.layers] : layers) {
       const part = visible.has(name), read = part ? own
         : (id: string, fallback: number) => value(id, time, fallback) + (now ? own(id, fallback) - fallback : 0);
-      const shown = part ? visible.get(name)! : !now || backdrop || def!.keep?.includes(name)
+      const shown = part ? visible.get(name)! : !now || backdrop || (def!.keep?.includes(name) && (!def!.windows?.[name] || open(name)))
         || (s !== null && !replaced.has(name) && s < edge(1));
       const get = (property: keyof typeof rest) => read(`${name}.${property}`, rest[property]);
       const angle = get('rotate') * Math.PI / 180, scale = get('scale');
@@ -393,7 +430,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
         [a, b, x, y] = [parent.a * a - parent.b * b, parent.b * a + parent.a * b,
           parent.a * x - parent.b * y + parent.x, parent.b * x + parent.a * y + parent.y];
       }
-      poses.set(name, { a, b, x, y, opacity: shown ? get('opacity') : 0, z: read(`${name}.z`, z) });
+      poses.set(name, { a, b, x, y, opacity: shown ? get('opacity') : 0, z: read(`${name}.z`, z), stretch: get('stretch'), floor: def?.floor ?? 0, morph: get('morph') });
     }
     const eyes = tracks['rig.eyes'] ? sample(tracks['rig.eyes'] as Key<EyeCue>[], time) : 'auto';
     const rig = (name: string) => value(`rig.${name}`, time, 0);

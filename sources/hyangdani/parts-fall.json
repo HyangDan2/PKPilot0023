@@ -1,0 +1,148 @@
+{
+  "format": "pkp-parts/1",
+  "character": "hyangdani",
+  "action": "fall",
+  "keyImage": "key_fall.png",
+  "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 다른 구간의 레이어를 가져다 쓰지 않는다. 머리, 머리카락, 헤드폰, 몸통, 소매는 Idle 파츠를 그대로 쓴다.",
+  "bodies": [
+    "leg_front",
+    "leg_back",
+    "skirt",
+    "arm_left",
+    "arm_right",
+    "hands",
+    "lower_body",
+    "face",
+    "upper_right"
+  ],
+  "groups": {
+    "sit": {
+      "label": "앉기",
+      "state": "T2",
+      "time": "멍 ~ 배시시",
+      "parts": {
+        "sit_leg_front": {
+          "body": "leg_front",
+          "draws": "앞쪽 다리. 허벅지, 무릎, 종아리, 구두"
+        },
+        "sit_leg_back": {
+          "body": "leg_back",
+          "draws": "뒤쪽 다리. 허벅지, 무릎, 종아리, 구두"
+        },
+        "sit_skirt": {
+          "body": "skirt",
+          "draws": "앉은 치마, 허리띠, 체인"
+        },
+        "sit_arm_wipe": {
+          "body": "arm_right",
+          "draws": "눈물 닦는 아래팔과 손"
+        },
+        "sit_arm_floor": {
+          "body": "arm_right",
+          "draws": "바닥을 짚는 아래팔과 손"
+        },
+        "sit_arm_lap_left": {
+          "body": "arm_left",
+          "draws": "무릎 위에 얹은 왼쪽 아래팔과 손"
+        },
+        "sit_arm_lap_right": {
+          "body": "arm_right",
+          "draws": "무릎 위에 얹은 오른쪽 아래팔과 손"
+        },
+        "sit_arm_ankle": {
+          "body": "arm_left",
+          "draws": "발목 쪽으로 내린 왼팔",
+          "reuse": "idle/arm_left"
+        },
+        "sit_upper_wipe": {
+          "body": "upper_right",
+          "draws": "눈물 닦을 때 든 어깨와 위팔, 소매"
+        }
+      }
+    },
+    "down": {
+      "label": "쓰러지기",
+      "state": "T1",
+      "time": "앗 ~ 폭",
+      "parts": {
+        "down_low_1": {
+          "body": "lower_body",
+          "draws": "컷1 하체",
+          "reuse": "idle/leg_left, leg_right, skirt"
+        },
+        "down_low_2": {
+          "body": "lower_body",
+          "draws": "컷2 기우뚱. 치마와 두 다리"
+        },
+        "down_low_3": {
+          "body": "lower_body",
+          "draws": "컷3 사르르. 치마와 두 다리"
+        },
+        "down_low_4": {
+          "body": "lower_body",
+          "draws": "컷4 폭. 치마와 두 다리"
+        },
+        "down_arm_chest": {
+          "body": "arm_right",
+          "draws": "가슴에 모은 아래팔과 손"
+        },
+        "down_arm_skirt": {
+          "body": "arm_left",
+          "draws": "치마를 잡은 아래팔과 손"
+        }
+      }
+    },
+    "up": {
+      "label": "일어나기",
+      "state": "T3",
+      "time": "한 손 짚기 ~ 수줍은 미소",
+      "parts": {
+        "up_low_1": {
+          "body": "lower_body",
+          "draws": "무릎을 모은 채 몸 세우기. 치마와 두 다리"
+        },
+        "up_low_2": {
+          "body": "lower_body",
+          "draws": "반쯤 일어서기. 치마와 두 다리"
+        },
+        "up_low_3": {
+          "body": "lower_body",
+          "draws": "다 서기",
+          "reuse": "idle/leg_left, leg_right, skirt"
+        },
+        "up_hands": {
+          "body": "hands",
+          "draws": "치마 앞에 포갠 두 아래팔과 손"
+        }
+      }
+    },
+    "face": {
+      "label": "표정",
+      "state": "전체",
+      "time": "모든 구간에서 같이 씀",
+      "parts": {
+        "face_round": {
+          "body": "face",
+          "draws": "놀란 눈과 입"
+        },
+        "face_shut": {
+          "body": "face",
+          "draws": "꼭 감은 눈과 입"
+        },
+        "face_cry": {
+          "body": "face",
+          "draws": "눈물 맺힌 눈과 울먹이는 입"
+        },
+        "face_calm": {
+          "body": "face",
+          "draws": "내리깐 눈과 옅은 미소"
+        },
+        "face_smile": {
+          "body": "face",
+          "draws": "활짝 웃는 눈과 입",
+          "reuse": "greet/t2_eyes, t2_mouth"
+        }
+      }
+    }
+  }
+}

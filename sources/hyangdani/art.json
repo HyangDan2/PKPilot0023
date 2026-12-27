@@ -14,6 +14,19 @@
       "note": "**지금 Idle의 기준 그림(키 이미지).** 의뢰에는 이 그림을 붙인다. 가공 스크립트가 엔진 파츠로 만든다 (PO 2026-12-26)"
     },
     {
+      "file": "key_fall.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당의 키 이미지. key_fall_v6의 하체에 key_fall_v2의 우는 얼굴, 닦는 팔과 Idle의 몸통을 얹었다. PO 승인 2026-12-27",
+      "set": "key"
+    },
+    {
       "file": "gemini-v1/00_fullbody_master.png",
       "use": "both",
       "layers": [
@@ -373,6 +386,467 @@
       "set": "transient",
       "layers": [],
       "note": "왼쪽 팔꿈치 이음새 수정 시도. 소매를 팔꿈치 앞에 덮는 것으로 해결해 엔진에는 쓰지 않는다"
+    },
+    {
+      "file": "gemini-fall/key_fall.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        205,
+        840,
+        1260,
+        1890
+      ],
+      "note": "PO 반려 2026-12-26: 치마가 길어지고 장식이 바뀜, 상체가 높아 다리가 짧아 보임. key_fall_v2.png로 다시 의뢰",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/key_fall_v2.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지 두 번째 의뢰. 다리, 구두, 닦는 팔, 우는 얼굴만 쓴다. 치마는 반바지처럼 바뀌어 쓰지 않는다",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/key_fall_v3.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지 세 번째 의뢰. 다리 모양은 좋지만 엉덩이가 바닥에 닿지 않고 떠 보여 쓰지 않는다",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/key_fall_v4.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지. 상체만 주고 바닥에 앉은 치마와 다리를 함께 새로 그린다. 두 다리를 화면 오른쪽으로 모아 앉은 자세. PO 의견 2026-12-27: 상체 방향에 맞게 다리를 반대쪽으로",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/key_fall_v5.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지 다섯 번째. 다리 방향은 맞음. PO 의견 2026-12-27: 오른쪽 허벅지, 무릎, 치마 앞쪽 수정 필요",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/key_fall_v6.png",
+      "use": "reference",
+      "layers": [],
+      "crop": [
+        135,
+        900,
+        1400,
+        2100
+      ],
+      "note": "꽈당 키 이미지 여섯 번째. 허벅지, 무릎, 치마, 구두, 왼손만 쓴다. 얼굴이 웃는 표정으로 바뀌어 상체는 쓰지 않는다",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/sit/sit_leg_front.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_leg_front"
+      ],
+      "note": "앞쪽 다리. 허벅지, 무릎, 종아리, 구두",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_leg_back.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_leg_back"
+      ],
+      "note": "뒤쪽 다리. 허벅지, 무릎, 종아리, 구두 허벅지가 허리보다 위까지 그려져 있어 조립할 때 잘라 낸다. 첫 그림은 앞쪽 구두와 섞여 쓰지 않음(work/fall/rejected).",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_skirt"
+      ],
+      "note": "앉은 치마, 허리띠, 체인 조립: 뒤쪽 구두 굽은 프릴 앞에 온다. 치마 밖으로 나온 뒤쪽 허벅지 윗부분은 가린다.",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_wipe"
+      ],
+      "note": "눈물 닦는 아래팔과 손",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_lap_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_lap_left"
+      ],
+      "note": "무릎 위에 얹은 왼쪽 아래팔과 손",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/ref_sit_lap.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "무릎에 얹은 두 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_lap_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_lap_right"
+      ],
+      "note": "무릎 위에 얹은 오른쪽 아래팔과 손",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/ref_sit_floor.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "바닥을 짚는 팔의 자세를 정한 그림. 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_floor.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_floor"
+      ],
+      "note": "바닥을 짚는 아래팔과 손 조립: 치마 뒤에 둔다. 소매 위쪽(위팔)은 잘라 낸다.",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_round.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_round"
+      ],
+      "note": "놀란 눈과 입 전신이 아니라 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_shut.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_shut"
+      ],
+      "note": "꼭 감은 눈과 입 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_cry.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_cry"
+      ],
+      "note": "눈물 맺힌 눈과 울먹이는 입 머리 부분 그림이고, 눈과 입, 눈물만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/face/face_calm.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/face",
+      "layers": [
+        "face_calm"
+      ],
+      "note": "내리깐 눈과 옅은 미소 머리 부분 그림이고, 눈과 입만 쓴다.",
+      "crop": [
+        430,
+        40,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/up/ref_up_hands.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "치마 앞에 포갠 두 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/up/up_hands.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_hands"
+      ],
+      "note": "치마 앞에 포갠 두 아래팔과 손 소매 아래에서 위팔 쪽을 잘라 쓴다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/down/ref_down_hands.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "가슴에 모은 손과 치마 잡은 손의 자세를 정한 그림. 두 팔은 여기서 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/down/down_arm_chest.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_chest"
+      ],
+      "note": "가슴에 모은 아래팔과 손 조립: 소매 앞에 둔다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/down/down_arm_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_arm_skirt"
+      ],
+      "note": "치마를 잡은 아래팔과 손 소매 아래에서 위팔 쪽을 잘라 쓴다.",
+      "crop": [
+        420,
+        150,
+        832,
+        1248
+      ]
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_2.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "기우뚱 하체의 자세를 정한 그림. 벨트 아래 치마와 다리만 떼어 따로 받는다. 치마 뒤의 왼팔은 쓰지 않는다."
+    },
+    {
+      "file": "gemini-fall/down/down_low_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_2"
+      ],
+      "note": "컷2 기우뚱. 치마와 두 다리 벨트와 체인은 몸통 레이어의 것을 위에 얹는다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_3.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "내려앉는 하체의 자세를 정한 그림. 벨트 아래 치마와 다리만 떼어 따로 받는다."
+    },
+    {
+      "file": "gemini-fall/down/down_low_3.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_3"
+      ],
+      "note": "컷3 사르르. 치마와 두 다리 치마와 다리는 ref_down_low_3에서 벨트 선을 따라 잘랐고, 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다. 벨트와 체인은 몸통 레이어의 것을 위에 얹는다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    },
+    {
+      "file": "gemini-fall/down/ref_down_low_4.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "착지 순간 부푼 치마를 정한 그림. 앉은 그림의 다리 위에 치마만 새로 그렸다."
+    },
+    {
+      "file": "gemini-fall/down/down_low_4.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_low_4"
+      ],
+      "note": "컷4 폭. 치마와 두 다리 앉은 그림의 다리 위에 부푼 치마. 벨트 선을 따라 잘랐고 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다.",
+      "crop": [
+        135,
+        600,
+        1400,
+        2100
+      ]
+    },
+    {
+      "file": "gemini-fall/up/ref_up_low_1.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "일어서는 하체 1. 치마가 차분히 내려온 자세를 정한 그림."
+    },
+    {
+      "file": "gemini-fall/up/up_low_1.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_low_1"
+      ],
+      "note": "무릎 모아 한쪽 세우기. 치마와 두 다리 벨트 선을 따라 잘랐고 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    },
+    {
+      "file": "gemini-fall/up/ref_up_low_2.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "일어서는 하체 2. 치마가 차분히 내려온 자세를 정한 그림."
+    },
+    {
+      "file": "gemini-fall/up/up_low_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_low_2"
+      ],
+      "note": "반쯤 일어서기. 치마와 두 다리 벨트 선을 따라 잘랐고 벨트 뒤에 숨는 띠만 이쪽에서 늘렸다.",
+      "crop": [
+        0,
+        0,
+        1664,
+        2496
+      ]
+    },
+    {
+      "file": "gemini-fall/sit/sit_upper_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_upper_wipe"
+      ],
+      "note": "눈물 닦을 때 든 어깨, 위팔, 소매. 아래팔은 sit_arm_wipe를 그대로 쓴다. key_fall.png의 팔을 그대로 떼어 낸다. PO 지시 2026-12-27. 소매 뒤의 팔 끝은 아래팔에 가려지게 잘라 쓴다",
+      "crop": [
+        850,
+        1180,
+        480,
+        720
+      ]
     }
   ],
   "pending": []

@@ -49,13 +49,13 @@ export function scanAssets(root: string): { index: LibraryIndex; files: string[]
         files.push(`${folder}/${manifest.motion}`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
       }
       if (motion !== def.defaultMotion) continue;
-      for (const name of def.actions ?? []) {
+      for (const name of [...def.actions ?? [], ...def.drafts ?? []]) {
         const folder = `characters/${id}/${name}`, action = validateAction(read(join(root, folder, 'motion.json')), manifest);
         if (action.id !== name || !action.states) throw new Error(`${folder}: id must match its folder, and states are required`);
         files.push(`${folder}/motion.json`, ...checkImages(root, folder, { layers: (action.parts ?? []) as never }));
       }
     }
-    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion, ...(def.actions ? { actions: def.actions } : {}), ...(def.legacy ? { legacy: true } : {}) };
+    return { id, label: def.label, motions: def.motions, defaultMotion: def.defaultMotion, ...(def.actions ? { actions: def.actions } : {}), ...(def.drafts ? { drafts: def.drafts } : {}), ...(def.legacy ? { legacy: true } : {}) };
   });
   const sceneFolder = join(root, 'scenes');
   const scenes = (existsSync(sceneFolder) ? readdirSync(sceneFolder) : []).filter(name => name.endsWith('.json')).sort().map(name => {

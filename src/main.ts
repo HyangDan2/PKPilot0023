@@ -25,6 +25,7 @@ const FRAME = 1 / 60;
 const LEAST = 0.35, MOST = 2.5, REST = 0.7;
 const icons: Record<string, string> = {
   idle: '<circle cx="12" cy="5" r="2.2" /><path d="M7 10h10M12 8v7M12 15l-3 6M12 15l3 6" />',
+  fall: '<circle cx="9" cy="5" r="2.2" /><path d="M9 8v7h6l4 4M9 11l5 2M4 20h9" />',
   greet: '<path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11V4.8a1.4 1.4 0 0 1 2.8 0V11V6a1.4 1.4 0 0 1 2.8 0v8.5a5.5 5.5 0 0 1-5.5 5.5c-2 0-3.3-.8-4.3-2.3L4.4 14a1.4 1.4 0 0 1 2.3-1.6z" /><path d="M19 5.5a5 5 0 0 1 1.5 3.5M4.800 5.5A5 5 0 0 0 3.5 9" />',
   other: '<path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />',
 };
@@ -216,7 +217,7 @@ async function open(read: () => Promise<() => void>): Promise<void> {
 }
 
 const compose = (next: Composition, start = next.place) => open(async () => {
-  const loaded = await library.load({ character: next.character, background: next.background, place: { ...next.place } });
+  const loaded = await library.load({ character: next.character, background: next.background, place: { ...next.place }, drafts: tab === 'make' });
   return () => {
     now = { ...next, place: { ...next.place } };
     home = { ...start };
@@ -271,6 +272,11 @@ function choose(action?: Action): void {
   if (scene.paused || tab === 'make') {
     scene.move = null;
     scene.paused = false;
+  }
+  // The whole body moves, so step back until all of it shows above the controls.
+  if (action?.def.windows && shown.place && shown.canvas) {
+    const { w, h } = shown.canvas, scale = 1000 / h;
+    if (shown.place.scale > scale) setPlace({ scale, x: (sceneStage.w - w * scale) / 2, y: 170 });
   }
   syncMoves();
 }
@@ -491,6 +497,7 @@ function openPanel(name: string): void {
 }
 
 function setTab(next: typeof tab): void {
+  const changed = next !== tab;
   tab = next;
   document.body.dataset.tab = next;
   for (const element of document.querySelectorAll<HTMLElement>('.ms-tabs button')) press(element, element.dataset.tab === next);
@@ -498,6 +505,8 @@ function setTab(next: typeof tab): void {
   if (!scene) return;
   applyView();
   remember();
+  // Drafts are only shown in 제작, so changing sides loads the character again.
+  if (changed && now && library.index.characters.find(item => item.id === now!.character)?.drafts) void compose(now, home);
 }
 
 // ---------- controls ----------

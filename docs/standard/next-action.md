@@ -73,6 +73,16 @@ the same pixel position. Exactly five fingers on each hand.
 - 의뢰하기 전에 Idle 파츠를 새 자세로 돌려 겹쳐 보고, **다시 쓸 수 있는 파츠는 의뢰에서 뺀다.** 예: 손 인사는 위팔과 소매를 Idle에서 가져오고 아래팔, 손, 표정만 새로 받는다.
 - Next Action set을 먼저 받아 조립하고, 그 시작 자세와 Idle 사이에 맞춰 T1 6컷을 받는다.
 
+### 파츠가 많은 액션: 섞이지 않게 나누기
+
+구간이 여럿인 액션은 `sources/<캐릭터>/parts-<액션>.json`에 파츠를 먼저 나눠 적는다. 예: [`parts-fall.json`](../../sources/hyangdani/parts-fall.json)
+
+- **그림 한 장에 부위 하나, 레이어 하나.** 팔과 다리를 한 장에 같이 받지 않는다. 짧은 컷의 하체처럼 떨어지지 않는 것만 한 부위로 본다.
+- 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다: `gemini-fall/sit/sit_skirt.png` → `sit_skirt`
+- 다른 구간의 그림을 가져다 쓰지 않는다. Idle이나 다른 액션 파츠를 다시 쓸 때는 `reuse`에 적고 그림을 의뢰하지 않는다.
+- `art.json`에는 `"set": "<액션>"`, `"group": "<액션>/<구간>"`을 적는다. `set`이 `action`이면 손 인사 빌드가 가져간다.
+- 의뢰하기 전과 그림을 받은 뒤에 `python scripts/characters/check_art.py`를 돌린다. 섞이면 멈춘다.
+
 ## ⑤ 조립
 
 확인할 것:
@@ -87,6 +97,8 @@ assets/characters/<캐릭터>/
 ├── character.json          "actions": ["<액션>"]
 └── <액션>/motion.json, images/
 ```
+
+아직 공개하지 않을 액션은 `actions` 대신 `"drafts": ["<액션>"]`에 적는다. **제작** 화면에만 나오고, 보기 화면에서는 불러오지 않으며, 다른 사이트로 보내는 `export`에서도 빠진다. 단, 이 저장소의 Pages에는 파일이 올라간다. 예: 꽈당([`build_hyangdani_fall.py`](../../scripts/characters/build_hyangdani_fall.py))
 
 `motion.json`은 Idle과 같은 `pkp-action/1`이며 다음이 다르다.
 
@@ -113,6 +125,9 @@ assets/characters/<캐릭터>/
 | `limbs` | 팔의 뼈 자세 목록(Idle, 컷1…n, T2). `anchor`는 길을 따라가는 점(0 뿌리, 1 끝), `stretch`는 길이를 따라 커지는 정도, `from`은 출발 자세를 줄 Idle 레이어. 파츠는 `limb`로 고른다 |
 | `parts[].replaces` | 그 상태 내내 이 Idle 레이어나 T1 파츠를 대신한다. 컷마다 바꾸면 깜빡이는 비치는 소매에 쓴다 |
 | `joints` | 이 액션 전용 관절. Idle의 관절 이름과 겹치면 안 된다 |
+| `windows` | **몸 전체가 움직이는 액션용** (예: 넘어지기). 파츠와 Idle 레이어마다 보이는 시간 `[[시작, 끝], …]`을 액션 시작부터 초로 적는다. 이때 파츠에는 `state`와 `cut`을 쓰지 않고, `tracks`의 시간도 액션 시작부터 센다. `keep` 레이어는 어느 상태에서나 움직일 수 있다. `limbs`, `returnFrom`과 함께 쓸 수 없다 |
+| `floor`, `<이름>.stretch` | `windows` 액션에서 바닥 높이와, 바닥을 고정한 채 키를 늘이고 줄이는 비율. 발이나 무릎이 바닥에 붙은 채 허리 높이를 몸통에 맞춘다 |
+| `parts[].morph`, `<이름>.morph` | 그림을 다른 모양으로 휜다. `columns`×`rows` 점마다 옮길 거리 `[dx, dy]`를 적고, 트랙은 0(그린 그대로)에서 1(다른 모양)로 간다. **옷 그림이 바뀔 때 쓴다:** 두 그림의 같은 곳(허리, 주름, 레이스, 밑단)을 짝지어 서로의 모양으로 휘고, 같은 모양이 된 순간에 3프레임쯤 겹쳐 넘기면 끊겨 보이지 않는다 |
 | `skeleton` | 새 파츠의 뼈대. manifest의 `skeleton`과 같은 형식 |
 
 T1, T2 동안 배경과 `keep`에 적은 Idle 레이어만 남고 나머지는 숨는다. `parent`는 `keep` 레이어나 같은 상태의 파츠만 쓸 수 있다. 팔을 `torso`에 달면 몸과 함께 움직인다.
