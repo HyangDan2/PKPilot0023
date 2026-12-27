@@ -17,10 +17,23 @@ type Show = Pick<Loaded, 'artwork' | 'action' | 'moves' | 'view' | 'place'> & Pa
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const wrap = $('stage-wrap'), frame = $('frame'), fallback = $('fallback'), message = $('message');
 const size = $<HTMLInputElement>('size'), strength = $<HTMLInputElement>('strength'), time = $<HTMLInputElement>('time');
-const bones = $<HTMLInputElement>('bones'), split = $<HTMLInputElement>('split'), compare = $<HTMLInputElement>('compare');
+/** 제작's overlays, by button id. */
+const over = { bones: false, split: false, compare: false };
 const reference = $<HTMLImageElement>('reference'), file = $<HTMLInputElement>('file');
 const params = new URLSearchParams(location.search);
 const FRAME = 1 / 60;
+const LEAST = 0.35, MOST = 2.5, REST = 0.7;
+const icons: Record<string, string> = {
+  idle: '<circle cx="12" cy="5" r="2.2" /><path d="M7 10h10M12 8v7M12 15l-3 6M12 15l3 6" />',
+  greet: '<path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11V4.8a1.4 1.4 0 0 1 2.8 0V11V6a1.4 1.4 0 0 1 2.8 0v8.5a5.5 5.5 0 0 1-5.5 5.5c-2 0-3.3-.8-4.3-2.3L4.4 14a1.4 1.4 0 0 1 2.3-1.6z" /><path d="M19 5.5a5 5 0 0 1 1.5 3.5M4.800 5.5A5 5 0 0 0 3.5 9" />',
+  other: '<path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />',
+};
+/** Common part names, for the labels a person reads. Others keep their file name. */
+const partLabels: Record<string, string> = {
+  shadow: '그림자', leg_left: '왼다리', leg_right: '오른다리', torso: '몸통', skirt: '치마', arm_left: '왼팔', arm_right: '오른팔',
+  arm_right_front: '오른팔 앞', sleeve_left: '왼소매', sleeve_right: '오른소매', headphone_band: '헤드폰 띠', headphone_cups: '헤드폰',
+  head: '머리', hair_back: '뒷머리', eyes: '눈', eyes_open: '눈', mouth: '입', hair_side: '옆머리', hair_front: '앞머리',
+};
 
 let library: Awaited<ReturnType<typeof openSelectedLibrary>>;
 let scenes: SceneDef[] = [];
@@ -38,9 +51,14 @@ let chosen: Action | undefined;
 let wanted = false;
 /** 제작 repeats this part of the action. */
 let segment: ActionState | 'all' = 'all', rest = 0;
+/** T0 comes before and after an action; this says which one is on screen. */
+let ended = false;
 
 // ---------- small helpers ----------
+let quiet = 0;
 function say(text: string, error = false): void {
+  clearTimeout(quiet);
+  if (text && !error) quiet = window.setTimeout(() => say(''), 4000);
   message.textContent = text;
   message.classList.toggle('is-error', error);
 }
@@ -81,10 +99,12 @@ function setPlace(next: Place): void {
   const { place } = shown;
   if (!place || !now) return;
   const [left, top, right, bottom] = outline(), keep = 150;
-  const limit = (value: number, near: number, far: number, length: number) =>
-    Math.round(Math.min(length - keep - near * next.scale, Math.max(keep - far * next.scale, value)));
-  place.scale = next.scale;
-  place.x = limit(next.x, left, right, sceneStage.w);
+  const limit = (value: number, near: number, far: number, length: number, hidden = 0) =>
+    Math.round(Math.min(length - hidden - keep - near * next.scale, Math.max(hidden + keep - far * next.scale, value)));
+  // A narrow screen cuts both sides of the stage off.
+  const hidden = Math.max(0, (frame.clientWidth - wrap.clientWidth) / 2 / frame.clientWidth * sceneStage.w);
+  place.scale = Math.round(next.scale * 1000) / 1000;
+  place.x = limit(next.x, left, right, sceneStage.w, hidden);
   place.y = limit(next.y, top, bottom, sceneStage.h);
   now.place = { x: place.x, y: place.y, scale: place.scale };
   syncPlace();
@@ -109,6 +129,7 @@ function syncPlace(): void {
   $('numbers').textContent = now ? `x ${now.place.x} · y ${now.place.y} · 크기 ${now.place.scale}` : '조합이 아닌 화면입니다';
   $<HTMLButtonElement>('json').hidden = !now;
   $('link').hidden = !now;
+  $('who').textContent = library?.index.characters.find(item => item.id === now?.character)?.label ?? '캐릭터';
   const current = now && sceneOf(now);
   for (const element of $('scenes').children) press(element, (element as HTMLElement).dataset.id === current?.id);
   for (const element of $('characters').children) press(element, (element as HTMLElement).dataset.id === now?.character);
@@ -159,6 +180,7 @@ function show(next: Show, options: Partial<Parameters<typeof IdleScene.create>[2
   chosen = undefined;
   wanted = false;
   segment = 'all';
+  ended = false;
   reference.hidden = true;
   reference.removeAttribute('src');
   scene.onFrame = t => { advance(); blink.update(t); syncTime(); };
@@ -214,13 +236,16 @@ async function startPlace(character: string, background: string | null): Promise
 
 function buildLists(): void {
   $('scenes').replaceChildren(...scenes.map(def => {
-    const row = button(def.label, '', () => void compose(def));
+    const row = button(def.label, '', () => { closeMenus(); void compose(def); });
     row.dataset.id = def.id;
     return row;
   }));
   $('characters').replaceChildren(...library.index.characters.filter(item => !item.legacy).map(item => {
-    const row = button(item.label, '', () => void startPlace(item.id, now?.background ?? null)
-      .then(place => compose({ character: item.id, background: now?.background ?? null, place })).catch(fail));
+    const row = button(item.label, '', () => {
+      closeMenus();
+      void startPlace(item.id, now?.background ?? null)
+        .then(place => compose({ character: item.id, background: now?.background ?? null, place })).catch(fail);
+    });
     row.dataset.id = item.id;
     return row;
   }));
@@ -241,8 +266,9 @@ function choose(action?: Action): void {
   wanted = Boolean(action);
   segment = 'all';
   rest = 0;
-  // An action that is running returns to the loop first; a paused one is dropped.
-  if (scene.paused) {
+  ended = false;
+  // An action that is running returns to the loop first. A paused one is dropped, and 제작 never waits.
+  if (scene.paused || tab === 'make') {
     scene.move = null;
     scene.paused = false;
   }
@@ -256,7 +282,8 @@ function advance(): void {
     const [from, to] = range();
     if (scene.move && scene.move.action === chosen) {
       if (segment !== 'all' && (scene.move.time >= to || scene.move.time < from)) scene.move = { action: chosen, time: from };
-      rest = scene.time + 0.7 * scene.speed;
+      rest = scene.time + REST * scene.speed;
+      ended = true;
     } else if (!scene.move && (segment !== 'all' || wanted || scene.time >= rest)) {
       scene.move = { action: chosen, time: from };
     }
@@ -280,7 +307,10 @@ function range(): [number, number] {
 function listMoves(): void {
   const items: [string, Action | undefined][] = [['Idle', undefined], ...shown.moves.map((move): [string, Action] => [move.def.label, move])];
   $('moves').replaceChildren(...items.map(([label, action]) => {
-    const chip = button(label, 'ms-chip', () => choose(action));
+    const chip = button('', 'ms-icon', () => choose(action)), id = action?.def.id ?? 'idle';
+    chip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[id] ?? icons.other}</svg>`;
+    chip.setAttribute('aria-label', label);
+    chip.title = label;
     chip.dataset.id = action?.def.id ?? '';
     return chip;
   }));
@@ -288,27 +318,76 @@ function listMoves(): void {
   syncMoves();
 }
 
+/** The strip: T0, the action's states as long as they last, and T0 again. */
+let strip: { name: string; seconds: number; share: number }[] = [];
 function syncMoves(): void {
   for (const chip of $('moves').children) press(chip, (chip as HTMLElement).dataset.id === (chosen?.def.id ?? ''));
-  const clip = chosen ?? shown.action;
-  $('timeline').hidden = !clip;
+  const clip = chosen ?? shown.action, states = chosen?.def.states;
+  $('strip').hidden = !clip;
+  for (const id of ['back', 'forward']) $<HTMLButtonElement>(id).disabled = !clip;
+  $<HTMLButtonElement>('loop').disabled = !states;
+  press($('loop'), segment !== 'all');
   if (!clip) return;
   time.max = String(clip.def.duration);
-  const states = chosen?.def.states, segments = $('segments');
-  segments.hidden = !states;
-  if (!states) return;
-  segments.style.gridTemplateColumns = `auto ${Object.values(states).map(seconds => `minmax(3.4em, ${seconds}fr)`).join(' ')}`;
-  const names = { all: '전체', T1: 'T1', T2: 'T2', T1R: 'T1′' };
-  segments.replaceChildren(...(Object.keys(names) as (keyof typeof names)[]).map(name => {
-    const chip = button(names[name], 'ms-chip', () => {
-      segment = name;
-      if (chosen) scene.move = { action: chosen, time: range()[0] };
-      scene.paused = false;
-      for (const other of segments.children) press(other, other === chip);
-    });
-    press(chip, name === segment);
-    return chip;
-  }));
+  if (states) {
+    const parts = Object.entries(states), least = 0.13, wide = parts.filter(([, s]) => s / clip.def.duration > least);
+    const free = 1 - 2 * 0.1 - (parts.length - wide.length) * least, total = wide.reduce((sum, [, s]) => sum + s, 0);
+    strip = [{ name: 'T0', seconds: 0, share: 0.1 },
+      ...parts.map(([name, seconds]) => ({ name, seconds, share: seconds / clip.def.duration > least ? free * seconds / total : least })),
+      { name: 'T0', seconds: 0, share: 0.1 }];
+  } else strip = [{ name: chosen?.def.label ?? 'Idle', seconds: clip.def.duration, share: 1 }];
+  const segments = $('segments');
+  segments.style.gridTemplateColumns = strip.map(part => `minmax(0, ${part.share}fr)`).join(' ');
+  segments.replaceChildren(...strip.map(part =>
+    Object.assign(document.createElement('span'), { textContent: part.name.replace('R', '′') })));
+}
+
+/** Which piece of the strip is playing, and how far through it. */
+function onStrip(): [number, number] {
+  if (!chosen?.def.states) return [0, position() / Number(time.max)];
+  if (!scene.move) {
+    if (scene.paused || !ended) return ended ? [strip.length - 1, 0.5] : [0, 0.5];
+    // The pause between two rounds is the T0 after one and the T0 before the next.
+    const gone = Math.min(1, Math.max(0, 1 - (rest - scene.time) / (REST * scene.speed))) * 2;
+    return gone < 1 ? [strip.length - 1, gone] : [0, gone - 1];
+  }
+  const at = stateAt(chosen.def, scene.move.time);
+  if (!at) return [strip.length - 1, 0];
+  const index = strip.findIndex(part => part.name === at.state);
+  return [index, at.time / strip[index].seconds];
+}
+
+/** Stops at a place on the strip, 0 to 1. */
+function seekStrip(at: number): void {
+  let index = 0, before = 0;
+  while (index < strip.length - 1 && at >= strip[index].share) {
+    at -= strip[index].share;
+    before += strip[index++].seconds;
+  }
+  const { name, seconds, share } = strip[index];
+  if (name === 'T0' && chosen) park(index > 0);
+  else seek(before + Math.min(1, Math.max(0, at / share)) * seconds);
+}
+
+/** Stops in T0, before or after the action. */
+function park(after: boolean): void {
+  scene.paused = true;
+  scene.move = null;
+  wanted = false;
+  ended = after;
+  loop('all');
+}
+
+function loop(next: typeof segment): void {
+  segment = next;
+  press($('loop'), next !== 'all');
+}
+
+function step(by: number): void {
+  const at = position() + by;
+  if (chosen?.def.states && at <= 0) park(false);
+  else if (chosen?.def.states && at >= chosen.def.duration) park(true);
+  else seek(at);
 }
 
 function seek(at: number): void {
@@ -317,10 +396,12 @@ function seek(at: number): void {
   scene.paused = true;
   wanted = false;
   const value = Math.min(clip.def.duration - 1e-4, Math.max(0, at));
-  if (chosen) scene.move = { action: chosen, time: value };
-  else scene.actionTime = value;
+  if (chosen) {
+    scene.move = { action: chosen, time: value };
+    if (segment !== 'all') loop(stateAt(chosen.def, value)?.state ?? 'all');
+  } else scene.actionTime = value;
 }
-const position = () => chosen ? scene.move?.time ?? 0 : scene.actionTime ?? 0;
+const position = () => chosen ? scene.move?.time ?? (ended ? chosen.def.duration : 0) : scene.actionTime ?? 0;
 
 function syncTime(): void {
   const playing = !scene.paused, play = $('play');
@@ -330,9 +411,12 @@ function syncTime(): void {
   }
   if (tab !== 'make') return;
   const at = position(), state = chosen && scene.move ? stateAt(chosen.def, at) : null;
+  const [index, part] = strip.length ? onStrip() : [0, 0];
   time.value = String(at);
-  fill(time);
-  $('time-out').textContent = `${chosen ? `${(state?.state ?? 'T0').replace('R', '′')} · ` : ''}${Math.floor((state?.time ?? at) * 60 + 1e-3)}프레임 · ${at.toFixed(2)}초`;
+  time.setAttribute('aria-valuetext', `${strip[index]?.name.replace('R', '′') ?? ''} ${at.toFixed(2)}초`);
+  for (const [i, element] of [...$('segments').children].entries()) element.classList.toggle('is-now', i === index);
+  $('head').style.left = `${(strip.slice(0, index).reduce((sum, item) => sum + item.share, 0) + part * (strip[index]?.share ?? 0)) * 100}%`;
+  $('time-out').textContent = `${Math.floor((state?.time ?? at) * 60 + 1e-3)}프레임 ${at.toFixed(2)}초`;
   listParts();
 }
 
@@ -362,8 +446,8 @@ function listParts(): void {
 
 function placeReference(): void {
   const { place, canvas } = shown;
-  $('compare').closest('label')!.hidden = !place || !canvas;
-  reference.hidden = !compare.checked || tab !== 'make' || !place || !canvas;
+  $('compare').hidden = !place || !canvas;
+  reference.hidden = !over.compare || over.split || tab !== 'make' || !place || !canvas;
   if (reference.hidden || !place || !canvas) return;
   if (!reference.getAttribute('src')) reference.src = library.resolve(shown.artwork.manifest.reference);
   const zoom = frame.clientWidth / sceneStage.w;
@@ -372,28 +456,45 @@ function placeReference(): void {
 
 function applyView(): void {
   if (!scene) return;
-  const make = tab === 'make', names = scene.parts, { width, height } = frame.getBoundingClientRect(), cells = $('cells');
+  const make = tab === 'make', names = scene.parts, cells = $('cells');
+  // The part grid uses the free part of the screen, so it is measured after the class is set.
+  frame.classList.toggle('is-split', make && over.split);
+  const { clientWidth: width, clientHeight: height } = frame;
   const cell = (columns: number) => Math.min(width / columns, height / Math.ceil(names.length / columns));
   const columns = names.map((_, i) => i + 1).reduce((best, n) => cell(n) >= cell(best) ? n : best, 1);
-  scene.skeleton = make && bones.checked;
-  scene.partColumns = make && split.checked ? columns : null;
+  scene.skeleton = make && over.bones;
+  scene.partColumns = make && over.split ? columns : null;
   cells.hidden = !scene.partColumns;
-  cells.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
-  cells.replaceChildren(...names.map(name => Object.assign(document.createElement('span'), { textContent: name })));
+  // The canvas splits its size evenly, so the cells must too: long names may not widen them.
+  cells.style.gridTemplate = `repeat(${Math.ceil(names.length / columns)}, minmax(0, 1fr)) / repeat(${columns}, minmax(0, 1fr))`;
+  cells.replaceChildren(...names.map(name =>
+    Object.assign(document.createElement('span'), { textContent: partLabels[name] ?? name, title: name })));
   if (!make) {
     scene.hidden.clear();
     listed = '';
     scene.speed = 1;
   }
-  for (const chip of $('speeds').children) press(chip, Number((chip as HTMLElement).dataset.speed) === scene.speed);
+  for (const [id, on] of Object.entries(over)) press($(id), on);
+  $('speed').textContent = `${scene.speed}×`;
+  $('speed').setAttribute('aria-label', `재생 속도 ${scene.speed}배`);
   placeReference();
   scene.resize();
+}
+
+// ---------- menus and the sheet ----------
+const menus = [...document.querySelectorAll<HTMLDetailsElement>('.ms-menu')];
+const closeMenus = () => { for (const menu of menus) menu.open = false; };
+function openPanel(name: string): void {
+  $('panel').hidden = !name;
+  document.body.dataset.panel = name;
+  press($('layers'), name === 'parts');
 }
 
 function setTab(next: typeof tab): void {
   tab = next;
   document.body.dataset.tab = next;
   for (const element of document.querySelectorAll<HTMLElement>('.ms-tabs button')) press(element, element.dataset.tab === next);
+  if (next === 'view' && document.body.dataset.panel === 'parts') openPanel('');
   if (!scene) return;
   applyView();
   remember();
@@ -413,36 +514,67 @@ function sceneJson(): SceneDef {
 }
 
 for (const element of document.querySelectorAll<HTMLElement>('.ms-tabs button')) {
-  element.addEventListener('click', () => setTab(element.dataset.tab as typeof tab));
+  element.addEventListener('click', () => { closeMenus(); setTab(element.dataset.tab as typeof tab); });
 }
 size.addEventListener('input', () => setScale(Number(size.value) / 100));
 size.addEventListener('change', remember);
 $('reset').addEventListener('click', () => { if (home) setPlace(home); remember(); });
 strength.addEventListener('input', () => { scene.breath = scene.hair = Number(strength.value) / 100; syncStrength(); });
-$('link').addEventListener('click', () => void copy(address().href, '링크를 복사했습니다.'));
+$('link').addEventListener('click', () => { closeMenus(); void copy(address().href, '링크를 복사했습니다.'); });
 $('json').addEventListener('click', () => void copy(`${JSON.stringify(sceneJson(), null, 2)}\n`, '조합 JSON을 복사했습니다.'));
-for (const box of [bones, split, compare]) box.addEventListener('change', applyView);
+for (const id of Object.keys(over) as (keyof typeof over)[]) {
+  $(id).addEventListener('click', () => { over[id] = !over[id]; applyView(); });
+}
 $('show-all').addEventListener('click', () => { scene.hidden.clear(); listed = ''; listParts(); });
 $('play').addEventListener('click', () => { if (scene) setPlaying(scene.paused); });
 time.addEventListener('input', () => seek(Number(time.value)));
-$('back').addEventListener('click', () => seek(position() - FRAME));
-$('forward').addEventListener('click', () => seek(position() + FRAME));
-$('speeds').append(...[1, 0.25, 0.1].map(speed => {
-  const chip = button(`${speed}배속`, 'ms-chip', () => { scene.speed = speed; applyView(); });
-  chip.dataset.speed = String(speed);
-  return chip;
-}));
-$('more').addEventListener('click', () => {
-  $('more').setAttribute('aria-expanded', String(document.body.classList.toggle('is-open')));
+const scrub = (event: PointerEvent) => {
+  const { left, width } = $('segments').getBoundingClientRect();
+  seekStrip(Math.min(1, Math.max(0, (event.clientX - left) / width)));
+};
+$('strip').addEventListener('pointerdown', event => {
+  if (event.button) return;
+  $('strip').setPointerCapture(event.pointerId);
+  scrub(event);
 });
-wrap.addEventListener('pointerdown', () => {
-  document.body.classList.remove('is-open');
-  $('more').setAttribute('aria-expanded', 'false');
+$('strip').addEventListener('pointermove', event => { if ($('strip').hasPointerCapture(event.pointerId)) scrub(event); });
+$('back').addEventListener('click', () => step(-FRAME));
+$('forward').addEventListener('click', () => step(FRAME));
+$('loop').addEventListener('click', () => {
+  if (!chosen) return;
+  const state = scene.move ? stateAt(chosen.def, scene.move.time)?.state ?? 'T1' : ended ? 'T1R' : 'T1';
+  loop(segment === 'all' ? state : 'all');
+  say(segment === 'all' ? '전체를 반복합니다.' : `${segment.replace('R', '′')} 구간만 반복합니다.`);
+});
+$('speed').addEventListener('click', () => {
+  const speeds = [1, 0.25, 0.1];
+  scene.speed = speeds[(speeds.indexOf(scene.speed) + 1) % speeds.length];
+  applyView();
+});
+for (const element of document.querySelectorAll<HTMLElement>('button[data-panel]')) {
+  element.addEventListener('click', () => {
+    closeMenus();
+    openPanel(document.body.dataset.panel === element.dataset.panel ? '' : element.dataset.panel!);
+  });
+}
+$('close').addEventListener('click', () => openPanel(''));
+/** A touch outside an open menu only closes it. */
+let closing = false;
+document.addEventListener('pointerdown', event => {
+  const open = menus.filter(menu => menu.open && !menu.contains(event.target as Node));
+  closing = open.length > 0;
+  for (const menu of open) menu.open = false;
+}, true);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (menus.some(menu => menu.open)) closeMenus();
+  else openPanel('');
 });
 
 file.addEventListener('change', () => {
   const picked = file.files?.[0];
   file.value = '';
+  closeMenus();
   if (picked) void open(async () => {
     const pack = await loadPack(await picked.arrayBuffer(), () => loadSelected({ character: 'hyangdani-bar', background: undefined }).then(loaded => loaded.artwork));
     const { artwork } = selectIdle(pack.artwork as Artwork, new URLSearchParams());
@@ -454,32 +586,61 @@ file.addEventListener('change', () => {
   });
 });
 
-// Drag moves the character. A tap plays her first action.
-let drag: { x: number; y: number; from?: Place; moved: boolean } | undefined;
+// One finger moves the character, two change her size, and a tap plays her first action.
+const fingers = new Map<number, { x: number; y: number }>();
+let touch: { x: number; y: number; apart: number; from?: Place; moved: boolean } | undefined;
+/** The middle of the fingers and how far apart they are. */
+function grip(): { x: number; y: number; apart: number } {
+  const [a, b = a] = [...fingers.values()];
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, apart: Math.hypot(a.x - b.x, a.y - b.y) };
+}
+/** Measures again from here whenever a finger comes or goes, so she never jumps. */
+function regrip(moved: boolean): void {
+  touch = fingers.size ? { ...grip(), from: shown.place && now && { ...now.place }, moved } : undefined;
+}
+/** Resizes around a point on the page, which may itself have moved from (x0, y0). */
+function pinch(from: Place, scale: number, x0: number, y0: number, x = x0, y = y0): void {
+  const { left, top, width } = frame.getBoundingClientRect(), zoom = width / sceneStage.w;
+  const next = Math.min(MOST, Math.max(LEAST, scale)), ratio = next / from.scale;
+  setPlace({ scale: next, x: (x - left) / zoom - ((x0 - left) / zoom - from.x) * ratio, y: (y - top) / zoom - ((y0 - top) / zoom - from.y) * ratio });
+}
 frame.addEventListener('pointerdown', event => {
-  if (!scene || event.button) return;
-  drag = { x: event.clientX, y: event.clientY, from: shown.place && now && { ...now.place }, moved: false };
+  if (!scene || event.button || closing || fingers.size > 1 || over.split && tab === 'make') return;
+  fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   frame.setPointerCapture(event.pointerId);
+  regrip(fingers.size > 1);
 });
 frame.addEventListener('pointermove', event => {
-  if (!drag) return;
-  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-  if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-  drag.moved = true;
-  if (!drag.from) return;
+  if (!touch || !fingers.has(event.pointerId)) return;
+  fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  const { x, y, apart } = grip();
+  if (!touch.moved && Math.hypot(x - touch.x, y - touch.y) < 6) return;
+  touch.moved = true;
+  if (!touch.from) return;
   frame.classList.add('is-moving');
-  const zoom = frame.clientWidth / sceneStage.w;
-  setPlace({ ...drag.from, x: drag.from.x + dx / zoom, y: drag.from.y + dy / zoom });
+  pinch(touch.from, touch.from.scale * (touch.apart > 0 ? apart / touch.apart : 1), touch.x, touch.y, x, y);
 });
 const drop = (event: PointerEvent) => {
-  const last = drag;
-  drag = undefined;
+  if (!fingers.delete(event.pointerId)) return;
+  const moved = Boolean(touch?.moved);
+  regrip(moved);
+  if (fingers.size) return;
   frame.classList.remove('is-moving');
-  if (last?.moved) remember();
-  else if (last && event.type === 'pointerup' && tab === 'view' && shown.moves[0] && !chosen) choose(shown.moves[0]);
+  if (moved) remember();
+  else if (event.type === 'pointerup' && tab === 'view' && shown.moves[0] && !chosen) choose(shown.moves[0]);
 };
 frame.addEventListener('pointerup', drop);
 frame.addEventListener('pointercancel', drop);
+let settled = 0;
+frame.addEventListener('wheel', event => {
+  event.preventDefault();
+  if (!scene || !now || over.split && tab === 'make') return;
+  pinch(now.place, now.place.scale * Math.exp(-event.deltaY * 0.002), event.clientX, event.clientY);
+  clearTimeout(settled);
+  settled = window.setTimeout(remember, 300);
+}, { passive: false });
+// Safari zooms the page with two fingers even where touch-action forbids it.
+document.addEventListener('gesturestart', event => event.preventDefault());
 frame.addEventListener('keydown', event => {
   const step = event.shiftKey ? 1 : 10;
   const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
@@ -489,7 +650,7 @@ frame.addEventListener('keydown', event => {
   remember();
 });
 window.addEventListener('keydown', event => {
-  if (event.code !== 'Space' || !scene || (event.target as Element).closest('button, input, a, label')) return;
+  if (event.code !== 'Space' || !scene || (event.target as Element).closest('button, input, a, label, summary')) return;
   event.preventDefault();
   setPlaying(scene.paused);
 });
@@ -546,6 +707,7 @@ async function init(): Promise<void> {
   if (!scene) return;
   const fit = () => { scene.resize(); applyView(); };
   new ResizeObserver(fit).observe(frame);
+  new ResizeObserver(() => document.body.style.setProperty('--dock', `${$('dock').offsetHeight}px`)).observe($('dock'));
   window.addEventListener('orientationchange', fit);
 
   // ----------------- test and agent hooks: docs/standard/studio.md -----------------
