@@ -952,6 +952,114 @@
       "set": "cops",
       "layers": [],
       "note": "HD2Cops 총격 키 이미지, 정면을 겨눈 자세. 하체까지 정면을 향한다"
+    },
+    {
+      "file": "gemini-cops/cover/cover_head.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_head"
+      ],
+      "note": "HD2Cops 엄폐: 고개 숙인 머리. 얼굴, 머리카락, 양갈래, 헤드폰 띠"
+    },
+    {
+      "file": "gemini-cops/cover/cover_eyes.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_eyes"
+      ],
+      "note": "HD2Cops 엄폐: 감은 눈 (깜빡임). 전신으로 받아 눈 자리만 쓴다",
+      "region": {
+        "cover_eyes": [
+          770,
+          1250,
+          225,
+          110
+        ]
+      }
+    },
+    {
+      "file": "gemini-cops/cover/cover_torso.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_torso"
+      ],
+      "note": "HD2Cops 엄폐: 목, 헤드폰, 가슴, 허리. 소총에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_skirt.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_skirt"
+      ],
+      "note": "HD2Cops 엄폐: 꿇은 자세의 치마와 끝단"
+    },
+    {
+      "file": "gemini-cops/cover/cover_leg_front.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_leg_front"
+      ],
+      "note": "HD2Cops 엄폐: 꿇은 다리 전체와 구두. 종아리 15% 길게"
+    },
+    {
+      "file": "gemini-cops/cover/cover_leg_back.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_leg_back"
+      ],
+      "note": "HD2Cops 엄폐: 세운 다리 전체와 구두. 소총에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_arm_right.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_arm_right"
+      ],
+      "note": "HD2Cops 엄폐: 손잡이를 쥔 팔, 손, 쉬폰"
+    },
+    {
+      "file": "gemini-cops/cover/cover_arm_left.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_arm_left"
+      ],
+      "note": "HD2Cops 엄폐: 총열을 받친 팔, 손, 쉬폰"
+    },
+    {
+      "file": "gemini-cops/cover/cover_rifle.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_rifle"
+      ],
+      "note": "HD2Cops 엄폐: 탄창 없는 소총. 손에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_mag.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_mag"
+      ],
+      "note": "HD2Cops 엄폐: 탄창 하나. 끼우는 윗부분까지"
     }
   ],
   "pending": []

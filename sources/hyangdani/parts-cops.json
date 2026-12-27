@@ -261,5 +261,10 @@
       ],
       "angle": 23.3
     }
+  },
+  "coverStack": {
+    "note": "엄폐 파츠를 뒤에서 앞으로 겹치는 순서. 키 이미지와 겹쳐 확인했다",
+    "order": ["cover_skirt(세운 다리 뒤 끝단)", "cover_leg_back", "cover_leg_front", "cover_skirt(왼팔 뒤 자락)", "cover_arm_left", "cover_torso", "cover_skirt", "cover_arm_right", "cover_mag", "cover_rifle", "cover_arm_right(손, 원반 제외)", "cover_arm_left(손가락 끝)", "cover_head", "cover_eyes(깜빡일 때)"],
+    "masks": ["cover_torso: 왼쪽 위팔 토막을 가슴선 밖에서 자른다", "cover_arm_right: 어깨 안쪽 60px를 서서히 지운다", "치마가 꿇은 다리에 드리우는 그림자는 조립할 때 넣는다"]
   }
 }
