@@ -1,0 +1,177 @@
+{
+  "format": "hd2-art/1",
+  "character": "chunhyang",
+  "canvas": [
+    1664,
+    2496
+  ],
+  "art": [
+    {
+      "file": "key_idle.png",
+      "use": "both",
+      "set": "idle",
+      "layers": [
+        "eyes_open",
+        "mouth"
+      ],
+      "region": {
+        "eyes_open": [
+          765,
+          225,
+          200,
+          80
+        ],
+        "mouth": [
+          820,
+          315,
+          85,
+          50
+        ]
+      },
+      "note": "PO approved 2026-12-27. Chunhyang reference key image (unmodified, 1664x2496). Fixed reference for all parts and source for eyes_open and mouth."
+    },
+    {
+      "file": "gemini-idle/01_hair_back.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "hair_back"
+      ],
+      "note": "Long black back hair behind head, neck, shoulders, and left arm."
+    },
+    {
+      "file": "gemini-idle/02_leg_left.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "leg_left"
+      ],
+      "note": "Viewer-left leg and diagonal ruby-trimmed wrap long boot."
+    },
+    {
+      "file": "gemini-idle/03_leg_right.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "leg_right"
+      ],
+      "note": "Viewer-right leg and diagonal ruby-trimmed wrap long boot."
+    },
+    {
+      "file": "gemini-idle/04_sleeve_left_back.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "sleeve_left_back"
+      ],
+      "note": "Viewer-left wide kimono sleeve inner/back ruby lining behind left arm."
+    },
+    {
+      "file": "gemini-idle/05_sleeve_right_back.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "sleeve_right_back"
+      ],
+      "note": "Viewer-right wide kimono sleeve inner/back ruby lining behind right arm."
+    },
+    {
+      "file": "gemini-idle/06_arm_left.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "arm_left"
+      ],
+      "note": "Viewer-left bare arm (shoulder, upper arm, forearm, hand) with no sleeve cloth."
+    },
+    {
+      "file": "gemini-idle/07_arm_right.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "arm_right"
+      ],
+      "note": "Viewer-right bare arm (shoulder, upper arm, forearm, silver bracelet, hand) with no sleeve cloth."
+    },
+    {
+      "file": "gemini-idle/08_torso.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "torso"
+      ],
+      "note": "Neck, bare shoulders/chest, black/ruby off-shoulder kimono top, ruby obi, overlapping skirt/shorts panels."
+    },
+    {
+      "file": "gemini-idle/09_sleeve_left_front.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "sleeve_left_front"
+      ],
+      "note": "Viewer-left wide kimono sleeve front outer cloth."
+    },
+    {
+      "file": "gemini-idle/10_sleeve_right_front.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "sleeve_right_front"
+      ],
+      "note": "Viewer-right wide kimono sleeve front outer cloth."
+    },
+    {
+      "file": "gemini-idle/11_head_blank.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "head"
+      ],
+      "note": "Blank face (no eyes/eyebrows/mouth/bangs), ears, silver earrings, and neck down to clavicle."
+    },
+    {
+      "file": "gemini-idle/12_eyes_half.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "eyes_half"
+      ],
+      "region": {
+        "eyes_half": [
+          765,
+          225,
+          200,
+          80
+        ]
+      },
+      "note": "Half-closed red eyes on key_idle.png."
+    },
+    {
+      "file": "gemini-idle/13_eyes_closed.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "eyes_closed"
+      ],
+      "region": {
+        "eyes_closed": [
+          765,
+          225,
+          200,
+          80
+        ]
+      },
+      "note": "Closed eyes on key_idle.png."
+    },
+    {
+      "file": "gemini-idle/14_hair_front.png",
+      "use": "part",
+      "set": "idle",
+      "layers": [
+        "hair_front"
+      ],
+      "note": "Black hime-cut front bangs and side locks framing the face."
+    }
+  ],
+  "pending": []
+}

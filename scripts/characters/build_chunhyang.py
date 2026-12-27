@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Turn Chunhyang's full-body green-screen art into assets/characters/chunhyang/idle/images.
+
+usage: build_chunhyang.py            (needs pillow, numpy, scipy)
+Reads  sources/chunhyang/art.json and the pictures it marks as part or both.
+Writes assets/characters/chunhyang/idle/images/*.png and updates manifest.json rects in place.
+Never overwrites sources/chunhyang/key_idle.png.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage as nd
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / 'sources/chunhyang'
+ART = {
+    ('00' if item['file'] == 'key_idle.png' else Path(item['file']).name.split('_')[0]): item
+    for item in sorted(
+        json.loads((SRC / 'art.json').read_text())['art'],
+        key=lambda item: item['use'] != 'reference',
+    )
+    if item.get('set', 'idle') == 'idle'
+}
+OUT = ROOT / 'assets/characters/chunhyang/idle'
+W, H = 1664, 2496
+PAD = 6
+HEM_SHADE = np.array([0.09, 0.14, 0.16], np.float32)
+
+# Reproducible uniform scale + translation registration onto key_idle.png (1664x2496)
+# Measured directly against sources/chunhyang/key_idle.png without non-uniform warping.
+ALIGN = {
+    '01': (0.60, 145, -270),
+    '02': (0.97, -12, 4),
+    '03': (0.96, 8, 168),
+    '04': (0.50, 52, -248),
+    '05': (0.44, 72, -162),
+    '06': (0.93, -4, -16),
+    '07': (0.90, -14, -58),
+    '08': (0.98, -2, -30),
+    '09': (0.64, 152, -295),
+    '10': (0.66, -48, -295),
+    '11': (1.02, -2, -266),
+    '14': (0.99, 0, 4),
+}
+
+
+def load(name):
+    item = ART[name]
+    if item['use'] not in ('part', 'both'):
+        raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
+    image = Image.open(SRC / item['file']).convert('RGB')
+    return np.array(image).astype(np.float32)
+
+
+def key(rgb):
+    """Green screen to colour and alpha, normalized for slight background green variation."""
+    r, g, b = np.moveaxis(rgb, -1, 0)
+    top = np.maximum(r, b)
+    alpha = 1 - np.clip((g - top - 14) / 206, 0, 1)
+    alpha[alpha < 0.06] = 0
+    colour = rgb.copy()
+    colour[..., 1] = np.minimum(g, top)
+    # Soft edges take the colour of the nearest solid pixel, removing any green/dark rim.
+    solid = nd.binary_erosion(alpha > 0.96)
+    if solid.any():
+        near, (iy, ix) = nd.distance_transform_edt(~solid, return_indices=True)
+        edge = np.clip((0.96 - alpha) / 0.5, 0, 1) * (near < 7)
+        colour = colour + (colour[iy, ix] - colour) * edge[..., None]
+    return colour, alpha
+
+
+def place(part, scale, dx, dy):
+    """Uniformly scale around foreground bbox centre and translate onto the 1664x2496 canvas."""
+    if scale == 1.0 and dx == 0 and dy == 0:
+        return part
+    colour, alpha = part
+    ys, xs = np.where(alpha > 0.05)
+    x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    rgba = np.dstack([colour[y0:y1, x0:x1], alpha[y0:y1, x0:x1] * 255]).clip(0, 255).round().astype(np.uint8)
+    nw = max(1, int(round((x1 - x0) * scale)))
+    nh = max(1, int(round((y1 - y0) * scale)))
+    resized = Image.fromarray(rgba, 'RGBA').resize((nw, nh), Image.LANCZOS)
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    nx0 = int(round(cx - nw / 2.0 + dx))
+    ny0 = int(round(cy - nh / 2.0 + dy))
+    canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    canvas.paste(resized, (nx0, ny0))
+    arr = np.array(canvas, dtype=np.float32)
+    return arr[..., :3], arr[..., 3] / 255.0
+
+
+def skin(part):
+    """Remove residual green tint from dark skin outlines."""
+    colour, alpha = part
+    r, g, b = np.moveaxis(colour, -1, 0)
+    dark = np.clip((190 - r) / 60, 0, 1)
+    out = colour.copy()
+    out[..., 1] = g + (np.minimum(g, 0.45 * r + 0.55 * b) - g) * dark
+    return out, alpha
+
+
+def dark_cloth(part):
+    """Keep black/ruby cloth edges free of green spill."""
+    colour, alpha = part
+    r, g, b = np.moveaxis(colour, -1, 0)
+    out = colour.copy()
+    out[..., 1] = np.minimum(g, 0.55 * r + 0.45 * b + 6)
+    return out, alpha
+
+
+def region(points, blur=1.5):
+    mask = Image.new('L', (W, H))
+    ImageDraw.Draw(mask).polygon(points, fill=255)
+    return np.array(mask.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0
+
+
+def ellipse(x, y, rx, ry, blur=2):
+    mask = Image.new('L', (W, H))
+    ImageDraw.Draw(mask).ellipse([x - rx, y - ry, x + rx, y + ry], fill=255)
+    return np.array(mask.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0
+
+
+def face_art(full, head, mask):
+    """What the finished face has on top of the blank head, inside a region."""
+    colour, alpha = head
+    differs = np.clip((np.abs(full - colour).max(-1) - 10) / 16, 0, 1)
+    differs = nd.gaussian_filter(nd.maximum_filter(differs, 3), 0.8)
+    return full, np.clip(differs * mask * alpha, 0, 1)
+
+
+def build():
+    raw_names = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '14']
+    art = {}
+    for name in raw_names:
+        part = key(load(name))
+        if name in ALIGN:
+            part = place(part, *ALIGN[name])
+        art[name] = part
+
+    master = load('00')
+    half = load('12')
+    closed = load('13')
+
+    for name in ('01', '04', '05', '09', '10', '14'):
+        art[name] = dark_cloth(art[name])
+    for name in ('02', '03', '06', '07', '11'):
+        art[name] = skin(art[name])
+
+    # Trim lower thigh stubs from torso (legs sit cleanly behind shorts hem)
+    thigh_stub = region([(560, 1268), (1140, 1268), (1140, 1450), (560, 1450)], 2.0)
+    # Trim upper neck above chin from torso so head's neck rotates cleanly
+    neck_cut = region([(700, 260), (960, 260), (960, 405), (700, 405)], 4.0)
+    # Softly remove outer right shoulder outline on torso so arm_right draws it cleanly once
+    right_sh_cut = region([(1012, 440), (1080, 440), (1080, 540), (1022, 540)], 3.0)
+    torso = art['08'][0], art['08'][1] * (1 - thigh_stub) * (1 - neck_cut) * (1 - right_sh_cut)
+
+    # Keep back hair cleanly below crown top
+    crown_cut = region([(400, 0), (1200, 0), (1200, 58), (400, 58)], 2.0)
+    hair_back = art['01'][0], art['01'][1] * (1 - crown_cut)
+
+    # Feather the bottom clavicle edge of head's neck smoothly onto torso skin (no outline rim)
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    head_neck_fade = 1.0 - np.clip((yy - 418.0) / 38.0, 0.0, 1.0)
+    head = art['11'][0], art['11'][1] * head_neck_fade
+
+    # Trim dark inner lining triangle below the front red rim on 09_sleeve_left_front
+    # so arm_left emerges cleanly between sleeve_left_back and sleeve_left_front.
+    left_inner_cut = region([
+        (405, 1020), (515, 960), (605, 1030), (630, 1290), (400, 1290)
+    ], 1.5)
+    sleeve_left_front = art['09'][0], art['09'][1] * (1 - left_inner_cut)
+
+    # Keep right sleeve front cleanly off the kimono chest/obi
+    right_chest_cut = region([(700, 540), (1002, 540), (1002, 860), (700, 860)], 2.0)
+    sleeve_right_front = art['10'][0], art['10'][1] * (1 - right_chest_cut)
+
+    # Keep left ear and silver earring visible and trim stray lower hime-cut tail to match key_idle.png
+    ear_reveal = np.maximum(
+        region([(690, 215), (766, 215), (768, 490), (690, 490)], 1.5),
+        region([(755, 360), (802, 360), (802, 490), (755, 490)], 1.5),
+    )
+    hair_front = art['14'][0], art['14'][1] * (1 - ear_reveal)
+
+    # Subtle hem shadow on upper thighs
+    hem = region([(580, 1180), (1120, 1180), (1120, 1295), (580, 1295)], 6.0)[..., None]
+    leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
+    leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
+
+    # Extract eyes (open/half/closed) and mouth against blank head
+    eyes_mask = np.maximum(
+        region([(770, 228), (866, 228), (868, 294), (770, 290)], 4),
+        region([(880, 240), (966, 242), (962, 304), (880, 300)], 4),
+    )
+    mouth_mask = region([(825, 316), (900, 316), (900, 360), (825, 360)], 4)
+
+    layers = {
+        'hair_back': hair_back,
+        'leg_left': leg_left,
+        'leg_right': leg_right,
+        'sleeve_left_back': art['04'],
+        'sleeve_right_back': art['05'],
+        'arm_left': art['06'],
+        'arm_right': art['07'],
+        'torso': torso,
+        'sleeve_left_front': sleeve_left_front,
+        'sleeve_right_front': sleeve_right_front,
+        'head': head,
+        'eyes_open': face_art(master, head, eyes_mask),
+        'eyes_half': face_art(half, head, eyes_mask),
+        'eyes_closed': face_art(closed, head, eyes_mask),
+        'mouth': face_art(master, head, mouth_mask),
+        'hair_front': hair_front,
+    }
+
+    ground = ellipse(830, 2425, 290, 26, 22)
+    layers['shadow'] = np.zeros((H, W, 3), np.float32) + (18, 10, 24), ground * 0.55
+
+    declared = {layer for item in ART.values() for layer in item['layers']}
+    if declared != layers.keys() - {'shadow'}:
+        raise SystemExit(f'art.json and the build disagree on layers: {sorted(declared ^ (layers.keys() - {"shadow"}))}')
+
+    images = OUT / 'images'
+    images.mkdir(parents=True, exist_ok=True)
+    boxes = {}
+    for name, (_, alpha) in layers.items():
+        ys, xs = np.where(alpha > 0.02)
+        boxes[name] = [max(0, int(xs.min()) - PAD), max(0, int(ys.min()) - PAD),
+                       min(W, int(xs.max()) + PAD), min(H, int(ys.max()) + PAD)]
+    states = [boxes[f'eyes_{state}'] for state in ('open', 'half', 'closed')]
+    shared = [min(b[0] for b in states), min(b[1] for b in states),
+              max(b[2] for b in states), max(b[3] for b in states)]
+
+    rects = {}
+    for name, (colour, alpha) in layers.items():
+        x0, y0, x1, y1 = shared if name.startswith('eyes_') else boxes[name]
+        rgba = np.dstack([colour, alpha * 255])[y0:y1, x0:x1]
+        Image.fromarray(rgba.clip(0, 255).round().astype(np.uint8), 'RGBA').save(images / f'{name}.png', optimize=True)
+        rects[name] = [x0, y0, x1 - x0, y1 - y0]
+
+    # Save reference.png directly from the PO-approved key_idle.png (with clean alpha)
+    ref_col, ref_alp = key(master)
+    ref_rgba = Image.fromarray(np.dstack([ref_col, ref_alp * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
+    ref_rgba.resize((W // 2, H // 2), Image.LANCZOS).save(images / 'reference.png', optimize=True)
+    return rects
+
+
+if __name__ == '__main__':
+    rects = build()
+    path = OUT / 'manifest.json'
+    if path.exists():
+        manifest = json.loads(path.read_text())
+        for layer in manifest['layers']:
+            layer['rect'] = rects['eyes_open' if layer['name'] == 'eyes' else layer['name']]
+        path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(rects, indent=2))
