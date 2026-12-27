@@ -847,6 +847,13 @@
         480,
         720
       ]
+    },
+    {
+      "file": "gemini-cops/key_rifle.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 소총과 탄창의 옆모습 디자인 기준. 위: 탄창을 뺀 소총, 아래: 탄창 하나. PO가 A안 선택 2026-12-27. 받음 2026-12-27, PO 확인 대기"
     }
   ],
   "pending": []
