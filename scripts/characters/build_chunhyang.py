@@ -42,6 +42,9 @@ ALIGN = {
     '09': (0.64, 152, -295, 0.0),
     '10': (0.62, -104, -332, 4.0),
     '11': (1.02, -2, -266, 0.0),
+    '12a': (0.71, -6, -618, -3.0),
+    '12b': (0.61, 14, -445, -6.0),
+    '12c': (0.56, 12, -160, -5.0),
     '14': (0.99, 0, 4, 0.0),
 }
 
@@ -132,7 +135,7 @@ def face_patch(full, head, mask):
 
 
 def build():
-    raw_names = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '14']
+    raw_names = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12a', '12b', '12c', '14']
     art = {}
     for name in raw_names:
         part = key(load(name))
@@ -141,12 +144,10 @@ def build():
         art[name] = part
 
     master = load('00')
-    half = load('12')
-    closed = load('13')
 
     for name in ('01', '04', '05', '09', '10', '14'):
         art[name] = dark_cloth(art[name])
-    for name in ('02', '03', '06', '07', '11'):
+    for name in ('02', '03', '06', '07', '11', '12a', '12b', '12c'):
         art[name] = skin(art[name])
 
     # Trim lower thigh stubs from torso (legs sit cleanly behind shorts hem)
@@ -188,14 +189,12 @@ def build():
     leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
     leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
 
-    # Tight, cleanly feathered eye-socket masks strictly below hair_front bangs.
-    # Subtract dilated hair_front alpha so zero static bang pixels are baked into eyes_*.png
-    # (preventing double-bang ghosting when hair_front sways in Idle).
-    hair_cut = nd.gaussian_filter(nd.binary_dilation(hair_front[1] > 0.12, iterations=4).astype(np.float32), 1.5)
+    # Clean feathered eye+eyebrow masks on the hairless 12a/12b/12c eye plates
+    # (zero bangs/hair pixels, preserving complete upper/lower eyelashes and eyebrows).
     eyes_mask = np.maximum(
-        region([(776, 232), (860, 238), (856, 286), (780, 282)], 4.0),
-        region([(884, 246), (956, 250), (952, 296), (882, 292)], 4.0),
-    ) * (1.0 - hair_cut)
+        region([(762, 210), (860, 218), (856, 288), (766, 282)], 6.0),
+        region([(878, 224), (956, 232), (950, 298), (874, 292)], 6.0),
+    )
     mouth_mask = region([(836, 326), (888, 328), (886, 354), (836, 352)], 4.0)
 
     layers = {
@@ -210,9 +209,9 @@ def build():
         'sleeve_left_front': sleeve_left_front,
         'sleeve_right_front': sleeve_right_front,
         'head': head,
-        'eyes_open': face_patch(master, head, eyes_mask),
-        'eyes_half': face_patch(half, head, eyes_mask),
-        'eyes_closed': face_patch(closed, head, eyes_mask),
+        'eyes_open': face_patch(art['12a'][0], head, eyes_mask * art['12a'][1]),
+        'eyes_half': face_patch(art['12b'][0], head, eyes_mask * art['12b'][1]),
+        'eyes_closed': face_patch(art['12c'][0], head, eyes_mask * art['12c'][1]),
         'mouth': face_patch(master, head, mouth_mask),
         'hair_front': hair_front,
     }
