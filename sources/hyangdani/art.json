@@ -917,6 +917,27 @@
       "set": "cops",
       "layers": [],
       "note": "HD2Cops 총격 키 이미지. 왼발은 벽 쪽, 오른발은 뒤로 빼고 상체를 숙여 겨눈다. key_aim을 대신한다. 받음 2026-12-27, PO 선택"
+    },
+    {
+      "file": "gemini-cops/key_cover_shin.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지. key_cover_final2에서 두 종아리만 약 15% 늘린다. 다리 부분만 잘라 원래 그림에 합친다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final3.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 기준 그림. key_cover_final2에 key_cover_shin의 다리와 쉬폰을 합치고 쉬폰의 초록빛을 뺐다. PO 확인 대기"
+    },
+    {
+      "file": "gemini-cops/key_aim_final.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확인 대기"
     }
   ],
   "pending": []
