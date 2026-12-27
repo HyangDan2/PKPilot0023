@@ -134,7 +134,7 @@ vec2 turn(vec2 point, float angle) {
   return vec2(cs * point.x - sn * point.y, sn * point.x + cs * point.y);
 }` : ''}
 ${finger ? 'uniform float uFingerAngle;' : ''}
-${action ? 'uniform vec4 uPose;' : ''}
+${action ? 'uniform vec4 uPose;\nuniform vec2 uStretch;' : ''}
 ${manifest.rig.puppet ? puppetHead : ''}
 ${hairFollow ? 'uniform vec3 uFollow;' : ''}
 out vec2 vUV;
@@ -206,7 +206,7 @@ void main() {
 
   ${manifest.rig.puppet ? puppetBody : ''}
 
-  ${action ? 'p = vec2(uPose.x * p.x - uPose.y * p.y, uPose.y * p.x + uPose.x * p.y) + uPose.zw;' : ''}
+  ${action ? 'if (uStretch.x != 1.0) p.y = uStretch.y + (p.y - uStretch.y) * uStretch.x;\n  p = vec2(uPose.x * p.x - uPose.y * p.y, uPose.y * p.x + uPose.x * p.y) + uPose.zw;' : ''}
 
   vec2 screen = uOrigin + p * uScale;
   vec2 clip = (screen / uView) * 2.0 - 1.0;
@@ -386,7 +386,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uGazeY',
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uStretch', 'uGazeY',
       'uJoint', 'uJointBend', 'uFlow', 'uFlowWave']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
@@ -738,6 +738,7 @@ export class IdleScene {
         const p = pose?.poses.get(layer.def.name);
         if (p?.opacity === 0) return false;
         gl.uniform4f(this.loc.uPose!, p?.a ?? 1, p?.b ?? 0, p?.x ?? 0, p?.y ?? 0);
+        gl.uniform2f(this.loc.uStretch!, p?.stretch ?? 1, p?.floor ?? 0);
         gl.uniform1f(this.loc.uOpacity!, this.opacity * (p?.opacity ?? 1));
         gl.uniform1f(this.loc.uGazeY!, layer.def.name === this.manifest.rig.expressive?.gazeLayer
           && eyeState === 'open' ? pose?.gazeY ?? 0 : 0);
@@ -800,7 +801,10 @@ export class IdleScene {
       const still = layers.find(layer => !layer.def.motion.breath && !layer.def.motion.hair);
       if (still && place(still)) {
         // The shade covers the stage, whatever an action does to the layer it borrows its settings from.
-        if (this.action) gl.uniform4f(this.loc.uPose!, 1, 0, 0, 0);
+        if (this.action) {
+          gl.uniform4f(this.loc.uPose!, 1, 0, 0, 0);
+          gl.uniform2f(this.loc.uStretch!, 1, 0);
+        }
         gl.uniform2f(this.loc.uOrigin!, this.originX, this.originY);
         gl.uniform1f(this.loc.uScale!, this.scale);
         gl.uniform1f(this.loc.uOpacity!, 0.45);

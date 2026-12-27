@@ -98,6 +98,8 @@ assets/characters/<캐릭터>/
 └── <액션>/motion.json, images/
 ```
 
+아직 공개하지 않을 액션은 `actions` 대신 `"drafts": ["<액션>"]`에 적는다. **제작** 화면에만 나오고, 보기 화면에서는 불러오지 않으며, 다른 사이트로 보내는 `export`에서도 빠진다. 단, 이 저장소의 Pages에는 파일이 올라간다. 예: 꽈당([`build_hyangdani_fall.py`](../../scripts/characters/build_hyangdani_fall.py))
+
 `motion.json`은 Idle과 같은 `pkp-action/1`이며 다음이 다르다.
 
 ```json
@@ -123,6 +125,8 @@ assets/characters/<캐릭터>/
 | `limbs` | 팔의 뼈 자세 목록(Idle, 컷1…n, T2). `anchor`는 길을 따라가는 점(0 뿌리, 1 끝), `stretch`는 길이를 따라 커지는 정도, `from`은 출발 자세를 줄 Idle 레이어. 파츠는 `limb`로 고른다 |
 | `parts[].replaces` | 그 상태 내내 이 Idle 레이어나 T1 파츠를 대신한다. 컷마다 바꾸면 깜빡이는 비치는 소매에 쓴다 |
 | `joints` | 이 액션 전용 관절. Idle의 관절 이름과 겹치면 안 된다 |
+| `windows` | **몸 전체가 움직이는 액션용** (예: 넘어지기). 파츠와 Idle 레이어마다 보이는 시간 `[[시작, 끝], …]`을 액션 시작부터 초로 적는다. 이때 파츠에는 `state`와 `cut`을 쓰지 않고, `tracks`의 시간도 액션 시작부터 센다. `keep` 레이어는 어느 상태에서나 움직일 수 있다. `limbs`, `returnFrom`과 함께 쓸 수 없다 |
+| `floor`, `<이름>.stretch` | `windows` 액션에서 바닥 높이와, 바닥을 고정한 채 키를 늘이고 줄이는 비율. 발이나 무릎이 바닥에 붙은 채 허리 높이를 몸통에 맞춘다 |
 | `skeleton` | 새 파츠의 뼈대. manifest의 `skeleton`과 같은 형식 |
 
 T1, T2 동안 배경과 `keep`에 적은 Idle 레이어만 남고 나머지는 숨는다. `parent`는 `keep` 레이어나 같은 상태의 파츠만 쓸 수 있다. 팔을 `torso`에 달면 몸과 함께 움직인다.

@@ -8,6 +8,9 @@
   "actions": [
     "greet"
   ],
+  "drafts": [
+    "fall"
+  ],
   "defaultMotion": "idle",
   "views": {
     "full": [
