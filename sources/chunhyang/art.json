@@ -123,55 +123,49 @@
       "note": "Blank face (no eyes/eyebrows/mouth/bangs), ears, silver earrings, and neck down to clavicle."
     },
     {
-      "file": "gemini-idle/12a_eyes_open.png",
+      "file": "gemini-idle/12a_eyes_open_chroma.png",
       "use": "part",
       "set": "idle",
+      "crop": [
+        540,
+        40,
+        600,
+        600
+      ],
       "layers": [
         "eyes_open"
       ],
-      "region": {
-        "eyes_open": [
-          755,
-          200,
-          220,
-          105
-        ]
-      },
-      "note": "Hairless open red eyes with complete eyelashes and eyebrows."
+      "note": "Pure #00FF00 chroma-key open red eyes + eyelashes + eyebrows (600x600 1:1 from ref_face_crop)."
     },
     {
-      "file": "gemini-idle/12b_eyes_half.png",
+      "file": "gemini-idle/12b_eyes_half_chroma.png",
       "use": "part",
       "set": "idle",
+      "crop": [
+        540,
+        40,
+        600,
+        600
+      ],
       "layers": [
         "eyes_half"
       ],
-      "region": {
-        "eyes_half": [
-          755,
-          200,
-          220,
-          105
-        ]
-      },
-      "note": "Hairless half-closed red eyes with complete eyelashes and eyebrows."
+      "note": "Pure #00FF00 chroma-key half-closed red eyes + eyelashes + eyebrows (600x600 1:1 from ref_face_crop)."
     },
     {
-      "file": "gemini-idle/12c_eyes_closed.png",
+      "file": "gemini-idle/12c_eyes_closed_chroma.png",
       "use": "part",
       "set": "idle",
+      "crop": [
+        540,
+        40,
+        600,
+        600
+      ],
       "layers": [
         "eyes_closed"
       ],
-      "region": {
-        "eyes_closed": [
-          755,
-          200,
-          220,
-          105
-        ]
-      },
-      "note": "Hairless firmly closed eyes with complete curved eyelashes and eyebrows."
+      "note": "Pure #00FF00 chroma-key calmly closed eyes + eyelashes + eyebrows (600x600 1:1 from ref_face_crop)."
     },
     {
       "file": "gemini-idle/14_hair_front.png",

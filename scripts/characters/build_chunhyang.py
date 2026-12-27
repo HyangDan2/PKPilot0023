@@ -42,9 +42,7 @@ ALIGN = {
     '09': (0.64, 152, -295, 0.0),
     '10': (0.62, -104, -332, 4.0),
     '11': (1.02, -2, -266, 0.0),
-    '12a': (0.71, -6, -618, -3.0),
-    '12b': (0.61, 14, -445, -6.0),
-    '12c': (0.56, 12, -160, -5.0),
+    '12c': (0.86, 6, -24, 0.0),
     '14': (0.99, 0, 4, 0.0),
 }
 
@@ -54,7 +52,14 @@ def load(name):
     if item['use'] not in ('part', 'both'):
         raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
     image = Image.open(SRC / item['file']).convert('RGB')
-    return np.array(image).astype(np.float32)
+    if 'crop' not in item:
+        return np.array(image).astype(np.float32)
+    x, y, w, h = item['crop']
+    if image.size != (w, h):
+        image = image.resize((w, h), Image.LANCZOS)
+    full = Image.new('RGB', (W, H), (0, 255, 0))
+    full.paste(image, (x, y))
+    return np.array(full).astype(np.float32)
 
 
 def key(rgb):
@@ -107,6 +112,20 @@ def skin(part):
     return out, alpha
 
 
+def despill_eyes(part):
+    """Remove green/yellow chroma halo from red eyeliner and dark eyelashes while keeping white sclera clean."""
+    colour, alpha = part
+    r, g, b = np.moveaxis(colour, -1, 0)
+    # Only despill where pixel is not pure neutral white sclera (i.e., dark lashes, red iris/eyeliner, or semi-transparent rim)
+    not_white = np.clip((225 - np.minimum(r, b)) / 40, 0, 1)
+    rim = np.clip((0.98 - alpha) / 0.35, 0, 1)
+    strength = np.maximum(not_white, rim)
+    target_g = np.minimum(g, 0.42 * r + 0.58 * b)
+    out = colour.copy()
+    out[..., 1] = g + (target_g - g) * strength
+    return out, alpha
+
+
 def dark_cloth(part):
     """Keep black/ruby cloth edges free of green spill."""
     colour, alpha = part
@@ -147,8 +166,10 @@ def build():
 
     for name in ('01', '04', '05', '09', '10', '14'):
         art[name] = dark_cloth(art[name])
-    for name in ('02', '03', '06', '07', '11', '12a', '12b', '12c'):
+    for name in ('02', '03', '06', '07', '11'):
         art[name] = skin(art[name])
+    for name in ('12a', '12b', '12c'):
+        art[name] = despill_eyes(art[name])
 
     # Trim lower thigh stubs from torso (legs sit cleanly behind shorts hem)
     thigh_stub = region([(560, 1268), (1140, 1268), (1140, 1450), (560, 1450)], 2.0)
@@ -189,12 +210,8 @@ def build():
     leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
     leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
 
-    # Clean feathered eye+eyebrow masks on the hairless 12a/12b/12c eye plates
-    # (zero bangs/hair pixels, preserving complete upper/lower eyelashes and eyebrows).
-    eyes_mask = np.maximum(
-        region([(762, 210), (860, 218), (856, 288), (766, 282)], 6.0),
-        region([(878, 224), (956, 232), (950, 298), (874, 292)], 6.0),
-    )
+    # Pure #00FF00 chroma-keyed eyes (no square skin cropping at all!)
+    # Clip gently to head silhouette so eyes never spill outside the face contour.
     mouth_mask = region([(836, 326), (888, 328), (886, 354), (836, 352)], 4.0)
 
     layers = {
@@ -209,9 +226,9 @@ def build():
         'sleeve_left_front': sleeve_left_front,
         'sleeve_right_front': sleeve_right_front,
         'head': head,
-        'eyes_open': face_patch(art['12a'][0], head, eyes_mask * art['12a'][1]),
-        'eyes_half': face_patch(art['12b'][0], head, eyes_mask * art['12b'][1]),
-        'eyes_closed': face_patch(art['12c'][0], head, eyes_mask * art['12c'][1]),
+        'eyes_open': (art['12a'][0], art['12a'][1] * head[1]),
+        'eyes_half': (art['12b'][0], art['12b'][1] * head[1]),
+        'eyes_closed': (art['12c'][0], art['12c'][1] * head[1]),
         'mouth': face_patch(master, head, mouth_mask),
         'hair_front': hair_front,
     }
