@@ -29,6 +29,7 @@ scripts/             원화 가공, 에셋 빌드, 내보내기
 
 | 문서 | 내용 |
 | --- | --- |
+| [표준 0. 작업 순서](docs/standard/workflow.md) | 새 동작을 계획부터 배포까지 만드는 순서 |
 | [표준 1. Manifest](docs/standard/manifest.md) | 폴더 구조와 JSON 항목 |
 | [표준 2. 원화 의뢰 계약](docs/standard/gemini-art-contract.md) | 제미나이에 요청하는 방법 |
 | [표준 3. 원화 처리](docs/standard/asset-pipeline.md) | 받은 그림을 파츠로 만들고 확인하는 방법 |
