@@ -287,12 +287,12 @@
       "name": "sleeve_right_front",
       "src": "images/sleeve_right_front.png",
       "rect": [
-        993,
-        646,
-        306,
-        537
+        891,
+        626,
+        343,
+        507
       ],
-      "z": 10.5,
+      "z": 7.5,
       "sway": 0,
       "phase": 0,
       "faceAnchor": false,
@@ -346,10 +346,10 @@
       "name": "hair_back",
       "src": "images/hair_back.png",
       "rect": [
-        448,
-        82,
-        480,
-        973
+        428,
+        49,
+        496,
+        1004
       ],
       "z": 1,
       "sway": 0,
@@ -381,10 +381,10 @@
       "name": "eyes",
       "src": "images/eyes_open.png",
       "rect": [
-        756,
-        214,
-        205,
-        102
+        761,
+        217,
+        200,
+        93
       ],
       "z": 12,
       "sway": 0,
@@ -406,10 +406,10 @@
       "name": "mouth",
       "src": "images/mouth.png",
       "rect": [
-        812,
-        302,
-        102,
-        72
+        822,
+        313,
+        79,
+        54
       ],
       "z": 13,
       "sway": 0,
@@ -480,9 +480,9 @@
     "blink": {
       "start": 2.0,
       "durations": [
-        0.06,
-        0.075,
-        0.055
+        0.065,
+        0.115,
+        0.065
       ],
       "doubleChance": 0.22,
       "doubleInterval": [

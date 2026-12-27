@@ -28,21 +28,21 @@ W, H = 1664, 2496
 PAD = 6
 HEM_SHADE = np.array([0.09, 0.14, 0.16], np.float32)
 
-# Reproducible uniform scale + translation registration onto key_idle.png (1664x2496)
+# Reproducible uniform scale + translation (+ optional rotation) registration onto key_idle.png (1664x2496)
 # Measured directly against sources/chunhyang/key_idle.png without non-uniform warping.
 ALIGN = {
-    '01': (0.60, 145, -270),
-    '02': (0.97, -12, 4),
-    '03': (0.96, 8, 168),
-    '04': (0.50, 52, -248),
-    '05': (0.44, 72, -162),
-    '06': (0.93, -4, -16),
-    '07': (0.90, -14, -58),
-    '08': (0.98, -2, -30),
-    '09': (0.64, 152, -295),
-    '10': (0.66, -48, -295),
-    '11': (1.02, -2, -266),
-    '14': (0.99, 0, 4),
+    '01': (0.62, 132, -288, 0.0),
+    '02': (0.97, -12, 4, 0.0),
+    '03': (0.96, 8, 168, 0.0),
+    '04': (0.50, 52, -248, 0.0),
+    '05': (0.44, 72, -162, 0.0),
+    '06': (0.93, -4, -16, 0.0),
+    '07': (0.90, -14, -58, 0.0),
+    '08': (0.98, -2, -30, 0.0),
+    '09': (0.64, 152, -295, 0.0),
+    '10': (0.62, -104, -332, 4.0),
+    '11': (1.02, -2, -266, 0.0),
+    '14': (0.99, 0, 4, 0.0),
 }
 
 
@@ -71,9 +71,9 @@ def key(rgb):
     return colour, alpha
 
 
-def place(part, scale, dx, dy):
-    """Uniformly scale around foreground bbox centre and translate onto the 1664x2496 canvas."""
-    if scale == 1.0 and dx == 0 and dy == 0:
+def place(part, scale, dx, dy, angle=0.0):
+    """Uniformly scale/rotate around foreground bbox centre and translate onto the 1664x2496 canvas."""
+    if scale == 1.0 and dx == 0 and dy == 0 and angle == 0.0:
         return part
     colour, alpha = part
     ys, xs = np.where(alpha > 0.05)
@@ -82,6 +82,9 @@ def place(part, scale, dx, dy):
     nw = max(1, int(round((x1 - x0) * scale)))
     nh = max(1, int(round((y1 - y0) * scale)))
     resized = Image.fromarray(rgba, 'RGBA').resize((nw, nh), Image.LANCZOS)
+    if angle != 0.0:
+        resized = resized.rotate(angle, resample=Image.BICUBIC, expand=True)
+        nw, nh = resized.size
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     nx0 = int(round(cx - nw / 2.0 + dx))
     ny0 = int(round(cy - nh / 2.0 + dy))
@@ -122,12 +125,10 @@ def ellipse(x, y, rx, ry, blur=2):
     return np.array(mask.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0
 
 
-def face_art(full, head, mask):
-    """What the finished face has on top of the blank head, inside a region."""
-    colour, alpha = head
-    differs = np.clip((np.abs(full - colour).max(-1) - 10) / 16, 0, 1)
-    differs = nd.gaussian_filter(nd.maximum_filter(differs, 3), 0.8)
-    return full, np.clip(differs * mask * alpha, 0, 1)
+def face_patch(full, head, mask):
+    """Clean, solid feathered patch from full face onto blank head (no noisy diff ghosting)."""
+    _, head_alpha = head
+    return full, np.clip(mask * head_alpha, 0, 1)
 
 
 def build():
@@ -172,14 +173,13 @@ def build():
     ], 1.5)
     sleeve_left_front = art['09'][0], art['09'][1] * (1 - left_inner_cut)
 
-    # Keep right sleeve front cleanly off the kimono chest/obi
-    right_chest_cut = region([(700, 540), (1002, 540), (1002, 860), (700, 860)], 2.0)
-    sleeve_right_front = art['10'][0], art['10'][1] * (1 - right_chest_cut)
+    # Sleeve right front sits at z=7.5 (in front of arm_right, tucked naturally behind torso z=8)
+    sleeve_right_front = art['10']
 
-    # Keep left ear and silver earring visible and trim stray lower hime-cut tail to match key_idle.png
+    # Reveal ONLY the viewer-left ear & silver earring along the rounded ear contour, keeping upper hair 100% solid
     ear_reveal = np.maximum(
-        region([(690, 215), (766, 215), (768, 490), (690, 490)], 1.5),
-        region([(755, 360), (802, 360), (802, 490), (755, 490)], 1.5),
+        region([(708, 236), (722, 222), (738, 224), (750, 240), (758, 290), (762, 360), (748, 370), (710, 360), (702, 275)], 1.5),
+        region([(748, 365), (802, 365), (802, 490), (748, 490)], 1.5),
     )
     hair_front = art['14'][0], art['14'][1] * (1 - ear_reveal)
 
@@ -188,12 +188,13 @@ def build():
     leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
     leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
 
-    # Extract eyes (open/half/closed) and mouth against blank head
+    # Tight, cleanly feathered eye-socket masks strictly below bangs (hair_front z=14 sits in front)
+    # Using solid face_patch prevents any diff-threshold ghosting or holes on closed eyelids.
     eyes_mask = np.maximum(
-        region([(770, 228), (866, 228), (868, 294), (770, 290)], 4),
-        region([(880, 240), (966, 242), (962, 304), (880, 300)], 4),
+        region([(776, 232), (860, 238), (856, 286), (780, 282)], 5.0),
+        region([(884, 246), (956, 250), (952, 296), (882, 292)], 5.0),
     )
-    mouth_mask = region([(825, 316), (900, 316), (900, 360), (825, 360)], 4)
+    mouth_mask = region([(836, 326), (888, 328), (886, 354), (836, 352)], 4.0)
 
     layers = {
         'hair_back': hair_back,
@@ -207,10 +208,10 @@ def build():
         'sleeve_left_front': sleeve_left_front,
         'sleeve_right_front': sleeve_right_front,
         'head': head,
-        'eyes_open': face_art(master, head, eyes_mask),
-        'eyes_half': face_art(half, head, eyes_mask),
-        'eyes_closed': face_art(closed, head, eyes_mask),
-        'mouth': face_art(master, head, mouth_mask),
+        'eyes_open': face_patch(master, head, eyes_mask),
+        'eyes_half': face_patch(half, head, eyes_mask),
+        'eyes_closed': face_patch(closed, head, eyes_mask),
+        'mouth': face_patch(master, head, mouth_mask),
         'hair_front': hair_front,
     }
 
