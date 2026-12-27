@@ -853,7 +853,35 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 소총과 탄창의 옆모습 디자인 기준. 위: 탄창을 뺀 소총, 아래: 탄창 하나. PO가 A안 선택 2026-12-27. 받음 2026-12-27, PO 확인 대기"
+      "note": "HD2Cops 소총과 탄창의 옆모습 디자인 기준. 위: 탄창을 뺀 소총, 아래: 탄창 하나. PO가 A안 선택 2026-12-27. 받음 2026-12-27, PO 승인"
+    },
+    {
+      "file": "gemini-cops/key_cover.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지. 벽에 등을 대고 앉아 소총을 들고 사선 아래를 본다. 벽은 그리지 않는다. 받음 2026-12-27. 첫 원본이며 확정본은 key_cover_final.png"
+    },
+    {
+      "file": "gemini-cops/key_cover_v2.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지 수정본. 시선, 든 무릎, 앞쪽 구두만 확정본에 썼다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_disc.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지의 원판과 검지 부분 수정본(630,1690에서 320px 확대). 확정본에 썼다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. key_cover에 v2의 시선, 무릎, 구두와 새 원판을 합쳤다. 받은 그림을 합친 것이며 PO 확인 대기"
     }
   ],
   "pending": []
