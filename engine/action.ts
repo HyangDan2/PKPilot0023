@@ -1,5 +1,5 @@
 import { ArtworkError, assetPath, loadImages, number, record, requireValid, tuple, validateBends, validateFlow, validateJoints,
-  type Artwork, type Flow, type Joint, type LayerDef, type Manifest, type Resolve } from './artwork';
+  type Artwork, type Flow, type Joint, type LayerDef, type Morph, type Manifest, type Resolve } from './artwork';
 
 export type Ease = 'smooth' | 'linear' | 'step';
 export type Key<T = number> = [number, T, Ease?];
@@ -10,6 +10,8 @@ export type ActionPart = {
   name: string; src: string; rect: [number, number, number, number]; z: number;
   pivot: Point; parent?: string; breath?: number; placeholder?: boolean; note?: string;
   joints?: string[]; flow?: Flow; state?: ActionState;
+  /** Another shape for this picture. Its `morph` track goes from 0, as drawn, to 1. */
+  morph?: Morph;
   /** Which still picture of T1 or T1R this belongs to, from 1. The cuts share the state's time equally. */
   cut?: number;
   /** The limb this picture shows. During T1 the engine carries the picture along the limb's poses. */
@@ -77,9 +79,9 @@ export type ActionDef = {
 export type Action = { def: ActionDef; layers: LayerDef[]; images: Artwork['images']; keyTimes: number[] };
 export type Pose = { a: number; b: number; x: number; y: number; opacity: number; z: number;
   /** Height about `floor`, before everything else. */
-  stretch: number; floor: number };
+  stretch: number; floor: number; morph: number };
 
-const rest = { x: 0, y: 0, rotate: 0, scale: 1, stretch: 1, opacity: 1 } as const;
+const rest = { x: 0, y: 0, rotate: 0, scale: 1, stretch: 1, morph: 0, opacity: 1 } as const;
 const partMotion = [...Object.keys(rest), 'z'], keptMotion = ['x', 'y', 'rotate', 'scale'], windowMotion = [...keptMotion, 'stretch', 'z'];
 const maxParts = 96, maxSide = 4096;
 
@@ -187,6 +189,12 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     if (part.breath !== undefined) number(part.breath, `${at}: ${name}.breath`, 0, 1);
     requireValid((part.flow === undefined && part.joints === undefined) || manifest.rig.puppet, `${at}: ${name}: flow and joints need rig.puppet`);
     if (part.flow !== undefined) validateFlow(part.flow, `${at}: ${name}`);
+    if (part.morph !== undefined) {
+      const { columns, rows, points } = record(part.morph, `${at}: ${name}.morph`) as unknown as Morph;
+      requireValid([columns, rows].every(count => Number.isInteger(count) && count >= 2 && count <= 64)
+        && Array.isArray(points) && points.length === columns * rows * 2 && points.every(Number.isFinite),
+      `${at}: ${name}.morph needs columns and rows of 2 to 64, and dx, dy for each point`);
+    }
     // Parents come first, so a chain can never loop back on itself.
     requireValid(part.parent === undefined || (states ? parts.some(other => other !== part && other.name === part.parent && (windows || other.state === part.state) && names.has(other.name)) || kept.has(part.parent as string) : part.parent !== 'rig' && part.parent !== 'joint' && names.has(part.parent as string)),
       `${at}: ${name}.parent ${String(part.parent)} must be ${states ? 'a kept layer, or a part of the same state' : 'a layer or a part'} listed earlier`);
@@ -259,6 +267,7 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     requireValid(extra === undefined && names.has(target), `${label} has no such target`);
     requireValid(!states || (joint ? Object.hasOwnProperty.call(own, property) : moving.has(target) || (kept.has(target) && (windows ? windowMotion : keptMotion).includes(property))),
       `${label}: only the parts and joints of T2 can move, and kept layers by ${(windows ? windowMotion : keptMotion).join(', ')}`);
+    requireValid(property !== 'morph' || parts.some(part => part.name === target && part.morph), `${label} needs a part with a morph`);
     requireValid(property !== 'stretch' || a.floor !== undefined, `${label} needs floor`);
     requireValid(joint ? Object.hasOwnProperty.call(joints, property) : rig ? eyes || Object.hasOwnProperty.call(limits, property) : partMotion.includes(property),
       `${label} is not animatable (use ${joint ? Object.keys(joints).join(', ') : rig ? ['eyes', ...Object.keys(limits)].join(', ') : partMotion.join(', ')})`);
@@ -308,7 +317,7 @@ export async function loadAction(path: string, resolve: Resolve, manifest: Manif
     requireValid(!known || (known[0] === size[0] && known[1] === size[1]), `conflicting dimensions for ${src}`);
     required.set(src, size);
     return { name: part.name, src, rect: part.rect, z: part.z, sway: 0, phase: 0, faceAnchor: false,
-      motion: { breath: part.breath ?? 0, hair: 0 }, joints: part.joints, flow: part.flow };
+      motion: { breath: part.breath ?? 0, hair: 0 }, joints: part.joints, flow: part.flow, morph: part.morph };
   });
   const { T1 = 0, T2 = 0 } = def.states ?? {};
   const keyTimes = [...new Set([0, T1, T1 + T2, def.duration, ...Object.values(def.tracks).flat().map(key => (def.windows ? 0 : T1) + key[0])])]
@@ -421,7 +430,7 @@ export function makePoser(action: Action, manifest: Manifest, moves: Action[] = 
         [a, b, x, y] = [parent.a * a - parent.b * b, parent.b * a + parent.a * b,
           parent.a * x - parent.b * y + parent.x, parent.b * x + parent.a * y + parent.y];
       }
-      poses.set(name, { a, b, x, y, opacity: shown ? get('opacity') : 0, z: read(`${name}.z`, z), stretch: get('stretch'), floor: def?.floor ?? 0 });
+      poses.set(name, { a, b, x, y, opacity: shown ? get('opacity') : 0, z: read(`${name}.z`, z), stretch: get('stretch'), floor: def?.floor ?? 0, morph: get('morph') });
     }
     const eyes = tracks['rig.eyes'] ? sample(tracks['rig.eyes'] as Key<EyeCue>[], time) : 'auto';
     const rig = (name: string) => value(`rig.${name}`, time, 0);

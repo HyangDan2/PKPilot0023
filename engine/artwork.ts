@@ -2,6 +2,9 @@ type Pair = [number, number];
 export type Rect = [number, number, number, number];
 type Pulse = [number, number, number, number, number];
 
+/** A second shape of a picture: how far each point of a grid over its rect moves, as [dx, dy] row by row. */
+export type Morph = { columns: number; rows: number; points: number[] };
+
 export type LayerDef = {
   name: string;
   src: string;
@@ -18,6 +21,7 @@ export type LayerDef = {
   /** Bends of rig.puppet.joints that shape this layer, the outermost first. */
   joints?: string[];
   flow?: Flow;
+  morph?: Morph;
   /** Backgrounds only: drawn in front of a placed character, like a table. */
   front?: boolean;
   /** Set by the library when the character stands in a background's stage. */

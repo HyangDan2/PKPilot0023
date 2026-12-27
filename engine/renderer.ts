@@ -93,7 +93,7 @@ const puppetBody = `
   if (uJointBend[0].x != 0.0) p = bend(p, uJoint[0], uJointBend[0]);
   if (uJointBend[1].x != 0.0) p = bend(p, uJoint[1], uJointBend[1]);`;
 
-function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags, action = false) {
+function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags, action = false, morph = false) {
   const { breath, hair, gesture, expressive } = manifest.rig;
   const [anchorStart, anchorEnd] = breath.anchor;
   const [reachX0, reachX1] = gesture?.reachX ?? [0, 1];
@@ -110,6 +110,7 @@ function vertexSource(manifest: Manifest, mode?: Trial, flags?: Flags, action = 
 precision highp float;
 in vec2 aPos;
 in vec2 aUV;
+${morph ? 'in vec2 aMorph;\nuniform float uMorph;' : ''}
 uniform vec2 uView;
 uniform vec2 uOrigin;
 uniform float uScale;
@@ -141,7 +142,7 @@ out vec2 vUV;
 out vec2 vStage;
 
 void main() {
-  vec2 p = aPos;
+  vec2 p = aPos${morph ? ' + aMorph * uMorph' : ''};
 
   /* ---- breathing: chest expansion, waist pinned, head follows ---- */
   float yn = clamp((p.y - uBreathY) / ${literal(breath.span)}, 0.0, 1.0);
@@ -374,7 +375,7 @@ export class IdleScene {
           time => this.poser!(time).headTilt);
       } else this.spring = makeHairSpring(rig, preset!, time => headAngle(time, head, head.preferred));
     }
-    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary, Boolean(action)));
+    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary, Boolean(action), moves.some(move => move.layers.some(layer => layer.morph))));
     const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive, Boolean(action)));
     const p = gl.createProgram()!;
     gl.attachShader(p, vs);
@@ -386,7 +387,7 @@ export class IdleScene {
     this.program = p;
     gl.useProgram(p);
     for (const n of ['uView', 'uOrigin', 'uScale', 'uCenterX', 'uCrownY', 'uBreathY', 'uFaceMotion',
-      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uStretch', 'uGazeY',
+      'uTime', 'uBreath', 'uHair', 'uSway', 'uSeed', 'uTex', 'uOpacity', 'uRaisedArm', 'uBangFollow', 'uGaze', 'uHeadAngle', 'uHeadWeight', 'uArmJoint', 'uArmWeight', 'uBridge', 'uFingerAngle', 'uFollow', 'uPose', 'uStretch', 'uMorph', 'uGazeY',
       'uJoint', 'uJointBend', 'uFlow', 'uFlowWave']) {
       this.loc[n] = gl.getUniformLocation(p, n);
     }
@@ -562,12 +563,21 @@ export class IdleScene {
     ];
     const idx = jointIndices(segX, segY, append, logicalBox);
     if (pos.length / 2 > 65535) throw new ArtworkError('joint mesh is too dense');
-    const vao = this.vertexArray(pos, uv, idx);
+    const { morph } = layer.def, moved: number[] = [];
+    if (morph) for (let i = 0; i < uv.length; i += 2) {
+      const x = uv[i] * (morph.columns - 1), y = uv[i + 1] * (morph.rows - 1);
+      const c = Math.min(morph.columns - 2, Math.floor(x)), r = Math.min(morph.rows - 2, Math.floor(y)), u = x - c, v = y - r;
+      for (const axis of [0, 1]) {
+        const at = (column: number, row: number) => morph.points[(row * morph.columns + column) * 2 + axis];
+        moved.push((at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+      }
+    }
+    const vao = this.vertexArray(pos, uv, idx, moved);
     layer.vao = vao;
     layer.count = idx.length;
   }
 
-  private vertexArray(pos: number[], uv: number[], idx: number[]): WebGLVertexArrayObject {
+  private vertexArray(pos: number[], uv: number[], idx: number[], moved: number[] = []): WebGLVertexArrayObject {
     const gl = this.gl;
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
@@ -580,6 +590,7 @@ export class IdleScene {
     };
     mk(pos, 2, gl.getAttribLocation(this.program, 'aPos'));
     mk(uv, 2, gl.getAttribLocation(this.program, 'aUV'));
+    if (moved.length) mk(moved, 2, gl.getAttribLocation(this.program, 'aMorph'));
     const ib = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
@@ -739,6 +750,7 @@ export class IdleScene {
         if (p?.opacity === 0) return false;
         gl.uniform4f(this.loc.uPose!, p?.a ?? 1, p?.b ?? 0, p?.x ?? 0, p?.y ?? 0);
         gl.uniform2f(this.loc.uStretch!, p?.stretch ?? 1, p?.floor ?? 0);
+        gl.uniform1f(this.loc.uMorph!, p?.morph ?? 0);
         gl.uniform1f(this.loc.uOpacity!, this.opacity * (p?.opacity ?? 1));
         gl.uniform1f(this.loc.uGazeY!, layer.def.name === this.manifest.rig.expressive?.gazeLayer
           && eyeState === 'open' ? pose?.gazeY ?? 0 : 0);
