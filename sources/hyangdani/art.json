@@ -944,7 +944,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 오른쪽을 겨눈 자세. key_aim_final에서 총을 30px 내려 개머리판 상단을 어깨 상단에 맞췄다(PO 지적 2026-12-28 반영)"
+      "note": "HD2Cops 총격 이전 그림, 오른쪽 서서쏴. PO가 런지를 골라 쓰지 않음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_aim_right_lunge.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지, 오른쪽을 겨눈 런지 자세. 왼다리가 앞. 받음 2026-12-28, 발 고정 여부에 대한 PO 확인 대기"
     },
     {
       "file": "gemini-cops/key_aim_left.png",
