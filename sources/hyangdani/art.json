@@ -951,7 +951,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 프레임, 왼쪽 30도. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기"
+      "note": "HD2Cops 총격 키 프레임, 왼쪽 30도. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 앞다리는 무릎과 발끝이 반대라 쓰지 않고 key_lunge_front의 앞다리로 바꿈"
     },
     {
       "file": "gemini-cops/key_stand_front.png",
@@ -959,6 +959,20 @@
       "set": "cops",
       "layers": [],
       "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기"
+    },
+    {
+      "file": "gemini-cops/key_mid_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 전환 컷, 정면과 왼쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기. 총이 다른 모양으로 나와 왼쪽 컷의 소총으로 바꿔 끼움"
+    },
+    {
+      "file": "gemini-cops/key_mid_right.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 전환 컷, 정면과 오른쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기"
     },
     {
       "file": "gemini-cops/key_aim_right_lunge.png",
@@ -972,7 +986,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 이전 그림, 뒷모습 런지. PO가 원래 서 있는 다리를 골라 쓰지 않음(2026-12-28)"
+      "note": "HD2Cops 총격 이전 그림, 뒷모습 런지. PO가 원래 서 있는 다리를 골라 쓰지 않음(2026-12-28). 앞다리만 왼쪽 키 프레임에 쓴다(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_aim_left.png",
