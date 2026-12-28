@@ -951,7 +951,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 오른쪽을 겨눈 런지 자세. 왼다리가 앞. 받음 2026-12-28, 발 고정 여부에 대한 PO 확인 대기"
+      "note": "HD2Cops 총격 이전 그림, 옆얼굴이 보이는 런지. PO가 얼굴이 안 보이는 뒷모습을 골라 쓰지 않음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_lunge_front.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 기준 그림, 정면. 얼굴이 안 보이는 뒷모습 런지. 발은 고정하고 좌우 30도 그림이 이 다리와 치마를 함께 쓴다. key_aim_front를 대신한다. 받음 2026-12-28, PO 확인 대기"
     },
     {
       "file": "gemini-cops/key_aim_left.png",
@@ -965,7 +972,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 왼쪽을 겨눈 런지 자세. 뒤집지 않고 새로 그렸다. 앞무릎을 굽히고 옆얼굴이 보인다. 받음 2026-12-28, PO 확인 대기"
+      "note": "HD2Cops 총격 이전 그림, 옆얼굴이 보이는 런지. PO가 얼굴이 안 보이는 뒷모습을 골라 쓰지 않음(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_aim_front.png",
