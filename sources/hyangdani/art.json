@@ -944,7 +944,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 이전 그림, 오른쪽 서서쏴. PO가 런지를 골라 쓰지 않음(2026-12-28)"
+      "note": "HD2Cops 총격 키 이미지, 오른쪽. 허리 위만 쓰고 다리와 치마는 key_aim_front 것을 쓴다(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_aim_right_lunge.png",
@@ -958,7 +958,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 기준 그림, 정면. 얼굴이 안 보이는 뒷모습 런지. 발은 고정하고 좌우 30도 그림이 이 다리와 치마를 함께 쓴다. key_aim_front를 대신한다. 받음 2026-12-28, PO 확인 대기"
+      "note": "HD2Cops 총격 이전 그림, 뒷모습 런지. PO가 원래 서 있는 다리를 골라 쓰지 않음(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_aim_left.png",
@@ -979,7 +979,14 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 이미지, 정면을 겨눈 자세. 하체까지 정면을 향하고 개머리판 상단이 어깨 상단 높이(PO 지적 2026-12-28 반영)"
+      "note": "HD2Cops 총격 기준 그림, 정면. 세 방향이 이 그림의 다리와 치마를 함께 쓴다(PO 2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_aim_left30.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지, 왼쪽 30도. 뒷모습, 얼굴 안 보임. 허리 위만 쓰고 다리와 치마는 key_aim_front 것을 쓴다. 받음 2026-12-28, PO 확인 대기"
     },
     {
       "file": "gemini-cops/cover/cover_head.png",
