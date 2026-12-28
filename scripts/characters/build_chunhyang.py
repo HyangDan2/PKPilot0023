@@ -16,7 +16,9 @@ from scipy import ndimage as nd
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'sources/chunhyang'
 ART = {
-    ('00' if item['file'] == 'key_idle.png' else Path(item['file']).name.split('_')[0]): item
+    ('00' if item['file'] == 'key_idle.png'
+     else '11' if Path(item['file']).name.startswith('head_blank')
+     else Path(item['file']).name.split('_')[0]): item
     for item in sorted(
         json.loads((SRC / 'art.json').read_text())['art'],
         key=lambda item: item['use'] != 'reference',
@@ -41,8 +43,6 @@ ALIGN = {
     '08': (0.98, -2, -30, 0.0),
     '09': (0.64, 152, -295, 0.0),
     '10': (0.62, -104, -332, 4.0),
-    '11': (1.02, -2, -266, 0.0),
-    '12c': (0.805, 13, -21, 0.0),
     '14': (0.99, 0, 4, 0.0),
 }
 
@@ -147,10 +147,12 @@ def ellipse(x, y, rx, ry, blur=2):
     return np.array(mask.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0
 
 
-def face_patch(full, head, mask):
-    """Clean, solid feathered patch from full face onto blank head (no noisy diff ghosting)."""
-    _, head_alpha = head
-    return full, np.clip(mask * head_alpha, 0, 1)
+def face_diff(full_rgb, blank_rgb, roi_mask, inner_head_alpha, thr=10.0, span=16.0):
+    """Extract ONLY pixels that differ from the pixel-locked blush-preserving blank face (no square skin crop)."""
+    diff = np.abs(full_rgb - blank_rgb).max(axis=-1)
+    a = np.clip((diff - thr) / span, 0.0, 1.0)
+    a = nd.gaussian_filter(nd.maximum_filter(a, 2), 0.6)
+    return full_rgb, np.clip(a * roi_mask * inner_head_alpha, 0.0, 1.0)
 
 
 def build():
@@ -162,14 +164,12 @@ def build():
             part = place(part, *ALIGN[name])
         art[name] = part
 
-    master = load('00')
+    master = np.array(Image.open(SRC / 'key_idle.png').convert('RGB')).astype(np.float32)
 
     for name in ('01', '04', '05', '09', '10', '14'):
         art[name] = dark_cloth(art[name])
-    for name in ('02', '03', '06', '07', '11'):
+    for name in ('02', '03', '06', '07', '11', '12a', '12b', '12c'):
         art[name] = skin(art[name])
-    for name in ('12a', '12b', '12c'):
-        art[name] = despill_eyes(art[name])
 
     # Trim lower thigh stubs from torso (legs sit cleanly behind shorts hem)
     thigh_stub = region([(560, 1268), (1140, 1268), (1140, 1450), (560, 1450)], 2.0)
@@ -179,9 +179,20 @@ def build():
     right_sh_cut = region([(1012, 440), (1080, 440), (1080, 540), (1022, 540)], 3.0)
     torso = art['08'][0], art['08'][1] * (1 - thigh_stub) * (1 - neck_cut) * (1 - right_sh_cut)
 
-    # Keep back hair cleanly below crown top
+    # Keep back hair cleanly below crown top, and fill viewer-right nape hair behind right earring/neck
+    # using 01_hair_back's own glossy hair texture (zero earring ghosting) matched to key_idle's right contour.
     crown_cut = region([(400, 0), (1200, 0), (1200, 58), (400, 58)], 2.0)
-    hair_back = art['01'][0], art['01'][1] * (1 - crown_cut)
+    hb_col, hb_alp = art['01'][0], art['01'][1] * (1 - crown_cut)
+    hb_r_col = np.roll(hb_col, 48, axis=1)
+    hb_r_alp = np.roll(hb_alp, 48, axis=1) * region(
+        [(870, 250), (956, 250), (966, 520), (868, 520)], 2.5
+    )
+    # Clip right nape outer edge to key_idle.png's right hair contour (so it doesn't bulge past original)
+    right_outer = region([(860, 240), (952, 240), (956, 390), (962, 520), (860, 520)], 2.0)
+    hb_r_alp *= right_outer
+    comb_alp = np.maximum(hb_alp, hb_r_alp)
+    w_r = np.where(comb_alp > 1e-3, hb_r_alp * (1.0 - hb_alp * 0.6) / np.maximum(comb_alp, 1e-3), 0.0)
+    hair_back = hb_col * (1.0 - w_r[..., None]) + hb_r_col * w_r[..., None], comb_alp
 
     # Feather the bottom clavicle edge of head's neck smoothly onto torso skin (no outline rim)
     yy = np.arange(H, dtype=np.float32)[:, None]
@@ -198,11 +209,13 @@ def build():
     # Sleeve right front sits at z=7.5 (in front of arm_right, tucked naturally behind torso z=8)
     sleeve_right_front = art['10']
 
-    # Reveal ONLY the viewer-left ear & silver earring along the rounded ear contour, keeping upper hair 100% solid
-    ear_reveal = np.maximum(
+    # Reveal ONLY the viewer-left ear & silver earring along the rounded ear contour, keeping upper hair 100% solid.
+    # Also trim the stray viewer-right lower spike below the horizontal hime-cut edge (y > 366) to match key_idle.png.
+    ear_reveal = np.maximum.reduce([
         region([(708, 236), (722, 222), (738, 224), (750, 240), (758, 290), (762, 360), (748, 370), (710, 360), (702, 275)], 1.5),
         region([(748, 365), (802, 365), (802, 490), (748, 490)], 1.5),
-    )
+        region([(895, 366), (1010, 364), (1010, 500), (895, 500)], 1.2),
+    ])
     hair_front = art['14'][0], art['14'][1] * (1 - ear_reveal)
 
     # Subtle hem shadow on upper thighs
@@ -210,9 +223,13 @@ def build():
     leg_left = art['02'][0] * (1 - hem * HEM_SHADE), art['02'][1]
     leg_right = art['03'][0] * (1 - hem * HEM_SHADE), art['03'][1]
 
-    # Pure #00FF00 chroma-keyed eyes (no square skin cropping at all!)
-    # Clip gently to head silhouette so eyes never spill outside the face contour.
-    mouth_mask = region([(836, 326), (888, 328), (886, 354), (836, 352)], 4.0)
+    # Clean diff extraction of eyes (open/half/closed) and mouth against pixel-locked head_blank_v2
+    # Erode head alpha by 3px so zero cheek-edge green pixels can ever enter the eye layers.
+    inner_head = nd.binary_erosion(head[1] > 0.5, iterations=3).astype(np.float32)
+    inner_head = nd.gaussian_filter(inner_head, 0.8)
+    eye_roi = region([(755, 200), (968, 215), (964, 308), (755, 298)], 3.0)
+    mouth_roi = region([(828, 318), (898, 318), (898, 360), (828, 360)], 3.0)
+    blank_rgb = art['11'][0]
 
     layers = {
         'hair_back': hair_back,
@@ -226,10 +243,10 @@ def build():
         'sleeve_left_front': sleeve_left_front,
         'sleeve_right_front': sleeve_right_front,
         'head': head,
-        'eyes_open': (art['12a'][0], art['12a'][1] * head[1]),
-        'eyes_half': (art['12b'][0], art['12b'][1] * head[1]),
-        'eyes_closed': (art['12c'][0], art['12c'][1] * head[1]),
-        'mouth': face_patch(master, head, mouth_mask),
+        'eyes_open': face_diff(art['12a'][0], blank_rgb, eye_roi, inner_head),
+        'eyes_half': face_diff(art['12b'][0], blank_rgb, eye_roi, inner_head),
+        'eyes_closed': face_diff(art['12c'][0], blank_rgb, eye_roi, inner_head),
+        'mouth': face_diff(art['12a'][0], blank_rgb, mouth_roi, inner_head, thr=8.0, span=14.0),
         'hair_front': hair_front,
     }
 
