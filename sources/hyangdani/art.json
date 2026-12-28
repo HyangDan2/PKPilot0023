@@ -947,18 +947,25 @@
       "note": "HD2Cops 총격 키 프레임, 오른쪽. 전신. 치마, 뒷다리, 발목이 함께 돌아가 있어 원본 그대로 쓴다(2026-12-28)"
     },
     {
+      "file": "gemini-cops/key_step_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 왼다리가 전방(왼쪽)으로 나가 앞에 겹치고, 오른다리가 그 뒤에서 오른쪽 아래로 버틴다. 받음 2026-12-28, PO 확인 대기. 두 다리와 치마 끝단만 쓰고 상체는 key_turn_left를 고친 것을 쓴다"
+    },
+    {
       "file": "gemini-cops/key_brace_left.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 뒷다리가 오른쪽 아래로 뻗어 버티고 무릎과 발끝이 함께 왼쪽을 본다. 받음 2026-12-28, PO 확인 대기. 뒷다리와 치마 끝단만 쓰고 상체는 key_turn_left를 고친 것을 쓴다"
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 뒷다리가 오른쪽 아래로 뻗어 버티고 무릎과 발끝이 함께 왼쪽을 본다. 받음 2026-12-28, PO 확인 대기. 뒷다리와 치마 끝단만 쓰고 상체는 key_turn_left를 고친 것을 쓴다. 오른쪽 허벅지가 앞을 덮어 두 다리가 뒤바뀌어 보여 key_step_left로 대신함"
     },
     {
       "file": "gemini-cops/key_turn_left.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 몸통, 허리, 치마가 왼쪽으로 돌고 골반이 오른쪽 뒤로 빠진다. 받음 2026-12-28, PO 확인 대기. 등 끈 안쪽 천, 목뒤 레이스, 드레스 색을 앞 그림에 맞춰 고침. 전환 컷도 이 그림에서 만든다. 뒷다리는 key_brace_left로 바꿈"
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 몸통, 허리, 치마가 왼쪽으로 돌고 골반이 오른쪽 뒤로 빠진다. 받음 2026-12-28, PO 확인 대기. 등 끈 안쪽 천, 목뒤 레이스, 드레스 색을 앞 그림에 맞춰 고침. 전환 컷도 이 그림에서 만든다. 두 다리는 key_step_left로 바꿈"
     },
     {
       "file": "gemini-cops/key_stand_left.png",
