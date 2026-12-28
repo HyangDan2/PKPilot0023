@@ -947,11 +947,18 @@
       "note": "HD2Cops 총격 키 프레임, 오른쪽. 전신. 치마, 뒷다리, 발목이 함께 돌아가 있어 원본 그대로 쓴다(2026-12-28)"
     },
     {
+      "file": "gemini-cops/key_turn_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 몸통, 허리, 치마가 왼쪽으로 돌고 골반이 오른쪽 뒤로 빠진다. 받음 2026-12-28, PO 확인 대기. 등 끈 안쪽 천, 목뒤 레이스, 드레스 색을 앞 그림에 맞춰 고침. 전환 컷도 이 그림에서 만든다"
+    },
+    {
       "file": "gemini-cops/key_stand_left.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 키 프레임, 왼쪽 30도. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 앞다리는 무릎과 발끝이 반대라 쓰지 않고 key_lunge_front의 앞다리로 바꿈"
+      "note": "HD2Cops 총격 키 프레임, 왼쪽 30도. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 앞다리는 무릎과 발끝이 반대라 쓰지 않고 key_lunge_front의 앞다리로 바꿈. 몸통이 정면 그대로라 key_turn_left로 대신함(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_stand_front.png",
@@ -965,7 +972,7 @@
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 전환 컷, 정면과 왼쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기. 총이 다른 모양으로 나와 왼쪽 컷의 소총으로 바꿔 끼움"
+      "note": "HD2Cops 총격 전환 컷, 정면과 왼쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기. 총이 다른 모양으로 나와 왼쪽 컷의 소총으로 바꿔 끼움. 몸통이 정면 그대로라 key_turn_left로 대신함(2026-12-28)"
     },
     {
       "file": "gemini-cops/key_mid_right.png",
