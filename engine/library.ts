@@ -6,14 +6,23 @@ import { loadAction, type Action } from './action';
  * The assets folder as a library. Everything is found through index.json, which the build writes
  * from the folders themselves, so new characters, motions and backgrounds need no engine change.
  */
+/**
+ * One folder of a character. A `motion` has a manifest.json and stands alone. An `action` has only a motion.json,
+ * starts from the default motion and returns to it.
+ */
+export type PoseInfo = { id: string; kind: 'motion' | 'action'; label: string;
+  /** Heading it is listed under, from its motion.json. */
+  group?: string;
+  /** Not named in character.json: shown in the studio, never exported to other sites. */
+  studio?: boolean };
 export type Placement = { x: number; y: number; scale: number; view?: Rect };
 export type CharacterDef = {
-  format: 'hd2-character/1'; id: string; label: string; motions: string[]; defaultMotion: string;
+  format: 'hd2-character/1'; id: string; label: string;
+  /** motions and actions name what other sites get. The studio also finds every other folder by itself. */
+  motions: string[]; defaultMotion: string;
   /** Folders with a motion.json whose states start from the default motion and return to it. */
   actions?: string[];
   /** Drawn with this background unless the caller picks another. */
-  /** Actions still in the making. Only loaded when asked for, and never exported to other sites. */
-  drafts?: string[];
   background?: string;
   /** Named crops of the stage without a background, [x, y, w, h]. */
   views?: Record<string, Rect>;
@@ -30,7 +39,9 @@ export const sceneStage = { w: 1086, h: 1448 } as const;
 export type BackgroundDef = { format: 'hd2-background/1'; id: string; label: string;
   stage: { w: number; h: number }; layers: LayerDef[]; legacy?: boolean };
 export type LibraryIndex = { format: 'hd2-assets/1';
-  characters: { id: string; label: string; motions: string[]; defaultMotion: string; actions?: string[]; drafts?: string[]; legacy?: boolean }[];
+  characters: { id: string; label: string; motions: string[]; defaultMotion: string; actions?: string[]; legacy?: boolean;
+    /** Everything the character can do, found in its folders. */
+    poses?: PoseInfo[] }[];
   backgrounds: { id: string; label: string; legacy?: boolean }[];
   scenes?: { id: string; label: string }[] };
 export type LoadOptions = { character: string; motion?: string;
@@ -38,10 +49,8 @@ export type LoadOptions = { character: string; motion?: string;
   background?: string | null; placement?: string; view?: string; reference?: boolean;
   /** Stands the character here on the scene stage, instead of a placement of its own. */
   place?: SceneDef['place'];
-  /** Which of the character's actions to load; all of them unless given. */
-  actions?: string[];
-  /** Also loads the drafts. */
-  drafts?: boolean };
+  /** Which actions to load; the ones named in character.json unless given. */
+  actions?: string[] };
 export type Loaded = { character: CharacterDef; artwork: Artwork; action?: Action;
   /** Pass these to IdleScene.create as `moves`. */
   moves: Action[]; view?: Rect;
@@ -74,11 +83,6 @@ export function validateCharacter(data: unknown, id: string): CharacterDef {
   if (c.actions !== undefined) {
     requireValid(Array.isArray(c.actions) && c.actions.length <= 16, `${id}: actions must be a list of at most 16`);
     c.actions.forEach(name => requireValid(!(c.motions as unknown[]).includes(folderName(name, `${id}: action`)), `${id}: ${name} is both a motion and an action`));
-  }
-  if (c.drafts !== undefined) {
-    requireValid(Array.isArray(c.drafts) && c.drafts.length <= 16, `${id}: drafts must be a list of at most 16`);
-    const known = [...c.motions as unknown[], ...(c.actions ?? []) as unknown[]];
-    c.drafts.forEach(name => requireValid(!known.includes(folderName(name, `${id}: draft`)), `${id}: draft ${name} is already listed`));
   }
   if (c.background !== undefined) folderName(c.background, `${id}: background`);
   for (const [name, rect] of Object.entries(record(c.views ?? {}, `${id}: views`))) rectangle(rect, `${id}: view ${name}`);
@@ -164,7 +168,9 @@ export async function openLibrary(root: URL) {
     requireValid(index.characters.some(item => item.id === id), `character ${id} is not in index.json`);
     const character = validateCharacter(await readJson(`characters/${id}/character.json`, resolve), id);
     const motion = options.motion ?? character.defaultMotion;
-    requireValid(character.motions.includes(motion), `${id} has no motion ${motion}`);
+    const found = (kind: PoseInfo['kind'], name: string) =>
+      index.characters.find(item => item.id === id)!.poses?.some(pose => pose.kind === kind && pose.id === name);
+    requireValid(character.motions.includes(motion) || found('motion', motion), `${id} has no motion ${motion}`);
     const folder = `characters/${id}/${motion}/`;
     const source = validateManifest(await readJson(`${folder}manifest.json`, resolve));
     let manifest = rebase(source, folder);
@@ -206,9 +212,9 @@ export async function openLibrary(root: URL) {
       action = await loadAction(folder + source.motion, resolve, manifest);
     }
     // Actions are drawn for the default motion.
-    const wanted = motion === character.defaultMotion ? [...options.actions ?? character.actions ?? [], ...options.drafts ? character.drafts ?? [] : []] : [];
+    const wanted = motion === character.defaultMotion ? options.actions ?? character.actions ?? [] : [];
     const moves = await Promise.all(wanted.map(async name => {
-      requireValid(character.actions?.includes(name) || (options.drafts && character.drafts?.includes(name)), `${id} has no action ${name}`);
+      requireValid(character.actions?.includes(name) || found('action', name), `${id} has no action ${name}`);
       const move = await loadAction(`characters/${id}/${name}/motion.json`, resolve, manifest);
       requireValid(move.def.id === name && move.def.states, `${id}/${name}: id must match its folder, and states are required`);
       return move;

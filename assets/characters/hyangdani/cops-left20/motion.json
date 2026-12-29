@@ -1,0 +1,1 @@
+{"format":"pkp-action/1","id":"cops-left20","characterId":"hyangdani","label":"왼쪽 조준","group":"HD2Cops","order":150,"description":"왼쪽 20도 겨누기","duration":3.6,"loop":true,"tracks":{"aim_left20.rotate":[[0,0],[0.9,0.22],[2.7,-0.22],[3.6,0]]}}

@@ -4,14 +4,15 @@ import './motion-studio.css';
 import { stateAt, type Action, type ActionState } from '../engine/action';
 import { ArtworkError, type Artwork } from '../engine/artwork';
 import { createBlink } from '../engine/blink';
-import { sceneStage, type Loaded, type SceneDef } from '../engine/library';
+import { sceneStage, type Loaded, type PoseInfo, type SceneDef } from '../engine/library';
 import { loadPack } from '../engine/pack';
 import { IdleScene } from '../engine/renderer';
 import { secondaryMode } from '../engine/secondary';
 import { loadSelected, openSelectedLibrary, selectIdle } from './package-selection';
 
 type Place = SceneDef['place'];
-type Composition = { character: string; background: string | null; place: Place };
+/** `pose` is a folder of the character: a motion that stands alone, or an action of the default motion. */
+type Composition = { character: string; background: string | null; place: Place; pose?: string };
 type Show = Pick<Loaded, 'artwork' | 'action' | 'moves' | 'view' | 'place'> & Partial<Pick<Loaded, 'canvas'>>;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -23,12 +24,6 @@ const reference = $<HTMLImageElement>('reference'), file = $<HTMLInputElement>('
 const params = new URLSearchParams(location.search);
 const FRAME = 1 / 60;
 const LEAST = 0.35, MOST = 2.5, REST = 0.7;
-const icons: Record<string, string> = {
-  idle: '<circle cx="12" cy="5" r="2.2" /><path d="M7 10h10M12 8v7M12 15l-3 6M12 15l3 6" />',
-  fall: '<circle cx="9" cy="5" r="2.2" /><path d="M9 8v7h6l4 4M9 11l5 2M4 20h9" />',
-  greet: '<path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11V4.8a1.4 1.4 0 0 1 2.8 0V11V6a1.4 1.4 0 0 1 2.8 0v8.5a5.5 5.5 0 0 1-5.5 5.5c-2 0-3.3-.8-4.3-2.3L4.4 14a1.4 1.4 0 0 1 2.3-1.6z" /><path d="M19 5.5a5 5 0 0 1 1.5 3.5M4.800 5.5A5 5 0 0 0 3.5 9" />',
-  other: '<path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />',
-};
 /** Common part names, for the labels a person reads. Others keep their file name. */
 const partLabels: Record<string, string> = {
   shadow: '그림자', leg_left: '왼다리', leg_right: '오른다리', torso: '몸통', skirt: '치마', arm_left: '왼팔', arm_right: '오른팔',
@@ -44,6 +39,8 @@ let shown: Show;
 /** What is on the stage. Unset for an opened zip and for old links that show a character without a place. */
 let now: Composition | undefined;
 let home: Place | undefined;
+/** Where she stood before stepping back for a pose that needs the whole body. */
+let closeUp: { from: Place; to: Place } | undefined;
 let request = 0;
 let tab: 'view' | 'make' = 'view';
 
@@ -152,6 +149,7 @@ function address(): URL {
       url.searchParams.set('at', [now.place.x, now.place.y, now.place.scale].join(','));
     }
   }
+  if (now?.pose) url.searchParams.set('pose', now.pose);
   if (tab === 'make') url.searchParams.set('tab', 'make');
   return url;
 }
@@ -186,7 +184,7 @@ function show(next: Show, options: Partial<Parameters<typeof IdleScene.create>[2
   reference.removeAttribute('src');
   scene.onFrame = t => { advance(); blink.update(t); syncTime(); };
   fallback.hidden = true;
-  listMoves();
+  listPoses();
   syncStrength();
   syncPlace();
   applyView();
@@ -216,15 +214,64 @@ async function open(read: () => Promise<() => void>): Promise<void> {
   }
 }
 
+const infoOf = (character?: string) => library?.index.characters.find(item => item.id === character);
+/** Everything a character can do, as the build found it in her folders. */
+const posesOf = (character?: string): PoseInfo[] => infoOf(character)?.poses ?? [];
+
+/** Loads only what the pose needs, so any number of poses can wait in the list. */
 const compose = (next: Composition, start = next.place) => open(async () => {
-  const loaded = await library.load({ character: next.character, background: next.background, place: { ...next.place }, drafts: tab === 'make' });
+  const known = infoOf(next.character), pose = posesOf(next.character).find(item => item.id === next.pose);
+  if (next.pose && !pose) throw new ArtworkError(`${next.character} has no pose ${next.pose}`);
+  const action = pose?.kind === 'action' ? pose.id : undefined, listed = known?.actions ?? [];
+  const loaded = await library.load({ character: next.character, background: next.background, place: { ...next.place },
+    motion: action ? undefined : pose?.id, actions: action && !listed.includes(action) ? [...listed, action] : undefined });
   return () => {
-    now = { ...next, place: { ...next.place } };
+    now = { character: next.character, background: next.background, place: { ...next.place }, ...(pose && pose.id !== known?.defaultMotion ? { pose: pose.id } : {}) };
     home = { ...start };
     show(loaded);
+    if (action) choose(shown.moves.find(move => move.def.id === action));
+    else stepBack(Boolean(now.pose));
     remember();
   };
 });
+
+/** The pose on the stage: an action, the motion of its own, or the default motion. */
+const current = () => now?.pose ?? infoOf(now?.character)?.defaultMotion ?? '';
+let last = '';
+function pick(id: string): void {
+  last = id;
+  const pose = posesOf(now?.character).find(item => item.id === id);
+  const action = shown.moves.find(move => move.def.id === id), base = infoOf(now?.character)?.defaultMotion;
+  const atBase = !now?.pose || posesOf(now.character).find(item => item.id === now!.pose)?.kind === 'action';
+  if (now && pose && !(atBase && (action || id === base))) return void compose({ ...now, pose: id }, home);
+  if (now) {
+    if (action) now.pose = id;
+    else delete now.pose;
+  }
+  choose(action);
+  remember();
+}
+/** The next pose in the list, or the one before. */
+function turn(by: number): void {
+  const ids = posesOf(now?.character).map(pose => pose.id);
+  // An action has returned to the loop by now, but the arrows go on from it.
+  const from = ids.indexOf(ids.includes(last) && current() === infoOf(now?.character)?.defaultMotion ? last : current());
+  if (ids.length) pick(ids[(from + by + ids.length) % ids.length]);
+}
+
+/** A pose of the whole body steps back until all of it shows above the controls. The next close pose comes forward again. */
+function stepBack(whole: boolean): void {
+  if (!shown.place || !shown.canvas) return;
+  const { w, h } = shown.canvas, scale = 1000 / h;
+  if (whole && shown.place.scale > scale + 0.001) {
+    const from = { ...shown.place };
+    setPlace({ scale, x: (sceneStage.w - w * scale) / 2, y: 170 });
+    closeUp = { from, to: { ...shown.place } };
+  } else if (!whole && closeUp) {
+    if (samePlace(closeUp.to, shown.place)) setPlace(closeUp.from);
+    closeUp = undefined;
+  }
+}
 
 /** Where a character starts: as in an example with her, else filling the stage. */
 async function startPlace(character: string, background: string | null): Promise<Place> {
@@ -237,7 +284,7 @@ async function startPlace(character: string, background: string | null): Promise
 
 function buildLists(): void {
   $('scenes').replaceChildren(...scenes.map(def => {
-    const row = button(def.label, '', () => { closeMenus(); void compose(def); });
+    const row = button(def.label, '', () => { closeMenus(); void compose({ character: def.character, background: def.background, place: def.place }); });
     row.dataset.id = def.id;
     return row;
   }));
@@ -250,12 +297,12 @@ function buildLists(): void {
     row.dataset.id = item.id;
     return row;
   }));
-  const pick = async (background: string | null) => {
+  const pickBackground = async (background: string | null) => {
     const character = now?.character ?? scenes[0].character;
-    await compose({ character, background, place: now?.place ?? await startPlace(character, background) }, home);
+    await compose({ character, background, place: now?.place ?? await startPlace(character, background), pose: now?.pose }, home);
   };
   $('backgrounds').replaceChildren(...[...library.index.backgrounds.filter(item => !item.legacy), { id: '', label: '없음' }].map(item => {
-    const chip = button(item.label, 'ms-chip', () => void pick(item.id || null).catch(fail));
+    const chip = button(item.label, 'ms-chip', () => void pickBackground(item.id || null).catch(fail));
     chip.dataset.id = item.id;
     return chip;
   }));
@@ -273,11 +320,8 @@ function choose(action?: Action): void {
     scene.move = null;
     scene.paused = false;
   }
-  // The whole body moves, so step back until all of it shows above the controls.
-  if (action?.def.windows && shown.place && shown.canvas) {
-    const { w, h } = shown.canvas, scale = 1000 / h;
-    if (shown.place.scale > scale) setPlace({ scale, x: (sceneStage.w - w * scale) / 2, y: 170 });
-  }
+  // An action with windows moves the whole body.
+  stepBack(Boolean(action?.def.windows));
   syncMoves();
 }
 
@@ -298,6 +342,9 @@ function advance(): void {
     wanted = !scene.play(chosen.def.id);
   } else if (!scene.move && chosen) {
     chosen = undefined;
+    // In 보기 the action has played once and she is back in the loop.
+    if (now) delete now.pose;
+    remember();
     syncMoves();
   }
 }
@@ -310,24 +357,36 @@ function range(): [number, number] {
   return [from, from + states[segment]];
 }
 
-function listMoves(): void {
-  const items: [string, Action | undefined][] = [['Idle', undefined], ...shown.moves.map((move): [string, Action] => [move.def.label, move])];
-  $('moves').replaceChildren(...items.map(([label, action]) => {
-    const chip = button('', 'ms-icon', () => choose(action)), id = action?.def.id ?? 'idle';
-    chip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[id] ?? icons.other}</svg>`;
-    chip.setAttribute('aria-label', label);
-    chip.title = label;
-    chip.dataset.id = action?.def.id ?? '';
-    return chip;
+/** The list of poses, under the headings their files give. */
+function listPoses(): void {
+  // An old link or an opened zip has only what came with it.
+  const poses = now ? posesOf(now.character) : [{ id: '', kind: 'motion' as const, label: shown.action?.def.label ?? 'Idle' },
+    ...shown.moves.map((move): PoseInfo => ({ id: move.def.id, kind: 'action', label: move.def.label }))];
+  const groups = new Map<string, PoseInfo[]>();
+  for (const pose of poses) groups.set(pose.group ?? '', [...groups.get(pose.group ?? '') ?? [], pose]);
+  $('poses').replaceChildren(...[...groups].map(([name, items]) => {
+    const group = document.createElement('div'), chips = document.createElement('div');
+    group.append(Object.assign(document.createElement('h2'), { textContent: name || '기본' }), chips);
+    chips.className = 'ms-chips';
+    chips.append(...items.map(pose => {
+      const chip = button(pose.label, 'ms-chip', () => pick(pose.id));
+      chip.dataset.id = pose.id;
+      return chip;
+    }));
+    return group;
   }));
-  $('moves').hidden = !shown.moves.length;
+  $('moves').hidden = poses.length < 2;
+  for (const id of ['previous', 'next']) $(id).hidden = !now;
   syncMoves();
 }
 
 /** The strip: T0, the action's states as long as they last, and T0 again. */
 let strip: { name: string; seconds: number; share: number }[] = [];
 function syncMoves(): void {
-  for (const chip of $('moves').children) press(chip, (chip as HTMLElement).dataset.id === (chosen?.def.id ?? ''));
+  const chips = [...$('poses').querySelectorAll<HTMLElement>('.ms-chip')], id = chosen?.def.id ?? (now ? current() : '');
+  for (const chip of chips) press(chip, chip.dataset.id === id);
+  $('pose-name').textContent = chips.find(chip => chip.dataset.id === id)?.textContent ?? '';
+  $('pose-count').textContent = `${chips.findIndex(chip => chip.dataset.id === id) + 1}/${chips.length}`;
   const clip = chosen ?? shown.action, states = chosen?.def.states;
   $('strip').hidden = !clip;
   for (const id of ['back', 'forward']) $<HTMLButtonElement>(id).disabled = !clip;
@@ -341,7 +400,7 @@ function syncMoves(): void {
     strip = [{ name: 'T0', seconds: 0, share: 0.1 },
       ...parts.map(([name, seconds]) => ({ name, seconds, share: seconds / clip.def.duration > least ? free * seconds / total : least })),
       { name: 'T0', seconds: 0, share: 0.1 }];
-  } else strip = [{ name: chosen?.def.label ?? 'Idle', seconds: clip.def.duration, share: 1 }];
+  } else strip = [{ name: clip.def.label, seconds: clip.def.duration, share: 1 }];
   const segments = $('segments');
   segments.style.gridTemplateColumns = strip.map(part => `minmax(0, ${part.share}fr)`).join(' ');
   segments.replaceChildren(...strip.map(part =>
@@ -453,10 +512,12 @@ function listParts(): void {
 
 function placeReference(): void {
   const { place, canvas } = shown;
-  $('compare').hidden = !place || !canvas;
-  reference.hidden = !over.compare || over.split || tab !== 'make' || !place || !canvas;
+  // A pose without a picture of its own to compare with names one of its layers.
+  const { reference: path, layers } = shown.artwork.manifest, own = !layers.some(layer => layer.src === path);
+  $('compare').hidden = !place || !canvas || !own;
+  reference.hidden = !own || !over.compare || over.split || tab !== 'make' || !place || !canvas;
   if (reference.hidden || !place || !canvas) return;
-  if (!reference.getAttribute('src')) reference.src = library.resolve(shown.artwork.manifest.reference);
+  if (!reference.getAttribute('src')) reference.src = library.resolve(path);
   const zoom = frame.clientWidth / sceneStage.w;
   Object.assign(reference.style, { left: `${place.x * zoom}px`, top: `${place.y * zoom}px`, width: `${canvas.w * place.scale * zoom}px` });
 }
@@ -508,10 +569,10 @@ function openPanel(name: string): void {
   $('panel').hidden = !name;
   document.body.dataset.panel = name;
   press($('layers'), name === 'parts');
+  press($('pose'), name === 'poses');
 }
 
 function setTab(next: typeof tab): void {
-  const changed = next !== tab;
   tab = next;
   document.body.dataset.tab = next;
   for (const element of document.querySelectorAll<HTMLElement>('.ms-tabs button')) press(element, element.dataset.tab === next);
@@ -519,8 +580,6 @@ function setTab(next: typeof tab): void {
   if (!scene) return;
   applyView();
   remember();
-  // Drafts are only shown in 제작, so changing sides loads the character again.
-  if (changed && now && library.index.characters.find(item => item.id === now!.character)?.drafts) void compose(now, home);
 }
 
 // ---------- controls ----------
@@ -580,6 +639,8 @@ for (const element of document.querySelectorAll<HTMLElement>('button[data-panel]
     openPanel(document.body.dataset.panel === element.dataset.panel ? '' : element.dataset.panel!);
   });
 }
+$('previous').addEventListener('click', () => turn(-1));
+$('next').addEventListener('click', () => turn(1));
 $('close').addEventListener('click', () => openPanel(''));
 /** A touch outside an open menu only closes it. */
 let closing = false;
@@ -650,7 +711,7 @@ const drop = (event: PointerEvent) => {
   if (fingers.size) return;
   frame.classList.remove('is-moving');
   if (moved) remember();
-  else if (event.type === 'pointerup' && tab === 'view' && shown.moves[0] && !chosen) choose(shown.moves[0]);
+  else if (event.type === 'pointerup' && tab === 'view' && shown.moves[0] && !chosen) pick(shown.moves[0].def.id);
 };
 frame.addEventListener('pointerup', drop);
 frame.addEventListener('pointercancel', drop);
@@ -705,16 +766,16 @@ async function showOldLink(): Promise<void> {
 }
 
 async function showComposition(): Promise<void> {
-  const at = params.get('at')?.split(',').map(Number);
+  const at = params.get('at')?.split(',').map(Number), pose = params.get('pose') ?? undefined;
   if (at) {
     if (at.length !== 3 || !at.every(Number.isFinite)) throw new ArtworkError('at must be x,y,scale');
     const character = params.get('character') ?? scenes[0].character, background = params.get('background');
     const place = { x: at[0], y: at[1], scale: at[2] };
-    return compose({ character, background: background === 'none' ? null : background ?? scenes[0].background, place }, await startPlace(character, background));
+    return compose({ character, background: background === 'none' ? null : background ?? scenes[0].background, place, pose }, await startPlace(character, background));
   }
   const id = params.get('scene'), found = id ? scenes.find(item => item.id === id) : scenes[0];
   if (!found) throw new ArtworkError(id ? `scene ${id} is not in index.json` : 'this library has no scenes');
-  return compose(found);
+  return compose({ character: found.character, background: found.background, place: found.place, pose });
 }
 
 async function init(): Promise<void> {
@@ -745,10 +806,15 @@ async function init(): Promise<void> {
     /** The scene file for what is on the stage. */
     get composition() { return sceneJson(); },
     compose: (next: Composition) => compose(next),
+    /** The poses of the character on the stage, and one of them by its folder name. */
+    get poses() { return posesOf(now?.character); },
+    get pose() { return current(); },
+    pick,
     place: (next: Place) => { setPlace(next); remember(); },
     tab: setTab,
     /** Stops at a second of an action, or of the idle loop when no id is given. */
     seek: (at: number, id?: string) => {
+      if (id === shown.action?.def.id) id = undefined;
       const action = id === undefined ? undefined : shown.moves.find(move => move.def.id === id);
       if (id !== undefined && !action) throw new ArtworkError(`unknown action ${id}`);
       chosen = action;

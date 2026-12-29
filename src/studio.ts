@@ -228,8 +228,8 @@ new ResizeObserver(() => { scene?.resize(); applyView(); }).observe(wrap);
 
 void openSelectedLibrary().then(({ index }) => {
   library = index.characters.filter(item => item.id !== 'hyangdani-bar')
-    .flatMap(item => [...item.motions.map((motion): [string, string] => [`${item.label} · ${motion}`, `${item.id}/${motion}`]),
-      ...(item.actions ?? []).map((name): [string, string] => [`${item.label} · ${name}`, `${item.id}/${item.defaultMotion}/${name}`])]);
+    .flatMap(item => (item.poses ?? []).map((pose): [string, string] =>
+      [`${item.label} · ${pose.label}`, pose.kind === 'motion' ? `${item.id}/${pose.id}` : `${item.id}/${item.defaultMotion}/${pose.id}`]));
 }).catch(fail).then(() => {
   const wanted = new URLSearchParams(location.search).get('character');
   const found = library.find(([, id]) => id.split('/')[0] === wanted);

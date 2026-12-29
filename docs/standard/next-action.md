@@ -98,7 +98,7 @@ assets/characters/<캐릭터>/
 └── <액션>/motion.json, images/
 ```
 
-아직 공개하지 않을 액션은 `actions` 대신 `"drafts": ["<액션>"]`에 적는다. **제작** 화면에만 나오고, 보기 화면에서는 불러오지 않으며, 다른 사이트로 보내는 `export`에서도 빠진다. 단, 이 저장소의 Pages에는 파일이 올라간다. 예: 꽈당([`build_hyangdani_fall.py`](../../scripts/characters/build_hyangdani_fall.py))
+아직 다른 사이트에 보내지 않을 액션은 `actions`에 적지 않는다. 폴더만 있으면 스튜디오에는 나오고 `export`에서는 빠진다. 단, 이 저장소의 Pages에는 파일이 올라간다. 예: 꽈당([`build_hyangdani_fall.py`](../../scripts/characters/build_hyangdani_fall.py))
 
 `motion.json`은 Idle과 같은 `pkp-action/1`이며 다음이 다르다.
 

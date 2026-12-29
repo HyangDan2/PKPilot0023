@@ -1,0 +1,1 @@
+{"format":"pkp-action/1","id":"cops-left40","characterId":"hyangdani","label":"왼쪽 깊이 조준","group":"HD2Cops","order":160,"description":"왼쪽 깊이 40도 겨누기","duration":3.6,"loop":true,"tracks":{"aim_left40.rotate":[[0,0],[0.9,0.22],[2.7,-0.22],[3.6,0]]}}

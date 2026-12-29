@@ -941,9 +941,11 @@
     },
     {
       "file": "gemini-cops/key_aim_right.png",
-      "use": "reference",
+      "use": "part",
       "set": "cops",
-      "layers": [],
+      "layers": [
+        "aim_right40"
+      ],
       "note": "HD2Cops 총격 키 프레임, 오른쪽. 전신. 치마, 뒷다리, 발목이 함께 돌아가 있어 원본 그대로 쓴다(2026-12-28)"
     },
     {
@@ -1014,10 +1016,12 @@
     },
     {
       "file": "gemini-cops/key_mid_right.png",
-      "use": "reference",
+      "use": "part",
       "set": "cops",
-      "layers": [],
-      "note": "HD2Cops 총격 전환 컷, 정면과 오른쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기"
+      "layers": [
+        "aim_right20"
+      ],
+      "note": "HD2Cops 총격 오른쪽 20도. 정면과 오른쪽 사이 조준. 전신. 받음 2026-12-28. 게임과 스튜디오에서 쓴다"
     },
     {
       "file": "gemini-cops/key_aim_right_lunge.png",
@@ -1171,9 +1175,12 @@
     },
     {
       "file": "gemini-cops/key_left20.png",
-      "use": "reference",
-      "layers": [],
-      "note": "HD2Cops 총격 왼쪽 20도. 세로 화면의 맨 왼쪽 조준 구역. 전신을 한 번에 같은 선 굵기와 색으로 다시 그림. 자세와 비율은 ref_left20, 선과 다리 색은 key_stand_front에 맞춤. 받음 2026-12-29, PO 확인 대기. 다리 외곽선이 정면보다 조금 굵음"
+      "use": "part",
+      "layers": [
+        "aim_left20"
+      ],
+      "note": "HD2Cops 총격 왼쪽 20도. 세로 화면의 맨 왼쪽 조준 구역. 전신을 한 번에 같은 선 굵기와 색으로 다시 그림. 자세와 비율은 ref_left20, 선과 다리 색은 key_stand_front에 맞춤. 받음 2026-12-29, PO 확인 대기. 다리 외곽선이 정면보다 조금 굵음",
+      "set": "cops"
     },
     {
       "file": "gemini-cops/rise/rise_1.png",
@@ -1227,9 +1234,11 @@
     },
     {
       "file": "gemini-cops/key_left40.png",
-      "use": "reference",
+      "use": "part",
       "set": "cops",
-      "layers": [],
+      "layers": [
+        "aim_left40"
+      ],
       "note": "HD2Cops 총격 왼쪽 40도, PC 가로 화면 전용. 전신을 한 번에 다시 그림. 자세는 ref_left40(PO 확정), 선과 다리는 key_left20에 맞춤. 조립할 때 다른 조준 그림과 함께 part로 바꾼다. 두 번째 그림을 채택(첫 그림은 다리가 굵고 윤곽선이 붉었음). PC 가로 화면의 왼쪽 40도에만 쓴다"
     },
     {

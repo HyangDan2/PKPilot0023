@@ -50,7 +50,11 @@
       </details>
     </header>
 
-    <div id="moves" class="ms-moves" role="group" aria-label="동작"></div>
+    <div id="moves" class="ms-moves" role="group" aria-label="포즈">
+      <button id="previous" class="ms-icon" type="button" aria-label="이전 포즈" title="이전 포즈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+      <button id="pose" class="ms-pill" type="button" data-panel="poses" aria-label="포즈 고르기"><span id="pose-name"></span><small id="pose-count"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
+      <button id="next" class="ms-icon" type="button" aria-label="다음 포즈" title="다음 포즈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
+    </div>
 
     <div class="ms-tools" role="group" aria-label="겹쳐 보기">
       <button id="bones" class="ms-icon" type="button" aria-label="뼈대" title="뼈대"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="m8 8 8 8" /></svg></button>
@@ -63,6 +67,7 @@
       <p id="message" role="status"></p>
       <section class="ms-panel" id="panel" aria-label="설정" hidden>
         <button id="close" class="ms-icon ms-close" type="button" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        <div class="ms-sheet" data-for="poses" id="poses"></div>
         <div class="ms-sheet" data-for="look">
           <div><h2>배경</h2><div id="backgrounds" class="ms-chips"></div></div>
           <div id="place-tools" class="ms-sheet">

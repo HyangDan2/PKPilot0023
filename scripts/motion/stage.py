@@ -33,7 +33,7 @@ def stage(args):
         page = browser.new_page(viewport={'width': 1086, 'height': 1448})
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(f'{args.url}/?character={args.character}&background=none&at={args.at}&tab=make')
+        page.goto(f'{args.url}/?character={args.character}&background=none&at={args.at}&pose={args.action}&tab=make')
         page.wait_for_function('window.__pkpilot && window.__pkpilot.ready', timeout=30000)
         page.evaluate('window.__pkpilot.pause()')
 

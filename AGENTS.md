@@ -55,7 +55,7 @@
 ## 폴더
 
 - `engine/`: 구동 엔진. 캐릭터 이름이나 그림 경로를 넣지 않는다.
-- `assets/characters/<캐릭터>/<동작>/`: 엔진이 읽는 완성 파츠와 manifest. 여기 `layers`는 모두 엔진 파츠이고, `reference`만 검사용 참고 그림이다.
+- `assets/characters/<캐릭터>/<동작>/`: 엔진이 읽는 완성 파츠와 manifest. 폴더를 넣으면 스튜디오 포즈 목록에 저절로 나온다. 여기 `layers`는 모두 엔진 파츠이고, `reference`만 검사용 참고 그림이다.
 - `assets/background/<배경>/`: 배경
 - `assets/scenes/<조합>.json`: 배경, 캐릭터, 자리와 크기를 묶은 예시 조합
 - `scripts/motion/`: 받은 그림 비교, 확대 시트, 확인용 영상
