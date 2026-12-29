@@ -204,32 +204,81 @@
       "parts": {
         "rise_1": {
           "body": "whole_body",
-          "draws": "컷1 소총을 들며 몸 세우기. 전신과 소총"
+          "draws": "컷1 앉은 채 소총을 들어 올리며 몸 세우기. 전신과 소총"
         },
         "rise_2": {
           "body": "whole_body",
-          "draws": "컷2 벽 쪽으로 돌며 반쯤 일어서기. 전신과 소총"
+          "draws": "컷2 돌며 반쯤 일어서기. 전신과 소총"
         },
-        "rise_3_right": {
+        "rise_3": {
           "body": "whole_body",
-          "draws": "컷3 오른쪽을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
-        },
-        "rise_3_front": {
-          "body": "whole_body",
-          "draws": "컷3 정면을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
-        },
-        "rise_3_left": {
-          "body": "whole_body",
-          "draws": "컷3 왼쪽을 향해 거의 선 채 소총을 어깨로. 전신과 소총"
+          "draws": "컷3 거의 선 뒷모습으로 소총을 어깨로. 전신과 소총"
         }
       }
     }
   },
   "states": "T0 숨쉬기 → T1 → T2 조준 ⇄ T2' 반동 → T1' → T0. 총격은 하체까지 세 방향으로 따로 선다. 방향을 바꿀 때 뒷발, 앞발 순서로 옮겨 디딘다",
-  "aim": {"rule": "소총은 견착점(shoulder)을 축으로 돌고, 겨눈 곳은 소총 각도(angle, 오른쪽 0도, 위 90도)로만 맞춘다. 세 방향을 바꿀 때도 견착점이 이어지게 놓는다. 세 방향 모두 왼다리가 앞이고, 왼쪽 방향에서는 왼다리를 오른다리 위에 놓는다.", "left": {"shoulder": [930, 816], "muzzle": [237, 643], "angle": 166.0, "stance": "런지. 앞무릎(왼다리)을 굽히고 오른다리를 뒤로 뻗는다. 오른쪽의 서서쏴와 다르게 둔다(PO 2026-12-28)"}, "front": {"shoulder": [930, 720], "muzzle": [990, 495], "angle": 75.1}, "right": {"shoulder": [985, 670], "muzzle": [1475, 460], "angle": 23.2}, "light": "빛은 세 방향 모두 화면 오른쪽 위에서 온다. 흰 테두리 빛은 팔다리의 오른쪽 선, 분홍 그늘은 왼쪽 선에 둔다. 다른 방향의 그림을 좌우로 뒤집어 쓰지 않는다", "stock": "개머리판 상단은 세 방향 모두 오른쪽 어깨 상단 높이(어깨선에서 0~20px 아래)에 둔다. 조준 각도는 바꾸지 않는다"},
+  "aim": {
+    "rule": "소총은 견착점(shoulder)을 축으로 돌고, 겨눈 곳은 소총 각도(angle, 오른쪽 0도, 위 90도)로만 맞춘다. 세 방향을 바꿀 때도 견착점이 이어지게 놓는다. 세 방향 모두 왼다리가 앞이고, 왼쪽 방향에서는 왼다리를 오른다리 위에 놓는다.",
+    "left": {
+      "shoulder": [
+        930,
+        816
+      ],
+      "muzzle": [
+        237,
+        643
+      ],
+      "angle": 166.0,
+      "stance": "런지. 앞무릎(왼다리)을 굽히고 오른다리를 뒤로 뻗는다. 오른쪽의 서서쏴와 다르게 둔다(PO 2026-12-28)"
+    },
+    "front": {
+      "shoulder": [
+        930,
+        720
+      ],
+      "muzzle": [
+        990,
+        495
+      ],
+      "angle": 75.1
+    },
+    "right": {
+      "shoulder": [
+        985,
+        670
+      ],
+      "muzzle": [
+        1475,
+        460
+      ],
+      "angle": 23.2
+    },
+    "light": "빛은 세 방향 모두 화면 오른쪽 위에서 온다. 흰 테두리 빛은 팔다리의 오른쪽 선, 분홍 그늘은 왼쪽 선에 둔다. 다른 방향의 그림을 좌우로 뒤집어 쓰지 않는다",
+    "stock": "개머리판 상단은 세 방향 모두 오른쪽 어깨 상단 높이(어깨선에서 0~20px 아래)에 둔다. 조준 각도는 바꾸지 않는다"
+  },
   "coverStack": {
     "note": "엄폐 파츠를 뒤에서 앞으로 겹치는 순서. 키 이미지와 겹쳐 확인했다",
-    "order": ["cover_skirt(세운 다리 뒤 끝단)", "cover_leg_back", "cover_leg_front", "cover_skirt(왼팔 뒤 자락)", "cover_arm_left", "cover_torso", "cover_skirt", "cover_arm_right", "cover_mag", "cover_rifle", "cover_arm_right(손, 원반 제외)", "cover_arm_left(손가락 끝)", "cover_head", "cover_eyes(깜빡일 때)"],
-    "masks": ["cover_torso: 왼쪽 위팔 토막을 가슴선 밖에서 자른다", "cover_arm_right: 어깨 안쪽 60px를 서서히 지운다", "치마가 꿇은 다리에 드리우는 그림자는 조립할 때 넣는다"]
+    "order": [
+      "cover_skirt(세운 다리 뒤 끝단)",
+      "cover_leg_back",
+      "cover_leg_front",
+      "cover_skirt(왼팔 뒤 자락)",
+      "cover_arm_left",
+      "cover_torso",
+      "cover_skirt",
+      "cover_arm_right",
+      "cover_mag",
+      "cover_rifle",
+      "cover_arm_right(손, 원반 제외)",
+      "cover_arm_left(손가락 끝)",
+      "cover_head",
+      "cover_eyes(깜빡일 때)"
+    ],
+    "masks": [
+      "cover_torso: 왼쪽 위팔 토막을 가슴선 밖에서 자른다",
+      "cover_arm_right: 어깨 안쪽 60px를 서서히 지운다",
+      "치마가 꿇은 다리에 드리우는 그림자는 조립할 때 넣는다"
+    ]
   }
 }

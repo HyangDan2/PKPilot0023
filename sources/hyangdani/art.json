@@ -1171,7 +1171,58 @@
       "use": "reference",
       "layers": [],
       "note": "HD2Cops 총격 왼쪽 20도. 세로 화면의 맨 왼쪽 조준 구역. 전신을 한 번에 같은 선 굵기와 색으로 다시 그림. 자세와 비율은 ref_left20, 선과 다리 색은 key_stand_front에 맞춤. 받음 2026-12-29, PO 확인 대기. 다리 외곽선이 정면보다 조금 굵음"
+    },
+    {
+      "file": "gemini-cops/rise/rise_1.png",
+      "use": "part",
+      "layers": [
+        "rise_1"
+      ],
+      "note": "HD2Cops 일어서기: 컷1 앉은 채 소총을 들어 올리며 몸 세우기. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/rise/rise_2.png",
+      "use": "part",
+      "layers": [
+        "rise_2"
+      ],
+      "note": "HD2Cops 일어서기: 컷2 돌며 반쯤 일어서기. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/rise/rise_3.png",
+      "use": "part",
+      "layers": [
+        "rise_3"
+      ],
+      "note": "HD2Cops 일어서기: 컷3 거의 선 뒷모습으로 소총을 어깨로. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
     }
   ],
-  "pending": []
+  "pending": [
+    {
+      "file": "gemini-cops/load/load_arm_mag.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/load",
+      "layers": [
+        "load_arm_mag"
+      ],
+      "note": "HD2Cops 탄창 교체: 탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
+    },
+    {
+      "file": "gemini-cops/load/load_arm_open.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/load",
+      "layers": [
+        "load_arm_open"
+      ],
+      "note": "HD2Cops 탄창 교체: 빈손으로 뻗는 왼팔과 손"
+    }
+  ]
 }
