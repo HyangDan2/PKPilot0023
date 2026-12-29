@@ -146,9 +146,7 @@
       "set": "key",
       "layers": [],
       "note": "꽈당 앉은 자세 기준. 팔찌가 왼손목에 잘못 그려져 있다 (파츠는 오른손목으로 받는다)"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-fall/sit/sit_skirt.png",
       "use": "part",
@@ -157,7 +155,76 @@
       "layers": [
         "sit_skirt"
       ],
-      "note": "앉은 치마와 허리 체인만. Muse에 key_fall_v2.png 전신을 보내 같은 크기와 위치로 받는다"
+      "note": "앉은 치마와 허리 체인. 받은 그림을 0.96배로 줄이고 (+3, +4)px 옮기면 key_fall_v2.png와 겹친다 (중심은 치마의 가운데)"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_floor.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_floor"
+      ],
+      "note": "바닥을 짚은 왼팔. 팔꿈치 (580, 1160)을 기준으로 0.68배, 화면에서 시계 방향 8도로 놓으면 key_fall_v2.png의 팔 굵기와 맞는다. 다리와 구두 뒤에 둔다. 팔찌 없음"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_lap.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_lap"
+      ],
+      "note": "치마 위에 얹은 오른팔. 팔꿈치 (850, 1190)을 기준으로 0.7배. 소매 밑부터 손까지 있고 아래팔과 손만 쓴다. 팔찌 있음"
+    },
+    {
+      "file": "gemini-fall/sit/sit_arm_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_arm_wipe"
+      ],
+      "note": "눈물 닦는 오른팔. 위팔 살부터 손까지. key_fall_v2.png에 그대로 겹친다. 엄지 끝의 초록빛은 조립할 때 닦는다. 팔찌 있음"
+    },
+    {
+      "file": "gemini-fall/sit/sit_upper_wipe.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_upper_wipe"
+      ],
+      "note": "팔을 들었을 때의 블라우스 전체로 받아 위치를 맞추고 오른쪽 소매와 어깨만 쓴다. 중심 (817, 1212)을 기준으로 0.7008배, 위로 114px 옮기면 key_fall_v2.png와 겹친다. 소매만 따로 받은 두 장은 불합격",
+      "region": {
+        "sit_upper_wipe": [
+          978,
+          872,
+          322,
+          401
+        ]
+      }
+    },
+    {
+      "file": "gemini-fall/down/down_hand_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_hand_right"
+      ],
+      "note": "놀라서 든 오른팔. 손바닥이 보이고 엄지가 얼굴 쪽. 팔꿈치부터 쓰고, 손목 굵기에 맞춰 약 0.47배로 줄인다. 팔찌 있음. 첫 장은 손등이 보이는 반대쪽 손이라 불합격"
+    },
+    {
+      "file": "gemini-fall/down/down_hand_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_hand_left"
+      ],
+      "note": "미끄러질 때 옆으로 뻗은 왼팔. 손바닥이 보이고 엄지가 위. 팔꿈치부터 쓰고 약 0.6배로 줄인다. 팔찌 없음"
     }
-  ]
+  ],
+  "pending": []
 }
