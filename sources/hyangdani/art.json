@@ -1002,10 +1002,9 @@
       "layers": [
         "aim_front_body",
         "aim_front_palm",
-        "aim_front_grip",
         "aim_front_forearm"
       ],
-      "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 총을 뺀 몸, 총을 받친 손, 방아쇠 손, 왼팔 아래쪽을 잘라 쓴다. 총은 aim_front_rifle"
+      "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 머리와 총을 뺀 몸(방아쇠 손 포함), 총을 받친 손, 왼팔 아래쪽을 쓴다. 총은 aim_front_rifle, 머리는 aim_front_head"
     },
     {
       "file": "gemini-cops/key_mid_left.png",
@@ -1243,7 +1242,11 @@
         "aim_front_rifle"
       ],
       "note": "HD2Cops 총격 정면: 뒤에서 본 소총만. 어깨와 두 손에 가린 곳까지. 몸과 분리해 좌우 조준에 쓴다"
-    }
+    },
+    {"file": "gemini-cops/aim_front/aim_front_head.png", "use": "part", "set": "cops", "group": "cops/aim_front", "layers": ["aim_front_head"], "note": "HD2Cops 총격 정면: 머리와 목 전체, 목 띠에 가린 곳까지. 총을 따라 조금 돈다. 받음 2026-12-29"},
+    {"file": "gemini-cops/aim_front/aim_front_arm_right.png", "use": "reference", "set": "cops", "layers": [], "note": "HD2Cops 총격 정면: 오른팔 전체. 받음 2026-12-29. 주먹이 손잡이를 쥔 모양이 아니라 엔진에 쓰지 않는다. 원본 손을 몸에 붙여 쓴다"}
   ],
-  "pending": []
+  "pending": [
+    {"file": "gemini-cops/aim_front/aim_front_arm_left.png", "use": "part", "set": "cops", "group": "cops/aim_front", "layers": ["aim_front_arm_left"], "note": "HD2Cops 총격 정면: 총을 받친 왼팔 아래쪽과 손. 어깨와 총에 가린 곳까지. 총을 따라 머리와 몸이 조금 돌 때 쓴다. 제미나이가 두 번 거절함(2026-12-29), 그때까지 오른쪽 회전을 줄여 둔다"}
+  ]
 }
