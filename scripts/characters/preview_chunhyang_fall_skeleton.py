@@ -39,7 +39,7 @@ LEFT = [(0, 9, 415, 21, 362), (0.07, 24, 412, 52, 358), (0.13, 40, 405, 96, 350)
 RIGHT = [(0, 9, 415, 21, 362), (0.07, 28, 408, 80, 352), (0.13, 44, 398, 138, 348), (0.24, 50, 392, 156, 348), (0.34, 40, 385, 104, 335), (0.45, 20, 378, 14, 330),
          (0.58, 12, 372, -16, 338), (1.0, 12, 372, -16, 338), (1.17, 26, 300, -74, 300), (1.36, 46, 225, -142, 440), (1.95, 46, 225, -142, 440), (2.13, 26, 300, -74, 300),
          (2.32, 12, 372, -16, 338), (2.72, 12, 372, -14, 338), (3.04, 12, 395, -8, 345), (3.22, 8, 408, -9, 345), (3.45, 8, 412, -4, 350), (END, 9, 415, 21, 362)]
-PALM = np.array([415, 2316])      # the planted hand
+PALM = np.array([392, 2240])      # the planted hand
 
 
 def track(table):
@@ -60,7 +60,9 @@ def elbow(shoulder, hand, upper, lower, side):
     """Where the elbow is, on the outer side. The hand stays within reach."""
     way = hand - shoulder
     far = np.hypot(*way)
-    reach = np.clip(far, abs(upper - lower) + 1, upper + lower - 1)
+    full = upper + lower
+    soft = 0.96 * full      # near its full length the arm straightens slowly, or the elbow would snap
+    reach = far if far < soft else full - (full - soft) * np.exp((soft - far) / (full - soft))
     hand = shoulder + way / far * reach
     along = (upper ** 2 - lower ** 2 + reach ** 2) / (2 * reach)
     out = np.sqrt(max(0, upper ** 2 - along ** 2))
@@ -87,7 +89,7 @@ def pose(t):
         bend = shoulder + way(up) * upper
         hand = bend + way(low) * lower
         if name == 'left':      # planted: the palm stays on its place on the floor
-            u = np.clip(min((t - 0.2) / 0.13, (2.86 - t) / 0.14), 0, 1)
+            u = np.clip(min((t - 0.17) / 0.17, (2.88 - t) / 0.16), 0, 1)
             u = u * u * (3 - 2 * u)
             planted = elbow(shoulder, PALM, 415, 372, 1)
             bend, hand = bend * (1 - u) + planted[0] * u, hand * (1 - u) + planted[1] * u
