@@ -26,13 +26,13 @@ T1, T2 = 0.18, 2.40
 CUTS = 6
 
 TURN = {
-    't1_1': {'left': 1.5, 'right': -1.0},
-    't1_2': {'left': 3.5, 'right': -2.0},
-    't1_3': {'left': 5.5, 'right': -3.0},
-    't1_4': {'left': 7.5, 'right': -4.0},
-    't1_5': {'left': 9.0, 'right': -5.0},
-    't1_6': {'left': 10.0, 'right': -5.5},
-    't2':   {'left': 10.0, 'right': -5.5},
+    't1_1': {'left': -2.0, 'right': -1.0},
+    't1_2': {'left': -4.5, 'right': -2.0},
+    't1_3': {'left': -7.0, 'right': -3.0},
+    't1_4': {'left': -9.5, 'right': -4.0},
+    't1_5': {'left': -12.0, 'right': -5.0},
+    't1_6': {'left': -14.0, 'right': -5.5},
+    't2':   {'left': -14.0, 'right': -5.5},
 }
 
 FORE_BONES = {
@@ -151,7 +151,7 @@ def load_gathered_legs():
 
 def upper_arm(side, deg):
     arm = idle_img(f'arm_{side}')
-    cut = np.clip((815 - np.arange(H, dtype=np.float32)) / 24.0, 0.0, 1.0)[:, None]
+    cut = np.clip((790 - np.arange(H, dtype=np.float32)) / 24.0, 0.0, 1.0)[:, None]
     return turn_rgba(masked(arm, cut), SHOULDER[side], deg)
 
 
