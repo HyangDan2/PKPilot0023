@@ -14,7 +14,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = Path('/Users/jhshim/.gemini/antigravity/brain/27b9d3d4-0fe8-4338-aa7f-67652831e540')
+OUT_DIR = Path(__file__).resolve().parents[2] / 'work' / 'chunhyang'
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 W, H = 1664, 2496
 
 # Chunhyang Idle (T0) exact skeleton coordinates from assets/characters/chunhyang/idle/manifest.json
