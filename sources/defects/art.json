@@ -5,8 +5,7 @@
     1024,
     1024
   ],
-  "art": [],
-  "pending": [
+  "art": [
     {
       "file": "gemini-defects/null.png",
       "use": "part",
@@ -38,7 +37,9 @@
         "lost404"
       ],
       "note": "HD2Cops 불량: 길 잃은 표지판 로봇. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
-    },
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-defects/race.png",
       "use": "part",
