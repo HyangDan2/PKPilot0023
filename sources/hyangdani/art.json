@@ -1221,15 +1221,14 @@
         "load_arm_mag"
       ],
       "note": "HD2Cops 탄창 교체: 탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-cops/key_left40.png",
       "use": "reference",
       "set": "cops",
       "layers": [],
-      "note": "HD2Cops 총격 왼쪽 40도, PC 가로 화면 전용. 전신을 한 번에 다시 그림. 자세는 ref_left40(PO 확정), 선과 다리는 key_left20에 맞춤. 조립할 때 다른 조준 그림과 함께 part로 바꾼다"
+      "note": "HD2Cops 총격 왼쪽 40도, PC 가로 화면 전용. 전신을 한 번에 다시 그림. 자세는 ref_left40(PO 확정), 선과 다리는 key_left20에 맞춤. 조립할 때 다른 조준 그림과 함께 part로 바꾼다. 두 번째 그림을 채택(첫 그림은 다리가 굵고 윤곽선이 붉었음). PC 가로 화면의 왼쪽 40도에만 쓴다"
     }
-  ]
+  ],
+  "pending": []
 }
