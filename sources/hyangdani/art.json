@@ -1211,9 +1211,7 @@
         "load_arm_open"
       ],
       "note": "HD2Cops 탄창 교체: 빈손으로 뻗는 왼팔과 손"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-cops/load/load_arm_mag.png",
       "use": "part",
@@ -1224,5 +1222,6 @@
       ],
       "note": "HD2Cops 탄창 교체: 탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
     }
-  ]
+  ],
+  "pending": []
 }
