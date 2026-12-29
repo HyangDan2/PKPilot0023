@@ -1242,9 +1242,65 @@
       ],
       "note": "HD2Cops 총격 정면: 뒤에서 본 소총만. 어깨와 두 손에 가린 곳까지. 몸과 분리해 좌우 조준에 쓴다"
     },
-    {"file": "gemini-cops/aim_front/aim_front_head.png", "use": "part", "set": "cops", "group": "cops/aim_front", "layers": ["aim_front_head"], "note": "HD2Cops 총격 정면: 머리와 목 전체, 목 띠에 가린 곳까지. 총을 따라 조금 돈다. 받음 2026-12-29"},
-    {"file": "gemini-cops/aim_front/aim_front_arm_left.png", "use": "part", "set": "cops", "group": "cops/aim_front", "layers": ["aim_front_arm_left"], "note": "HD2Cops 총격 정면: 총을 받친 왼팔 아래쪽, 팔꿈치까지. 그림에 같이 있는 총과 손가락은 위치 맞춤용이고 쓰지 않는다. 받음 2026-12-29(세 번째 의뢰)"},
-    {"file": "gemini-cops/aim_front/aim_front_arm_right.png", "use": "reference", "set": "cops", "layers": [], "note": "HD2Cops 총격 정면: 오른팔 전체. 받음 2026-12-29. 주먹이 손잡이를 쥔 모양이 아니라 엔진에 쓰지 않는다. 원본 손을 몸에 붙여 쓴다"}
+    {
+      "file": "gemini-cops/aim_front/aim_front_head.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_head"
+      ],
+      "note": "HD2Cops 총격 정면: 머리와 목 전체, 목 띠에 가린 곳까지. 총을 따라 조금 돈다. 받음 2026-12-29"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_arm_left.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_arm_left"
+      ],
+      "note": "HD2Cops 총격 정면: 총을 받친 왼팔 아래쪽, 팔꿈치까지. 그림에 같이 있는 총과 손가락은 위치 맞춤용이고 쓰지 않는다. 받음 2026-12-29(세 번째 의뢰)"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_arm_right.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 정면: 오른팔 전체. 받음 2026-12-29. 주먹이 손잡이를 쥔 모양이 아니라 엔진에 쓰지 않는다. 원본 손을 몸에 붙여 쓴다"
+    },
+    {
+      "file": "gemini-cops/load/load_head_down.png",
+      "use": "part",
+      "layers": [
+        "load_head_down"
+      ],
+      "region": {
+        "load_head_down": [
+          848,
+          978,
+          643,
+          307
+        ]
+      },
+      "note": "HD2Cops 재장전: 아래 탄창을 보는 눈. 머리 전체로 받아 자리를 맞추고 눈만 쓴다"
+    },
+    {
+      "file": "gemini-cops/load/load_head_up.png",
+      "use": "part",
+      "layers": [
+        "load_head_up"
+      ],
+      "region": {
+        "load_head_up": [
+          848,
+          978,
+          643,
+          307
+        ]
+      },
+      "note": "HD2Cops 재장전: 오른쪽 위 새 탄창을 보는 눈. 머리 전체로 받아 자리를 맞추고 눈만 쓴다"
+    }
   ],
   "pending": []
 }

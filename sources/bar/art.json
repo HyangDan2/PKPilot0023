@@ -65,6 +65,14 @@
         "cops_front_broken"
       ],
       "note": "HD2Cops: 가드 체력이 0일 때 무너진 바 카운터. cops_front와 같은 크기와 자리. 부서져 빈 곳은 초록"
+    },
+    {
+      "file": "gemini-bar/cops_front_cracked.png",
+      "use": "part",
+      "layers": [
+        "cops_front_cracked"
+      ],
+      "note": "HD2Cops: 가드 체력이 줄 때 카운터 위에 얹는 손상. cops_front와 달라진 부분만 3단계로 나눠 쓴다"
     }
   ],
   "pending": [
