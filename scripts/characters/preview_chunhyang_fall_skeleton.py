@@ -1,360 +1,214 @@
 #!/usr/bin/env python3
-"""Render Chunhyang v2 'fall' (꽈당) skeleton preview sheet & MP4 (1x + slow-mo T1 slip/plop & T1R rise).
+"""Chunhyang's fall as a mannequin, before any artwork: work/fall/skeleton.mp4 and skeleton_sheet.png.
 
-Full dynamic upper-body motion during the fall:
-  1. Startled (0.00-0.14s): torso jolts back (-8 deg), head whips up, arms fling out/up in surprise.
-  2. Slip & Off-balance (0.14-0.36s): foot slips, torso pitches sharply (-14 -> +18 deg) with horizontal sway,
-     arms flail outward for balance then pull inward, knees buckle into crouch, skirt flares up slightly.
-  3. Plop / Impact (0.36-0.56s): hips hit floor with damped bounce, torso folds forward (+21 -> +6 deg) on impact,
-     head lags with inertia, left hand catches near floor/knee, right hand lands on lap, skirt drapes over thighs.
-  4. Seated T2 (0.56-2.96s): tearful sob -> right arm lifts smoothly to wipe tears 3x -> lowers to lap -> shy smile.
-  5. Rise T1R (2.96-3.76s): deep forward bow (+20 deg) to shift weight over feet -> rise through crouch with
-     side-to-side sway -> straighten torso (-3 -> 0 deg) & open hands back to idle.
+usage: preview_chunhyang_fall_skeleton.py [name]
+Seen from the front, a turn of the picture is a lean to the side, never a bow. So she sinks onto one hip beside her planted
+hand, and the leans stay small. Every channel runs through its keys without stopping at them.
 """
-import math
+import subprocess
+import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
+from scipy.interpolate import PchipInterpolator
+from scipy.spatial import ConvexHull
 
-W, H = 1664, 2496
-FLOOR = 2430
-SEAT = 985.0
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'work/fall'
+W, H, FLOOR = 1664, 2496, 2430
+T1, UP, STOOD, END = 0.42, 2.72, 3.22, 3.84
+PHASES = [(0, 'T1  발이 미끄러짐'), (0.13, 'T1  엉덩이부터 내려앉음'), (0.34, 'T1  왼손으로 바닥 짚고 착지'), (0.62, 'T2  부끄러워 고개 숙임'),
+          (1.0, 'T2  눈물 닦기'), (1.95, 'T2  치마 위에 손, 미소'), (2.5, "T1'  손으로 밀며 무릎 쪽으로"), (2.86, "T1'  일어서기"), (3.22, '치마 매만지고 Idle')]
 
-START = 0.14
-SLIP = 0.34
-T1 = 0.56           # full slip + plop impact settle
-T2 = 2.40           # seated cry -> wipe -> smile -> bow
-UP = T1 + T2        # 2.96
-RISE = 0.40
-STAND = 0.18
-OPEN = 0.22
-STOOD = UP + RISE   # 3.36
-END = round(STOOD + STAND + OPEN, 3)  # 3.76s
-
-CRY = T1 + 0.24
-RAISE = (T1 + 0.56, T1 + 0.90)
-LOWER = (T1 + 1.50, T1 + 1.84)
-SMILE = T1 + 1.78
-BOW, HELD = 0.18, 0.12
-
-# Standing torso-local coordinates
-SHOULDER = {'left': np.array([655.0, 520.0]), 'right': np.array([1010.0, 525.0])}
-HIP = np.array([835.0, 1180.0])
-WAIST = np.array([835.0, 935.0])
-NECK = np.array([835.0, 425.0])
-HEAD_CENTER = np.array([835.0, 255.0])
-
-# Forearm bones (elbow, palm) in torso-local space
-BONE = {
-    'idle_l':  (np.array([565.0, 920.0]),  np.array([430.0, 1270.0])),
-    'idle_r':  (np.array([1100.0, 920.0]), np.array([1240.0, 1265.0])),
-    'flail_l': (np.array([475.0, 740.0]),  np.array([290.0, 560.0])),   # startled/slip arm flung out!
-    'flail_r': (np.array([1195.0, 725.0]), np.array([1385.0, 525.0])),  # startled/slip arm flung out!
-    'brace_l': (np.array([540.0, 860.0]),  np.array([505.0, 1165.0])),  # reaching down to catch fall
-    'brace_r': (np.array([1095.0, 855.0]), np.array([1050.0, 1130.0])),
-    'lap_l':   (np.array([610.0, 880.0]),  np.array([785.0, 1125.0])),  # seated hand on lap/skirt
-    'lap_r':   (np.array([1055.0, 880.0]), np.array([920.0, 1120.0])),  # seated hand on lap/skirt
-    'wipe':    (np.array([1115.0, 645.0]), np.array([920.0, 320.0])),   # wiping tear
-}
-
-OUT_DIR = Path('/Users/jhshim/.gemini/antigravity/brain/27b9d3d4-0fe8-4338-aa7f-67652831e540')
+# time: hip x, hip y, lean of the body, turn of the head on it, neck drop (spine gives way)
+BODY = [(0, 835, 1180, 0, 0, 0), (0.07, 842, 1170, 3, -3, -6), (0.13, 856, 1245, 6, -8, 0), (0.24, 846, 1700, 7, -8, 4), (0.34, 808, 2150, 1, 2, 10),
+        (0.41, 790, 2185, -4, 9, 34), (0.52, 795, 2158, -3.5, 7, 12), (0.64, 795, 2168, -2.5, 7, 16), (1.0, 795, 2166, -2.5, 8, 18), (1.35, 797, 2166, -1, 5, 12),
+        (1.95, 797, 2166, -1, 6, 12), (2.2, 795, 2166, -3, 9, 8), (2.5, 795, 2166, -3, 8, 8), (2.72, 838, 2150, 6, -1, 22), (2.86, 872, 1900, 8, -5, 16),
+        (3.04, 868, 1440, 4, -5, 4), (3.22, 828, 1168, -2, 2, -4), (3.4, 838, 1184, 0.6, 4, 4), (3.6, 835, 1180, 0, 2, 0), (END, 835, 1180, 0, 0, 0)]
+# time: knee and ankle of the leg on the left of the picture, then of the right one. The left foot slips away to the left, the other follows
+LEGS = [(0, 693, 1625, 634, 2180, 950, 1625, 998, 2180), (0.07, 690, 1640, 560, 2184, 955, 1622, 996, 2180), (0.13, 735, 1715, 470, 2205, 1010, 1660, 985, 2184),
+        (0.24, 925, 2080, 505, 2275, 1200, 2020, 830, 2235), (0.34, 1040, 2330, 565, 2310, 1262, 2272, 600, 2262), (0.41, 1061, 2356, 578, 2312, 1276, 2296, 556, 2252),
+        (2.5, 1061, 2354, 578, 2310, 1273, 2294, 548, 2249), (2.72, 1075, 2345, 625, 2305, 1262, 2290, 660, 2270), (2.86, 1095, 2215, 690, 2272, 1200, 2190, 830, 2265),
+        (3.04, 965, 1810, 680, 2200, 1085, 1815, 940, 2200), (3.22, 700, 1622, 638, 2180, 965, 1626, 995, 2180), (END, 693, 1625, 634, 2180, 950, 1625, 998, 2180)]
+# time: upper arm and forearm as degrees from hanging down, outwards, each with its length as seen (shorter when it points at us)
+LEFT = [(0, 9, 415, 21, 362), (0.07, 24, 412, 52, 358), (0.13, 40, 405, 96, 350), (0.2, 40, 408, 70, 358), (0.33, 22, 415, 12, 372), (2.72, 22, 415, 12, 372),
+        (2.86, 26, 415, 4, 362), (3.04, 14, 412, -6, 355), (3.22, 8, 408, -9, 345), (3.45, 8, 412, -4, 350), (END, 9, 415, 21, 362)]
+RIGHT = [(0, 9, 415, 21, 362), (0.07, 28, 408, 80, 352), (0.13, 44, 398, 138, 348), (0.24, 50, 392, 156, 348), (0.34, 40, 385, 104, 335), (0.45, 20, 378, 14, 330),
+         (0.58, 12, 372, -16, 338), (1.0, 12, 372, -16, 338), (1.17, 26, 300, -74, 300), (1.36, 46, 225, -142, 440), (1.95, 46, 225, -142, 440), (2.13, 26, 300, -74, 300),
+         (2.32, 12, 372, -16, 338), (2.72, 12, 372, -14, 338), (3.04, 12, 395, -8, 345), (3.22, 8, 408, -9, 345), (3.45, 8, 412, -4, 350), (END, 9, 415, 21, 362)]
+PALM = np.array([415, 2316])      # the planted hand
 
 
-def smooth(u):
-    u = float(np.clip(u, 0.0, 1.0))
-    return u * u * (3.0 - 2.0 * u)
+def track(table):
+    table = np.array(table, float)
+    return PchipInterpolator(table[:, 0], table[:, 1:])
 
 
-def interp_keys(t, pts):
-    if t <= pts[0][0]:
-        return pts[0][1]
-    for (t0, v0), (t1, v1) in zip(pts, pts[1:]):
-        if t0 <= t <= t1:
-            return v0 + (v1 - v0) * smooth((t - t0) / max(1e-6, t1 - t0))
-    return pts[-1][1]
+body, legs, left, right = map(track, (BODY, LEGS, LEFT, RIGHT))
 
 
-def drop(t):
-    if t < START:
-        # Startled upward hop
-        return -24.0 * math.sin(math.pi * min(1.0, t / START))
-    if t < SLIP:
-        # Knee buckle / slip downward
-        u = (t - START) / (SLIP - START)
-        return 360.0 * (u ** 1.4)
-    if t < T1:
-        # Fast plop onto floor with impact overshoot
-        u = (t - SLIP) / (T1 - SLIP)
-        if u < 0.65:
-            return 360.0 + (SEAT + 32.0 - 360.0) * smooth(u / 0.65)
-        return SEAT + 32.0 * math.cos(math.pi * (u - 0.65) / 0.35 * 1.0) * (1.0 - (u - 0.65) / 0.35 * 0.6)
-    if t < UP:
-        late = t - T1
-        settle = 16.0 * math.exp(-8.0 * late) * math.sin(2.0 * math.pi * late / 0.28)
-        sob = 7.0 * math.sin(2.0 * math.pi * (t - CRY) / 0.36) * smooth((t - CRY) / 0.10) * smooth((RAISE[0] + 0.12 - t) / 0.15)
-        sink = 14.0 * smooth((t - (UP - HELD - BOW)) / BOW)
-        return SEAT + settle + sob + sink
-    if t < STOOD:
-        u = (t - UP) / RISE
-        return SEAT * (1.0 - smooth(u)) - 14.0 * math.sin(math.pi * u)
-    return -14.0 * (1.0 - smooth((t - STOOD) / 0.16))
+def turned(point, centre, degrees):
+    a = np.radians(degrees)
+    x, y = np.subtract(point, centre)
+    return np.array([centre[0] + x * np.cos(a) - y * np.sin(a), centre[1] + x * np.sin(a) + y * np.cos(a)])
 
 
-def torso_rotate(t):
-    """Dynamic upper-body pitch/tilt (degrees): jolt back -> slip whip -> forward plop -> sob -> deep rise bow -> stand."""
-    pts = [
-        (0.00,   0.0),
-        (0.07,  -8.5),   # startled jolt back!
-        (START, -13.0),  # feet slipping forward -> torso tips back
-        (0.24,  -6.0),   # mid-air balance struggle
-        (SLIP,  +14.0),  # folding forward as knees buckle
-        (0.46,  +22.0),  # PLOP impact fold forward!
-        (T1,    +7.0),   # rebound upright-ish
-        (CRY,   +6.0),   # seated tearful slump
-        (RAISE[0], +7.5),
-        (RAISE[1], +4.0),  # leans slightly toward wiping hand
-        (LOWER[0], +4.5),
-        (SMILE, +3.0),   # shy smile posture
-        (UP - HELD - BOW, +3.0),
-        (UP - HELD, +21.0),  # deep forward bow to stand up!
-        (UP,    +20.0),
-        (UP + 0.20, +16.0),  # rising while leaning over knees
-        (STOOD, -3.5),   # overshoot straighten
-        (STOOD + STAND, +1.0),
-        (END,    0.0),
-    ]
-    return interp_keys(t, pts)
+def elbow(shoulder, hand, upper, lower, side):
+    """Where the elbow is, on the outer side. The hand stays within reach."""
+    way = hand - shoulder
+    far = np.hypot(*way)
+    reach = np.clip(far, abs(upper - lower) + 1, upper + lower - 1)
+    hand = shoulder + way / far * reach
+    along = (upper ** 2 - lower ** 2 + reach ** 2) / (2 * reach)
+    out = np.sqrt(max(0, upper ** 2 - along ** 2))
+    unit = way / far
+    return shoulder + unit * along + side * out * np.array([-unit[1], unit[0]]), hand
 
 
-def torso_x(t):
-    """Horizontal shift during slip/off-balance and rise sway."""
-    pts = [
-        (0.00,   0.0),
-        (0.08, -22.0),   # startled recoil left
-        (START, -34.0),  # off-balance left
-        (0.28, +38.0),   # whips right as legs fold right
-        (0.46, +18.0),   # plop settle
-        (T1,     0.0),
-        (UP - HELD - BOW, 0.0),
-        (UP,   +28.0),   # shift weight onto knees
-        (UP + 0.18, +36.0),
-        (STOOD, -22.0),  # sway left as standing up
-        (STOOD + STAND, +10.0),
-        (END,    0.0),
-    ]
-    return interp_keys(t, pts)
+def pose(t):
+    x, y, lean, nod, sink = body(t)
+    hip = np.array([x, y])
+    place = lambda p, down=0: turned(np.array(p, float) + hip - (835, 1180) + (0, down), hip, lean)
+    out = {'hip': hip, 'lean': lean, 'waist': place((835, 930)), 'chest': place((835, 640), sink * .6), 'neck': place((835, 425), sink)}
+    out['head'] = turned(place((835, 245), sink), out['neck'], nod)
+    out['tilt'] = lean + nod
+    k = legs(t).reshape(4, 2)
+    out['hips'] = [turned(hip + (-85, 20), hip, lean), turned(hip + (85, 20), hip, lean)]
+    out['knees'], out['ankles'] = k[[0, 2]], k[[1, 3]]
+    for name, at, start, side in (('left', left, (655, 535), -1), ('right', right, (1012, 535), 1)):
+        up, upper, low, lower = at(t)
+        if name == 'right' and 1.36 < t < 1.95:      # two small wipes
+            low += 5 * np.sin(2 * np.pi * (t - 1.36) / 0.295) * np.sin(np.pi * (t - 1.36) / 0.59)
+        shoulder = place(start, sink)
+        way = lambda deg: np.array([side * np.sin(np.radians(deg + side * -lean)), np.cos(np.radians(deg + side * -lean))])
+        bend = shoulder + way(up) * upper
+        hand = bend + way(low) * lower
+        if name == 'left':      # planted: the palm stays on its place on the floor
+            u = np.clip(min((t - 0.2) / 0.13, (2.86 - t) / 0.14), 0, 1)
+            u = u * u * (3 - 2 * u)
+            planted = elbow(shoulder, PALM, 415, 372, 1)
+            bend, hand = bend * (1 - u) + planted[0] * u, hand * (1 - u) + planted[1] * u
+        out[name] = (shoulder, bend, hand)
+    return out
 
 
-def head_extra_rotate(t):
-    """Secondary head inertia lagging behind torso tilt + expressive nods."""
-    pts = [
-        (0.00,   0.0),
-        (0.09, -10.0),   # startled head jerk up
-        (0.22, -12.0),   # eyes wide looking down as slipping
-        (0.40, +14.0),   # head whips forward on impact
-        (0.52, +16.0),
-        (T1 + 0.10, +4.0),
-        (CRY,   +8.0),   # sad head droop
-        (RAISE[1], -4.0),
-        (LOWER[0], +2.0),
-        (SMILE, +10.0),  # cute shy head tilt
-        (UP - HELD, +5.0),
-        (UP + 0.22, -8.0),  # looks up while torso bows to rise
-        (STOOD, +4.0),
-        (END,    0.0),
-    ]
-    return interp_keys(t, pts)
+SKIN, SHADE, WHITE, BLACK, SOCK, SOCK2, HAIR = '#f6d3c2', '#e6b7a5', '#f3f1f6', '#23232b', '#6d5450', '#584340', '#2c2130'
 
 
-def interp_bone(a, b, u):
-    e0, p0 = BONE[a]
-    e1, p1 = BONE[b]
-    s = smooth(u)
-    return e0 + (e1 - e0) * s, p0 + (p1 - p0) * s
+def limb(d, a, b, ra, rb, colour, edge='#15151b'):
+    for grow, fill in ((7, edge), (0, colour)):
+        n = np.subtract(b, a)
+        n = np.array([-n[1], n[0]]) / (np.hypot(*n) + 1e-6)
+        d.polygon([tuple(p) for p in (a + n * (ra + grow), b + n * (rb + grow), b - n * (rb + grow), a - n * (ra + grow))], fill=fill)
+        for c, r in ((a, ra + grow), (b, rb + grow)):
+            d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=fill)
 
 
-def arm_pose(side, t):
-    if side == 'left':
-        if t < 0.10:
-            return interp_bone('idle_l', 'flail_l', t / 0.10)
-        if t < 0.28:
-            return BONE['flail_l']
-        if t < 0.44:
-            return interp_bone('flail_l', 'brace_l', (t - 0.28) / 0.16)
-        if t < T1 + 0.10:
-            return interp_bone('brace_l', 'lap_l', (t - 0.44) / (T1 + 0.10 - 0.44))
-        if t < STOOD + STAND:
-            return BONE['lap_l']
-        return interp_bone('lap_l', 'idle_l', (t - (STOOD + STAND)) / OPEN)
-    else:
-        if t < 0.10:
-            return interp_bone('idle_r', 'flail_r', t / 0.10)
-        if t < 0.28:
-            return BONE['flail_r']
-        if t < 0.44:
-            return interp_bone('flail_r', 'brace_r', (t - 0.28) / 0.16)
-        if t < T1 + 0.10:
-            return interp_bone('brace_r', 'lap_r', (t - 0.44) / (T1 + 0.10 - 0.44))
-        if t < RAISE[0]:
-            return BONE['lap_r']
-        if t < RAISE[1]:
-            return interp_bone('lap_r', 'wipe', (t - RAISE[0]) / (RAISE[1] - RAISE[0]))
-        if t < LOWER[0]:
-            e, p = BONE['wipe']
-            w = (t - RAISE[1]) / (LOWER[0] - RAISE[1])
-            ang = math.radians(8.0 * math.sin(3.0 * 2.0 * math.pi * w) * math.sin(math.pi * w))
-            v = p - e
-            c, s = math.cos(ang), math.sin(ang)
-            return e, e + np.array([v[0] * c - v[1] * s, v[0] * s + v[1] * c])
-        if t < LOWER[1]:
-            return interp_bone('wipe', 'lap_r', (t - LOWER[0]) / (LOWER[1] - LOWER[0]))
-        if t < STOOD + STAND:
-            return BONE['lap_r']
-        return interp_bone('lap_r', 'idle_r', (t - (STOOD + STAND)) / OPEN)
+def hull(d, circles, colour, edge='#15151b'):
+    a = np.linspace(0, 2 * np.pi, 40)
+    for grow, fill in ((7, edge), (0, colour)):
+        p = np.concatenate([np.stack([c[0] + (r + grow) * np.cos(a), c[1] + (r + grow) * np.sin(a)], 1) for c, r in circles])
+        d.polygon([tuple(q) for q in p[ConvexHull(p).vertices]], fill=fill)
 
 
-def state_label(t):
-    if t < START:
-        return '1. Startled (-13 deg, arms flail)'
-    if t < SLIP:
-        return '2. Slip / Off-balance (crouch)'
-    if t < T1:
-        return '3. PLOP Impact (+22 deg fold!)'
-    if t < RAISE[0]:
-        return '4. Seated Cry (hands on lap)'
-    if t < LOWER[1]:
-        return '5. Cry + Wipe Tear'
-    if t < UP - HELD - BOW:
-        return '6. Shy Smile (hands on lap)'
-    if t < UP:
-        return '7. Deep Bow (+21 deg)'
-    if t < STOOD:
-        return '8. Rise (crouch + sway)'
-    return '9. Open -> Idle'
+def picture(t, k=0.5):
+    im = Image.new('RGB', (W, H + 40), '#eceaf2')
+    d = ImageDraw.Draw(im)
+    p, lag = pose(t), pose(max(0, t - 0.07))
+    d.rectangle([0, FLOOR - 40, W, H + 40], fill='#d8d4e2')
+    low = (p['hip'][1] - 1180) / 985
+    wide = 330 + 170 * np.clip(low, 0, 1)
+    d.ellipse([p['hip'][0] + 60 * low - wide, FLOOR - 40, p['hip'][0] + 60 * low + wide, FLOOR + 40], fill='#bab4c9')
+    tips = lag['head'] + (-190 - 6 * (p['head'][0] - lag['head'][0]) * .2, 760)
+    tips[1] = min(tips[1] - .12 * (p['head'][1] - lag['head'][1]), FLOOR - 60)
+    hull(d, [(p['head'], 150), (tips, 95)], HAIR)      # long hair comes after the head
+
+    def leg(i, colour):
+        hip, knee, ankle = p['hips'][i], p['knees'][i], p['ankles'][i]
+        n = ankle - knee
+        n = n / np.hypot(*n)
+        toe = ankle + np.array([20 if i else 45, 190]) * (1 - np.clip(low * 1.3, 0, 1)) + n * 190 * np.clip(low * 1.3, 0, 1)
+        toe[1] = min(toe[1], FLOOR - 15)
+        limb(d, ankle, toe, 40, 26, BLACK)
+        limb(d, knee, ankle, 68, 38, colour)
+        limb(d, hip, hip + (knee - hip) * .55, 105, 92, SKIN)
+        limb(d, hip + (knee - hip) * .55, knee, 92, 72, colour)
+
+    leg(1, SOCK2)
+    leg(0, SOCK)
+    s, e, h = p['left']
+
+    def forearm():
+        limb(d, e, h, 40, 27, SKIN); limb(d, s, e, 50, 42, SKIN); limb(d, h, h + (h - e) / np.hypot(*(h - e)) * 60, 30, 18, SKIN)
+
+    front = 2.95 < t < 3.7      # the hand is on the skirt
+    if not front:
+        forearm()
+    hull(d, [(p['waist'] + (-110, 10), 22), (p['waist'] + (110, 10), 22), (p['hips'][0] + (-25, 0), 120), (p['hips'][1] + (25, 0), 120)]
+         + [(p['hips'][i] + (p['knees'][i] - p['hips'][i]) * .34, 112) for i in (0, 1)], BLACK)
+    hull(d, [(p['left'][0], 62), (p['right'][0], 62), (p['chest'], 160), (p['waist'] + (-85, 0), 40), (p['waist'] + (85, 0), 40)], WHITE)
+    if front:
+        forearm()
+    limb(d, s, s + (e - s) * .45, 66, 70, WHITE)
+    limb(d, p['neck'] + (0, 40), p['neck'] + (p['head'] - p['neck']) * .4, 48, 46, SKIN)
+    limb(d, p['neck'] + (-38, 0), p['neck'] + (38, 0), 12, 12, BLACK)
+    hull(d, [(p['head'], 142), (p['head'] + (0, 0), 142)], HAIR)
+    at = lambda x, y: turned(p['head'] + (x, y), p['head'], p['tilt'])
+    hull(d, [(at(18, 18), 100), (at(26, 74), 62)], SKIN)
+    hull(d, [(at(-70, -40), 60), (at(100, -40), 52)], HAIR)
+    shut = 1.2 < t < 1.98 or 2.12 < t < 2.5
+    for x in (-18, 66):
+        if shut:
+            d.line([tuple(at(x - 20, 40)), tuple(at(x, 48 if t < 2 else 32)), tuple(at(x + 20, 40))], fill='#5a1020', width=9)
+        else:
+            r = 19 if 0.05 < t < .55 else 14
+            c = at(x, 40)
+            d.ellipse([c[0] - r * .8, c[1] - r, c[0] + r * .8, c[1] + r], fill='#c0203a')
+    s, e, h = p['right']
+    limb(d, s, e, 50, 42, SKIN); limb(d, s, s + (e - s) * .45, 66, 70, WHITE); limb(d, e, h, 40, 27, SKIN)
+    limb(d, h, h + (h - e) / np.hypot(*(h - e)) * 60, 30, 18, SKIN)
+    return im.resize((int(W * k), int((H + 40) * k)), Image.LANCZOS)
 
 
-def draw_frame(t, scale=0.34):
-    cw, ch = int(W * scale), int(H * scale)
-    im = Image.new('RGB', (cw, ch), (18, 22, 32))
-    dr = ImageDraw.Draw(im)
-
-    def pt(p):
-        return (float(p[0] * scale), float(p[1] * scale))
-
-    # Floor & center reference guides
-    dr.line([(20, FLOOR * scale), (cw - 20, FLOOR * scale)], fill=(70, 85, 110), width=2)
-    dr.line([(835 * scale, 50 * scale), (835 * scale, FLOOR * scale)], fill=(35, 42, 58), width=1)
-
-    dy = drop(t)
-    dx = torso_x(t)
-    t_deg = torso_rotate(t)
-    h_deg = head_extra_rotate(t)
-    rot = math.radians(t_deg)
-    c, s = math.cos(rot), math.sin(rot)
-
-    def xf_torso(p):
-        v = p - HIP
-        rv = np.array([v[0] * c - v[1] * s, v[0] * s + v[1] * c])
-        return HIP + rv + np.array([dx, dy])
-
-    neck_w = xf_torso(NECK)
-    hrot = math.radians(t_deg + h_deg)
-    hc_cos, hc_sin = math.cos(hrot), math.sin(hrot)
-
-    def xf_head(p):
-        v = p - NECK
-        rv = np.array([v[0] * hc_cos - v[1] * hc_sin, v[0] * hc_sin + v[1] * hc_cos])
-        return neck_w + rv
-
-    # Skirt silhouette morph: standing -> flared up mid-drop -> seated wide drape over thighs
-    u_seat = smooth((dy - 260.0) / (SEAT - 260.0))
-    u_air = math.sin(math.pi * float(np.clip((dy - 40.0) / (SEAT - 80.0), 0.0, 1.0))) if t < T1 else 0.0
-    st_skirt = np.array([[695, 925], [995, 925], [1055, 1320], [645, 1320]], float)
-    air_skirt = np.array([[695, 925], [995, 925], [1135, 1245], [565, 1265]], float)
-    se_skirt = np.array([[695, 925], [995, 925], [1200, 1275], [555, 1345]], float)
-    sk = st_skirt * (1.0 - u_seat) + se_skirt * u_seat
-    sk = sk * (1.0 - 0.55 * u_air) + air_skirt * (0.55 * u_air)
-    # Skirt lags behind torso tilt when seated so it rests flat on thighs
-    sk_rot = math.radians(t_deg * (1.0 - 0.72 * u_seat))
-    sc, ss = math.cos(sk_rot), math.sin(sk_rot)
-    sk_pts = []
-    for p in sk:
-        v = p - HIP
-        rv = np.array([v[0] * sc - v[1] * ss, v[0] * ss + v[1] * sc])
-        sk_pts.append(pt(HIP + rv + np.array([dx, dy])))
-    dr.polygon(sk_pts, fill=(48, 54, 76), outline=(255, 175, 80))
-
-    # Legs skeleton
-    hip_w = xf_torso(HIP)
-    if dy < 160:
-        for sx in (-100, 100):
-            knee = np.array([835 + sx + dx * 0.3, 1780 + dy * 0.35])
-            ankle = np.array([835 + sx * 0.9, FLOOR])
-            dr.line([pt(hip_w + np.array([sx * 0.65, 0])), pt(knee), pt(ankle)], fill=(120, 210, 255), width=5)
-    elif dy < 660:
-        for sx in (-70, 70):
-            knee = np.array([965 + sx * 0.7 + dx * 0.3, 1810 + (dy - 160) * 0.55])
-            ankle = np.array([785 + sx * 0.8, FLOOR])
-            dr.line([pt(hip_w + np.array([sx * 0.55, 0])), pt(knee), pt(ankle)], fill=(120, 240, 190), width=5)
-    else:
-        for knee, ankle in (
-            (np.array([1030, 2385]), np.array([610, 2335])),
-            (np.array([1215, 2345]), np.array([760, 2285])),
-        ):
-            dr.line([pt(hip_w), pt(knee), pt(ankle)], fill=(255, 150, 210), width=5)
-
-    # Spine & shoulders & head
-    dr.line([pt(hip_w), pt(xf_torso(WAIST)), pt(neck_w)], fill=(245, 245, 255), width=6)
-    dr.line([pt(xf_torso(SHOULDER['left'])), pt(xf_torso(SHOULDER['right']))], fill=(245, 245, 255), width=5)
-    hc = xf_head(HEAD_CENTER)
-    r = 122 * scale
-    dr.ellipse([hc[0] * scale - r, hc[1] * scale - r, hc[0] * scale + r, hc[1] * scale + r], outline=(255, 225, 175), width=3)
-    # Gaze arrow on head so head tilt is unmistakable
-    nose = xf_head(HEAD_CENTER + np.array([45, 15]))
-    dr.line([pt(hc), pt(nose)], fill=(255, 210, 120), width=3)
-
-    # Arms
-    for side, col in (('left', (95, 230, 255)), ('right', (255, 125, 120))):
-        el, pa = arm_pose(side, t)
-        if side == 'right' and RAISE[0] <= t <= LOWER[1]:
-            col = (255, 220, 85)
-        elif t < T1:
-            col = (255, 175, 100) if side == 'right' else (110, 255, 210)
-        p_sh, p_el, p_pa = pt(xf_torso(SHOULDER[side])), pt(xf_torso(el)), pt(xf_torso(pa))
-        dr.line([p_sh, p_el, p_pa], fill=col, width=5)
-        for j in (p_sh, p_el, p_pa):
-            dr.ellipse([j[0] - 4, j[1] - 4, j[0] + 4, j[1] + 4], fill=(255, 255, 255))
-
-    dr.text((12, 10), f't={t:.2f}s | torso {t_deg:+.0f}deg', fill=(240, 245, 255))
-    dr.text((12, 28), state_label(t), fill=(180, 220, 255))
+def label(im, text, size=26):
+    font = ImageFont.truetype('/System/Library/Fonts/AppleSDGothicNeo.ttc', size)
+    ImageDraw.Draw(im).text((14, 10), text, fill='#2a2340', font=font)
     return im
 
 
-if __name__ == '__main__':
-    # 7-panel keyframe sheet showing EVERY phase of the fall!
-    samples = [0.10, 0.28, 0.46, 0.90, 1.50, 2.86, 3.16]
-    frames = [draw_frame(t, scale=0.22) for t in samples]
-    tw, th = frames[0].size
-    sheet = Image.new('RGB', (tw * len(frames) + 8 * (len(frames) + 1), th + 16), (10, 12, 18))
-    for i, fr in enumerate(frames):
-        sheet.paste(fr, (8 + i * (tw + 8), 8))
-    sheet_path = OUT_DIR / 'chunhyang_fall_skeleton_sheet.png'
-    sheet.save(sheet_path)
+def phase(t):
+    return [name for start, name in PHASES if start <= t + 1e-6][-1]
 
-    # MP4: 1x full + 0.25x slow-mo of T1 slip/plop + 0.35x slow-mo of T1R rise
-    ts = (
-        list(np.linspace(0, END, int(END * 30)))
-        + list(np.linspace(0, T1 + 0.25, 75))
-        + list(np.linspace(UP - 0.25, END, 65))
-    )
-    f0 = draw_frame(0.0, scale=0.30)
-    size = (f0.width // 16 * 16, f0.height // 16 * 16)
-    mp4_path = OUT_DIR / 'chunhyang_fall_skeleton.mp4'
-    writer = imageio_ffmpeg.write_frames(str(mp4_path), size, fps=30, codec='libx264', output_params=['-crf', '20', '-movflags', '+faststart'])
-    writer.send(None)
-    for t in ts:
-        writer.send(np.asarray(draw_frame(t, scale=0.30).resize(size, Image.LANCZOS)).tobytes())
-    writer.close()
-    print('Saved:', sheet_path, mp4_path)
+
+def frame(t):
+    im = picture(t, .4)
+    return im.crop((0, 0, im.width // 2 * 2, im.height // 2 * 2))
+
+
+if __name__ == '__main__':
+    OUT.mkdir(parents=True, exist_ok=True)
+    name = (sys.argv + ['skeleton'])[1]
+    times = [0, .07, .13, .19, .24, .30, .34, .41, .62, 1.2, 1.6, 2.3, 2.72, 2.86, 2.95, 3.04, 3.22, 3.45]
+    tiles = [label(picture(t, .2), f'{t:.2f}초', 22) for t in times]
+    w, h = tiles[0].size
+    sheet = Image.new('RGB', (w * 6 + 25, h * 3 + 10), 'white')
+    for i, tile in enumerate(tiles):
+        sheet.paste(tile, (i % 6 * (w + 5), i // 6 * (h + 5)))
+    sheet.save(OUT / f'{name}_sheet.png')
+    plan = [(np.arange(0, END, 1 / 60), '1배속')] * 2 + [(np.arange(0, .7, 1 / 240), '넘어지기 4배 느리게'), (np.arange(2.45, END, 1 / 240), '일어서기 4배 느리게')]
+    size = (picture(0, .4).width // 2 * 2, picture(0, .4).height // 2 * 2)
+    ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % size, '-r', '60', '-i', '-', '-pix_fmt', 'yuv420p',
+                           '-crf', '20', '-movflags', '+faststart', str(OUT / f'{name}.mp4')], stdin=subprocess.PIPE)
+    want = sorted({round(float(t), 4) for span, _ in plan for t in span})
+    with Pool(6) as pool:
+        done = dict(zip(want, pool.map(frame, want, chunksize=8)))
+    for span, speed in plan:
+        for t in span:
+            key = round(float(t), 4)
+            ff.stdin.write(label(done[key].copy(), f'{speed}   {key:.2f}초   {phase(key)}', 21).tobytes())
+    ff.stdin.close()
+    ff.wait()
+    print(OUT / f'{name}.mp4', f'{END}초')
