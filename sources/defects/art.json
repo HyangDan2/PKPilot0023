@@ -37,9 +37,7 @@
         "lost404"
       ],
       "note": "HD2Cops 불량: 길 잃은 표지판 로봇. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-defects/race.png",
       "use": "part",
@@ -48,5 +46,6 @@
       ],
       "note": "HD2Cops 불량: sibling을 달고 다니는 적. 한 마리만 그리고 작은 sibling은 같은 그림을 줄여 쓴다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
     }
-  ]
+  ],
+  "pending": []
 }
