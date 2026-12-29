@@ -53,6 +53,14 @@
         "legacy_armor"
       ],
       "note": "HD2Cops 보스 레거시 코드, 장갑 상태. 덮개 4개가 모두 닫혀 있다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/legacy_open.png",
+      "use": "part",
+      "layers": [
+        "legacy_open"
+      ],
+      "note": "HD2Cops 보스 레거시 코드, 약점 노출 상태. 장갑 그림과 같은 자리에 겹치며 덮개 4곳만 잘라 엔진 파츠로 쓴다. 전신으로 받는 이유는 위치 맞추기"
     }
   ],
   "pending": []
