@@ -139,7 +139,25 @@
         "hair_front"
       ],
       "note": "Black Japanese hime-cut front bangs and horizontal side locks framing the face."
+    },
+    {
+      "file": "key_fall_v2.png",
+      "use": "reference",
+      "set": "key",
+      "layers": [],
+      "note": "꽈당 앉은 자세 기준. 팔찌가 왼손목에 잘못 그려져 있다 (파츠는 오른손목으로 받는다)"
     }
   ],
-  "pending": []
+  "pending": [
+    {
+      "file": "gemini-fall/sit/sit_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_skirt"
+      ],
+      "note": "앉은 치마와 허리 체인만. Muse에 key_fall_v2.png 전신을 보내 같은 크기와 위치로 받는다"
+    }
+  ]
 }
