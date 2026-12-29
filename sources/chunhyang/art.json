@@ -14,6 +14,25 @@
       "note": "PO approved 2026-12-27. Chunhyang reference key image (unmodified, 1664x2496). Single source of truth for all parts."
     },
     {
+      "file": "key_greet.png",
+      "use": "both",
+      "set": "action",
+      "layers": [
+        "t2_legs"
+      ],
+      "note": "Chunhyang greet key image (1664x2496): shy mouth-covering left hand, graceful waving right hand with silver bracelet, gathered legs/boots. Also provides unobstructed lower legs/boots for T2."
+    },
+    {
+      "file": "gemini-greet/t2_forearms.png",
+      "use": "part",
+      "set": "action",
+      "layers": [
+        "t2_fore_left",
+        "t2_fore_right"
+      ],
+      "note": "Isolated raised forearms and 5-finger hands (left mouth-covering, right waving with silver bracelet) from key_greet.png."
+    },
+    {
       "file": "gemini-idle/01_hair_back.png",
       "use": "part",
       "set": "idle",
