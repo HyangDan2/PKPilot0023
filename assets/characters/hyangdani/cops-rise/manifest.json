@@ -1,0 +1,343 @@
+{
+ "schemaVersion": 1,
+ "characterId": "hyangdani",
+ "capabilities": [
+  "breath",
+  "blink",
+  "hair",
+  "puppet"
+ ],
+ "stage": {
+  "w": 1664,
+  "h": 2496
+ },
+ "crownY": 330,
+ "pivots": {},
+ "eyeStates": {
+  "open": "images/cover_whole_shadow.png",
+  "half": "images/cover_whole_shadow.png",
+  "closed": "images/cover_whole_shadow.png"
+ },
+ "reference": "images/cover_whole_shadow.png",
+ "motion": "motion.json",
+ "layers": [
+  {
+   "name": "cover_whole_shadow",
+   "src": "images/cover_whole_shadow.png",
+   "rect": [
+    562,
+    2333,
+    833,
+    143
+   ],
+   "z": 0,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ],
+   "states": {
+    "open": "images/cover_whole_shadow.png",
+    "half": "images/cover_whole_shadow.png",
+    "closed": "images/cover_whole_shadow.png"
+   }
+  },
+  {
+   "name": "cover_whole",
+   "src": "images/cover_whole.png",
+   "rect": [
+    400,
+    998,
+    984,
+    1424
+   ],
+   "z": 1,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_1_shadow",
+   "src": "images/rise_1_shadow.png",
+   "rect": [
+    562,
+    2333,
+    832,
+    143
+   ],
+   "z": 2,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_1",
+   "src": "images/rise_1.png",
+   "rect": [
+    401,
+    1009,
+    1119,
+    1412
+   ],
+   "z": 3,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_2_shadow",
+   "src": "images/rise_2_shadow.png",
+   "rect": [
+    339,
+    2422,
+    308,
+    74
+   ],
+   "z": 4,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_2",
+   "src": "images/rise_2.png",
+   "rect": [
+    373,
+    542,
+    1146,
+    1934
+   ],
+   "z": 5,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_3_shadow",
+   "src": "images/rise_3_shadow.png",
+   "rect": [
+    651,
+    2414,
+    329,
+    77
+   ],
+   "z": 6,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "rise_3",
+   "src": "images/rise_3.png",
+   "rect": [
+    355,
+    280,
+    854,
+    2189
+   ],
+   "z": 7,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "aim_front_whole_shadow",
+   "src": "images/aim_front_whole_shadow.png",
+   "rect": [
+    434,
+    2216,
+    543,
+    274
+   ],
+   "z": 8,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  },
+  {
+   "name": "aim_front_whole",
+   "src": "images/aim_front_whole.png",
+   "rect": [
+    304,
+    202,
+    761,
+    2266
+   ],
+   "z": 9,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    850,
+    2330
+   ]
+  }
+ ],
+ "rig": {
+  "breath": {
+   "originY": 330,
+   "span": 670,
+   "anchor": [
+    632,
+    1000
+   ],
+   "centerX": 835,
+   "chestWidth": 0.004,
+   "chestLift": 2.6,
+   "headLift": 3.2,
+   "period": 3.6
+  },
+  "hair": {
+   "span": 900,
+   "amplitude": 0,
+   "phasePerPixel": 0.004
+  },
+  "blink": {
+   "start": 60,
+   "durations": [
+    0.06,
+    0.075,
+    0.055
+   ],
+   "doubleChance": 0,
+   "doubleInterval": [
+    0.15,
+    0.06
+   ],
+   "interval": [
+    60,
+    1
+   ],
+   "longChance": 0,
+   "longDelay": 0
+  },
+  "puppet": {
+   "joints": {}
+  }
+ },
+ "inspector": {
+  "w": 2400,
+  "h": 1600,
+  "scale": 0.5,
+  "center": [
+   1200,
+   800
+  ],
+  "slots": {
+   "cover_whole_shadow": [
+    1200,
+    800
+   ],
+   "cover_whole": [
+    1200,
+    800
+   ],
+   "rise_1_shadow": [
+    1200,
+    800
+   ],
+   "rise_1": [
+    1200,
+    800
+   ],
+   "rise_2_shadow": [
+    1200,
+    800
+   ],
+   "rise_2": [
+    1200,
+    800
+   ],
+   "rise_3_shadow": [
+    1200,
+    800
+   ],
+   "rise_3": [
+    1200,
+    800
+   ],
+   "aim_front_whole_shadow": [
+    1200,
+    800
+   ],
+   "aim_front_whole": [
+    1200,
+    800
+   ]
+  }
+ }
+}

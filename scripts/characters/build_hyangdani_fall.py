@@ -648,7 +648,7 @@ if __name__ == '__main__':
     tracks['head.rotate'] += keys(nod, UP, END, 0.1)[1:]
     motion = {
         'format': 'pkp-action/1', 'id': 'fall', 'characterId': 'hyangdani', 'label': '꽈당',
-        'description': '깜짝 놀라 폭 주저앉고, 울먹이며 눈물을 닦다가 웃으며 몸을 숙여 일어나기', 'duration': END,
+        'description': '깜짝 놀라 폭 주저앉고, 울먹이며 눈물을 닦다가 웃으며 몸을 숙여 일어나기', 'order': 10, 'duration': END,
         'states': {'T1': T1, 'T2': T2, 'T1R': round(RISE + STAND + OPEN, 3)}, 'floor': FLOOR,
         'keep': list(IDLE_LAYERS), 'windows': windows, 'parts': parts, 'skeleton': skeleton(),
         'tracks': {name: [[round(k[0], 4), *k[1:]] for k in track] for name, track in tracks.items()},

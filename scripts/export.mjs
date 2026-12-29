@@ -22,21 +22,21 @@ if (git('status', '--porcelain')) throw new Error('commit your changes first: th
 
 const index = JSON.parse(readFileSync('dist/assets/index.json', 'utf8'));
 const characters = index.characters.filter((item) => item.id === id);
-const drafts = characters[0]?.drafts ?? [];
+// Poses that character.json does not name are only for the studio.
+const only = (characters[0]?.poses ?? []).filter((pose) => pose.studio).map((pose) => pose.id);
+const shared = (item) => ({ ...item, poses: item.poses?.filter((pose) => !pose.studio) });
 if (!characters.length) throw new Error(`character ${id} is not in the build`);
 
-const withoutDrafts = (value) => Buffer.from(`${JSON.stringify({ ...value, drafts: undefined }, null, 2)}\n`);
 const files = new Map(ENGINE.map((name) => [`src/hyangdan/engine/${name}.ts`, readFileSync(`engine/${name}.ts`)]));
 const from = `dist/assets/characters/${id}`;
 for (const entry of readdirSync(from, { recursive: true, withFileTypes: true })) {
   // The reference picture is only for the inspector.
   if (!entry.isFile() || entry.name === 'reference.png') continue;
   const path = join(entry.parentPath, entry.name), inside = path.slice(from.length + 1);
-  // Drafts are only for the studio.
-  if (drafts.some((name) => inside.startsWith(`${name}/`))) continue;
-  files.set(`public/hyangdan/characters/${id}/${inside}`, inside === 'character.json' ? withoutDrafts(JSON.parse(readFileSync(path, 'utf8'))) : readFileSync(path));
+  if (only.some((name) => inside.startsWith(`${name}/`))) continue;
+  files.set(`public/hyangdan/characters/${id}/${inside}`, readFileSync(path));
 }
-files.set('public/hyangdan/index.json', Buffer.from(`${JSON.stringify({ ...index, characters: characters.map((item) => ({ ...item, drafts: undefined })), backgrounds: [], scenes: undefined }, null, 2)}\n`));
+files.set('public/hyangdan/index.json', Buffer.from(`${JSON.stringify({ ...index, characters: characters.map(shared), backgrounds: [], scenes: undefined }, null, 2)}\n`));
 
 // Only files a previous export wrote are removed.
 const record = join(target, RECORD);

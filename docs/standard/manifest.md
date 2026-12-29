@@ -23,10 +23,30 @@ assets/
 | 항목 | 뜻 |
 | --- | --- |
 | `id`, `label` | 폴더 이름과 화면 이름 |
-| `motions`, `defaultMotion` | 동작 폴더 목록과 처음 재생할 동작 |
+| `motions`, `defaultMotion` | 다른 사이트로 보낼 반복 동작과 처음 재생할 동작 |
+| `actions` | 다른 사이트로 보낼 동작(기본 동작에서 시작해 돌아온다) |
 | `background` | 기본 배경. 없으면 배경 없이 그린다 |
 | `views` | 배경이 없을 때 보일 영역 `[x, y, w, h]` |
 | `placements` | 배경 안의 위치 `{x, y, scale}`. 키는 `bar` 또는 `bar:full` |
+
+## 포즈 폴더
+
+빌드가 캐릭터 폴더 안을 읽어 포즈 목록을 만든다. `character.json`에 적지 않은 폴더도 스튜디오에 나온다. 적은 것만 `export`로 다른 사이트에 간다.
+
+| 폴더에 있는 것 | 종류 |
+| --- | --- |
+| `manifest.json` (+ `motion.json`) | 혼자 서는 포즈. 자기 그림만으로 그린다. 예: [`cops-cover`](../../assets/characters/hyangdani/cops-cover/) |
+| `motion.json`만 | 기본 동작에서 시작해 돌아오는 동작. 예: [`greet`](../../assets/characters/hyangdani/greet/) |
+
+목록에 보이는 모습은 그 폴더의 `motion.json`이 정한다.
+
+| 항목 | 뜻 |
+| --- | --- |
+| `label` | 화면 이름 |
+| `group` | 목록의 묶음 제목. 없으면 **기본** |
+| `order` | 0~999, 작을수록 앞. 없으면 맨 뒤. `character.json`에 적은 것이 언제나 먼저다 |
+
+견줄 원화가 따로 없는 포즈는 `reference`에 자기 레이어 그림을 적는다. 그러면 **원화 비교** 단추가 숨는다.
 
 ## background.json (`hd2-background/1`)
 

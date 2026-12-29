@@ -1,0 +1,322 @@
+{
+ "schemaVersion": 1,
+ "characterId": "hyangdani",
+ "capabilities": [
+  "breath",
+  "blink",
+  "hair",
+  "puppet"
+ ],
+ "stage": {
+  "w": 1664,
+  "h": 2496
+ },
+ "crownY": 1010,
+ "pivots": {},
+ "eyeStates": {
+  "open": "images/shadow.png",
+  "half": "images/shadow.png",
+  "closed": "images/shadow.png"
+ },
+ "reference": "images/shadow.png",
+ "motion": "motion.json",
+ "layers": [
+  {
+   "name": "shadow",
+   "src": "images/shadow.png",
+   "rect": [
+    562,
+    2333,
+    833,
+    143
+   ],
+   "z": 0,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    880,
+    1880
+   ],
+   "states": {
+    "open": "images/shadow.png",
+    "half": "images/shadow.png",
+    "closed": "images/shadow.png"
+   }
+  },
+  {
+   "name": "cover_leg",
+   "src": "images/cover_leg.png",
+   "rect": [
+    400,
+    1698,
+    850,
+    724
+   ],
+   "z": 1,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    880,
+    1880
+   ]
+  },
+  {
+   "name": "cover_torso",
+   "src": "images/cover_torso.png",
+   "rect": [
+    451,
+    1307,
+    569,
+    831
+   ],
+   "z": 2,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    880,
+    1880
+   ]
+  },
+  {
+   "name": "cover_skirt",
+   "src": "images/cover_skirt.png",
+   "rect": [
+    469,
+    1755,
+    597,
+    528
+   ],
+   "z": 3,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    880,
+    1880
+   ]
+  },
+  {
+   "name": "cover_mag",
+   "src": "images/cover_mag.png",
+   "rect": [
+    830,
+    1786,
+    133,
+    244
+   ],
+   "z": 4,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    888,
+    1905
+   ],
+   "parent": "cover_torso"
+  },
+  {
+   "name": "load_arm_mag",
+   "src": "images/load_arm_mag.png",
+   "rect": [
+    880,
+    1495,
+    234,
+    507
+   ],
+   "z": 5,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    930,
+    1535
+   ],
+   "parent": "cover_torso"
+  },
+  {
+   "name": "load_arm_open",
+   "src": "images/load_arm_open.png",
+   "rect": [
+    870,
+    1378,
+    580,
+    400
+   ],
+   "z": 6,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    930,
+    1535
+   ],
+   "parent": "cover_torso"
+  },
+  {
+   "name": "cover_rifle",
+   "src": "images/cover_rifle.png",
+   "rect": [
+    406,
+    1307,
+    978,
+    801
+   ],
+   "z": 7,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    880,
+    1880
+   ],
+   "parent": "cover_torso"
+  },
+  {
+   "name": "cover_head",
+   "src": "images/cover_head.png",
+   "rect": [
+    566,
+    998,
+    552,
+    491
+   ],
+   "z": 8,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    860,
+    1440
+   ],
+   "parent": "cover_torso"
+  }
+ ],
+ "rig": {
+  "breath": {
+   "originY": 1010,
+   "span": 890,
+   "anchor": [
+    1410,
+    1900
+   ],
+   "centerX": 835,
+   "chestWidth": 0.004,
+   "chestLift": 2.6,
+   "headLift": 3.2,
+   "period": 3.6
+  },
+  "hair": {
+   "span": 900,
+   "amplitude": 0,
+   "phasePerPixel": 0.004
+  },
+  "blink": {
+   "start": 60,
+   "durations": [
+    0.06,
+    0.075,
+    0.055
+   ],
+   "doubleChance": 0,
+   "doubleInterval": [
+    0.15,
+    0.06
+   ],
+   "interval": [
+    60,
+    1
+   ],
+   "longChance": 0,
+   "longDelay": 0
+  },
+  "puppet": {
+   "joints": {}
+  }
+ },
+ "inspector": {
+  "w": 2400,
+  "h": 1600,
+  "scale": 0.5,
+  "center": [
+   1200,
+   800
+  ],
+  "slots": {
+   "shadow": [
+    1200,
+    800
+   ],
+   "cover_leg": [
+    1200,
+    800
+   ],
+   "cover_torso": [
+    1200,
+    800
+   ],
+   "cover_skirt": [
+    1200,
+    800
+   ],
+   "cover_mag": [
+    1200,
+    800
+   ],
+   "load_arm_mag": [
+    1200,
+    800
+   ],
+   "load_arm_open": [
+    1200,
+    800
+   ],
+   "cover_rifle": [
+    1200,
+    800
+   ],
+   "cover_head": [
+    1200,
+    800
+   ]
+  }
+ }
+}

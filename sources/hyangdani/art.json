@@ -847,6 +847,468 @@
         480,
         720
       ]
+    },
+    {
+      "file": "gemini-cops/key_rifle.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 소총과 탄창의 옆모습 디자인 기준. 위: 탄창을 뺀 소총, 아래: 탄창 하나. PO가 A안 선택 2026-12-27. 받음 2026-12-27, PO 승인"
+    },
+    {
+      "file": "gemini-cops/key_cover.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지. 벽에 등을 대고 앉아 소총을 들고 사선 아래를 본다. 벽은 그리지 않는다. 받음 2026-12-27. 첫 원본이며 확정본은 key_cover_final2.png"
+    },
+    {
+      "file": "gemini-cops/key_cover_v2.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지 수정본. 시선, 든 무릎, 앞쪽 구두만 확정본에 썼다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_disc.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지의 원판과 검지 부분 수정본(630,1690에서 320px 확대). 확정본에 썼다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지 이전 합성본. 무릎 꿇은 다리가 짧아 key_cover_final2로 바뀜"
+    },
+    {
+      "file": "gemini-cops/key_cover_leg.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "대기 키 이미지의 무릎 꿇은 다리(사진 왼쪽)를 길게 다시 그린 부분 그림. 440,1780에서 700px 확대. 다리와 구두만 확정본에 쓴다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final2.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지 확정본. 이전 합성본에 새 다리(key_cover_leg)를 합쳤다. PO 승인 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_aim.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지. 오른쪽으로 조금 튼 뒷모습으로 서서 소총을 어깨에 대고 화면 안쪽을 겨눈다. 받음 2026-12-27, PO 반려: 다리가 짧고 상체가 앞으로 붙지 않음. 옷 뒷면과 소총 모양만 참고"
+    },
+    {
+      "file": "gemini-cops/key_cover_long.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지. 다리를 기본 자세보다 길게 다시 그린다. key_cover_final2를 대신한다. 받음 2026-12-27, PO 반려: 이전 엄폐 그림(key_cover_final2)이 나음"
+    },
+    {
+      "file": "gemini-cops/key_aim2.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 이미지. 왼발은 벽 쪽, 오른발은 뒤로 빼고 상체를 숙여 겨눈다. key_aim을 대신한다. 받음 2026-12-27, PO 선택"
+    },
+    {
+      "file": "gemini-cops/key_cover_shin.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 키 이미지. key_cover_final2에서 두 종아리만 약 15% 늘린다. 다리 부분만 잘라 원래 그림에 합친다. 받음 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_cover_final3.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 대기(엄폐) 기준 그림. key_cover_final2에 key_cover_shin의 다리와 쉬폰을 합치고 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27"
+    },
+    {
+      "file": "gemini-cops/key_aim_final.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 기준 그림. key_aim2에서 쉬폰의 초록빛을 뺐다. PO 확정 2026-12-27. 총 높이는 key_aim_right가 대신한다. 옷, 다리, 개머리판 레이스 무늬의 기준"
+    },
+    {
+      "file": "gemini-cops/key_aim_right.png",
+      "use": "part",
+      "set": "cops",
+      "layers": [
+        "aim_right40"
+      ],
+      "note": "HD2Cops 총격 키 프레임, 오른쪽. 전신. 치마, 뒷다리, 발목이 함께 돌아가 있어 원본 그대로 쓴다(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_plan_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 설계 도면대로 앞다리(왼)는 멀리 작고 그늘지게 굽혀 지지, 뒷다리(오른)는 가까이 크고 밝게 뒤로 뻗음. 치마 주름은 key_new_left와 같아야 함. 받음 2026-12-28. 치마는 주름 오차를 없애려고 key_new_left의 픽셀을 같은 자리에 쓴다. PO 확정 2026-12-29: 허리 7도 숙임, 두 다리 110픽셀 오른쪽, 왼다리 무릎 교정 2안 (work/cops/final.py)"
+    },
+    {
+      "file": "gemini-cops/key_swap_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신을 한 장으로 새로 그림. 사진 기준 좌측 다리가 화면 앞에서 지지하고, 우측 다리가 화면 뒤로 길게 뻗는 약한 런지. 받음 2026-12-28, PO 확인 대기. 한 장을 통째로 쓰고 앞발만 바닥에 맞춰 조금 내린다. PO 반려 2026-12-28: 원근이 거꾸로(앞다리가 멀고 뒷다리가 가까워야 함)"
+    },
+    {
+      "file": "gemini-cops/key_new_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신을 처음부터 새로 그림. 몸통, 드레스, 다리, 구두를 한 번에 같은 빛으로 칠한다. 왼다리 전방, 오른다리 지지. 받음 2026-12-28, PO 확인 대기. 이어 붙이지 않고 한 장을 통째로 쓴다. 다리 앞뒤가 반대라 key_plan_left로 대신함"
+    },
+    {
+      "file": "gemini-cops/key_step_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 왼다리가 전방(왼쪽)으로 나가 앞에 겹치고, 오른다리가 그 뒤에서 오른쪽 아래로 버틴다. 받음 2026-12-28, PO 확인 대기. 두 다리와 치마 끝단만 쓰고 상체는 key_turn_left를 고친 것을 쓴다. key_plan_left로 대신함"
+    },
+    {
+      "file": "gemini-cops/key_brace_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 뒷다리가 오른쪽 아래로 뻗어 버티고 무릎과 발끝이 함께 왼쪽을 본다. 받음 2026-12-28, PO 확인 대기. 뒷다리와 치마 끝단만 쓰고 상체는 key_turn_left를 고친 것을 쓴다. 오른쪽 허벅지가 앞을 덮어 두 다리가 뒤바뀌어 보여 key_step_left로 대신함"
+    },
+    {
+      "file": "gemini-cops/key_turn_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽. 전신. 몸통, 허리, 치마가 왼쪽으로 돌고 골반이 오른쪽 뒤로 빠진다. 받음 2026-12-28, PO 확인 대기. 등 끈 안쪽 천, 목뒤 레이스, 드레스 색을 앞 그림에 맞춰 고침. 전환 컷도 이 그림에서 만든다. 두 다리는 key_step_left로 바꿈. key_plan_left로 대신함"
+    },
+    {
+      "file": "gemini-cops/key_stand_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 키 프레임, 왼쪽 30도. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 앞다리는 무릎과 발끝이 반대라 쓰지 않고 key_lunge_front의 앞다리로 바꿈. 몸통이 정면 그대로라 key_turn_left로 대신함(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_stand_front.png",
+      "use": "both",
+      "set": "cops",
+      "layers": [
+        "aim_front_body",
+        "aim_front_palm"
+      ],
+      "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 머리와 총을 뺀 몸(방아쇠 손 포함), 총을 받친 손가락을 쓴다. 총은 aim_front_rifle, 머리는 aim_front_head, 왼팔은 aim_front_arm_left"
+    },
+    {
+      "file": "gemini-cops/key_mid_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 전환 컷, 정면과 왼쪽 사이. 약 0.1초만 보인다. 받음 2026-12-28, PO 확인 대기. 총이 다른 모양으로 나와 왼쪽 컷의 소총으로 바꿔 끼움. 몸통이 정면 그대로라 key_turn_left로 대신함(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_mid_right.png",
+      "use": "part",
+      "set": "cops",
+      "layers": [
+        "aim_right20"
+      ],
+      "note": "HD2Cops 총격 오른쪽 20도. 정면과 오른쪽 사이 조준. 전신. 받음 2026-12-28. 게임과 스튜디오에서 쓴다"
+    },
+    {
+      "file": "gemini-cops/key_aim_right_lunge.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림, 옆얼굴이 보이는 런지. PO가 얼굴이 안 보이는 뒷모습을 골라 쓰지 않음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_lunge_front.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림, 뒷모습 런지. PO가 원래 서 있는 다리를 골라 쓰지 않음(2026-12-28). 앞다리만 왼쪽 키 프레임에 쓴다(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_aim_left.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림, 왼쪽. 오른쪽 그림을 뒤집어 만들어 몸통이 총과 맞지 않아 버림(PO 지적 2026-12-28). key_aim_left_lunge가 대신한다"
+    },
+    {
+      "file": "gemini-cops/key_aim_left_lunge.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림, 옆얼굴이 보이는 런지. PO가 얼굴이 안 보이는 뒷모습을 골라 쓰지 않음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_aim_front.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림. 상체는 key_stand 그림에 이어졌고, 다리를 고정하면 상체만 돌아 보여 전신을 새로 받음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/key_aim_left30.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 이전 그림. 상체는 key_stand 그림에 이어졌고, 다리를 고정하면 상체만 돌아 보여 전신을 새로 받음(2026-12-28)"
+    },
+    {
+      "file": "gemini-cops/cover/cover_head.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_head"
+      ],
+      "note": "HD2Cops 엄폐: 고개 숙인 머리. 얼굴, 머리카락, 양갈래, 헤드폰 띠"
+    },
+    {
+      "file": "gemini-cops/cover/cover_eyes.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_eyes"
+      ],
+      "note": "HD2Cops 엄폐: 감은 눈 (깜빡임). 전신으로 받아 눈 자리만 쓴다",
+      "region": {
+        "cover_eyes": [
+          770,
+          1250,
+          225,
+          110
+        ]
+      }
+    },
+    {
+      "file": "gemini-cops/cover/cover_torso.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_torso"
+      ],
+      "note": "HD2Cops 엄폐: 목, 헤드폰, 가슴, 허리. 소총에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_skirt.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_skirt"
+      ],
+      "note": "HD2Cops 엄폐: 꿇은 자세의 치마와 끝단"
+    },
+    {
+      "file": "gemini-cops/cover/cover_leg_front.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_leg_front"
+      ],
+      "note": "HD2Cops 엄폐: 꿇은 다리 전체와 구두. 종아리 15% 길게"
+    },
+    {
+      "file": "gemini-cops/cover/cover_leg_back.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_leg_back"
+      ],
+      "note": "HD2Cops 엄폐: 세운 다리 전체와 구두. 소총에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_arm_right.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_arm_right"
+      ],
+      "note": "HD2Cops 엄폐: 손잡이를 쥔 팔, 손, 쉬폰"
+    },
+    {
+      "file": "gemini-cops/cover/cover_arm_left.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_arm_left"
+      ],
+      "note": "HD2Cops 엄폐: 총열을 받친 팔, 손, 쉬폰"
+    },
+    {
+      "file": "gemini-cops/cover/cover_rifle.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_rifle"
+      ],
+      "note": "HD2Cops 엄폐: 탄창 없는 소총. 손에 가린 곳까지"
+    },
+    {
+      "file": "gemini-cops/cover/cover_mag.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/cover",
+      "layers": [
+        "cover_mag"
+      ],
+      "note": "HD2Cops 엄폐: 탄창 하나. 끼우는 윗부분까지"
+    },
+    {
+      "file": "gemini-cops/key_left20.png",
+      "use": "part",
+      "layers": [
+        "aim_left20"
+      ],
+      "note": "HD2Cops 총격 왼쪽 20도. 세로 화면의 맨 왼쪽 조준 구역. 전신을 한 번에 같은 선 굵기와 색으로 다시 그림. 자세와 비율은 ref_left20, 선과 다리 색은 key_stand_front에 맞춤. 받음 2026-12-29, PO 확인 대기. 다리 외곽선이 정면보다 조금 굵음",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/rise/rise_1.png",
+      "use": "part",
+      "layers": [
+        "rise_1"
+      ],
+      "note": "HD2Cops 일어서기: 컷1 앉은 채 소총을 들어 올리며 몸 세우기. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/rise/rise_2.png",
+      "use": "part",
+      "layers": [
+        "rise_2"
+      ],
+      "note": "HD2Cops 일어서기: 컷2 돌며 반쯤 일어서기. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/rise/rise_3.png",
+      "use": "part",
+      "layers": [
+        "rise_3"
+      ],
+      "note": "HD2Cops 일어서기: 컷3 거의 선 뒷모습으로 소총을 어깨로. 전신과 소총. PO 뼈대 확정 2026-12-29",
+      "group": "cops/rise",
+      "set": "cops"
+    },
+    {
+      "file": "gemini-cops/load/load_arm_open.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/load",
+      "layers": [
+        "load_arm_open"
+      ],
+      "note": "HD2Cops 탄창 교체: 빈손으로 뻗는 왼팔과 손"
+    },
+    {
+      "file": "gemini-cops/load/load_arm_mag.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/load",
+      "layers": [
+        "load_arm_mag"
+      ],
+      "note": "HD2Cops 탄창 교체: 탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
+    },
+    {
+      "file": "gemini-cops/key_left40.png",
+      "use": "part",
+      "set": "cops",
+      "layers": [
+        "aim_left40"
+      ],
+      "note": "HD2Cops 총격 왼쪽 40도, PC 가로 화면 전용. 전신을 한 번에 다시 그림. 자세는 ref_left40(PO 확정), 선과 다리는 key_left20에 맞춤. 조립할 때 다른 조준 그림과 함께 part로 바꾼다. 두 번째 그림을 채택(첫 그림은 다리가 굵고 윤곽선이 붉었음). PC 가로 화면의 왼쪽 40도에만 쓴다"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_rifle.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_rifle"
+      ],
+      "note": "HD2Cops 총격 정면: 뒤에서 본 소총만. 어깨와 두 손에 가린 곳까지. 몸과 분리해 좌우 조준에 쓴다"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_head.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_head"
+      ],
+      "note": "HD2Cops 총격 정면: 머리와 목 전체, 목 띠에 가린 곳까지. 총을 따라 조금 돈다. 받음 2026-12-29"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_arm_left.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_arm_left"
+      ],
+      "note": "HD2Cops 총격 정면: 총을 받친 왼팔 아래쪽, 팔꿈치까지. 그림에 같이 있는 총과 손가락은 위치 맞춤용이고 쓰지 않는다. 받음 2026-12-29(세 번째 의뢰)"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_arm_right.png",
+      "use": "reference",
+      "set": "cops",
+      "layers": [],
+      "note": "HD2Cops 총격 정면: 오른팔 전체. 받음 2026-12-29. 주먹이 손잡이를 쥔 모양이 아니라 엔진에 쓰지 않는다. 원본 손을 몸에 붙여 쓴다"
+    },
+    {
+      "file": "gemini-cops/load/load_head_down.png",
+      "use": "part",
+      "layers": [
+        "load_head_down"
+      ],
+      "region": {
+        "load_head_down": [
+          848,
+          978,
+          643,
+          307
+        ]
+      },
+      "note": "HD2Cops 재장전: 아래 탄창을 보는 눈. 머리 전체로 받아 자리를 맞추고 눈만 쓴다"
+    },
+    {
+      "file": "gemini-cops/load/load_head_up.png",
+      "use": "part",
+      "layers": [
+        "load_head_up"
+      ],
+      "region": {
+        "load_head_up": [
+          848,
+          978,
+          643,
+          307
+        ]
+      },
+      "note": "HD2Cops 재장전: 오른쪽 위 새 탄창을 보는 눈. 머리 전체로 받아 자리를 맞추고 눈만 쓴다"
     }
   ],
   "pending": []

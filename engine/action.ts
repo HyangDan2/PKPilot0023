@@ -47,6 +47,9 @@ export type ActionDef = {
   characterId: string;
   label: string;
   description?: string;
+  /** Heading and place in the studio's list. Lower numbers come first; without one it goes last. */
+  group?: string;
+  order?: number;
   duration: number;
   loop?: boolean;
   parts?: ActionPart[];
@@ -145,6 +148,8 @@ export function validateAction(data: unknown, manifest: Manifest): ActionDef {
     `${at}: characterId ${String(a.characterId)} does not match ${manifest.characterId}`);
   requireValid(typeof a.label === 'string' && a.label.trim(), `${at}: label is required`);
   requireValid(a.description === undefined || typeof a.description === 'string', `${at}: description must be text`);
+  requireValid(a.group === undefined || (typeof a.group === 'string' && a.group.trim()), `${at}: group must be text`);
+  if (a.order !== undefined) number(a.order, `${at}: order`, 0, 999);
   requireValid(a.loop === undefined || typeof a.loop === 'boolean', `${at}: loop must be boolean`);
   const duration = number(a.duration, `${at}: duration`, 0.2, 60);
 

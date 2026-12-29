@@ -93,19 +93,30 @@
 .ms-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .ms-file:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* ---------- actions: bottom middle in 보기, left side in 제작 ---------- */
-.ms-moves { position: absolute; z-index: 1; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; gap: 12px; transform: translateX(-50%); }
-.ms-moves .ms-icon { width: 52px; height: 52px; }
-.ms-moves .ms-icon svg { width: 26px; height: 26px; }
-.ms-body[data-tab='make'] .ms-moves, .ms-tools { position: absolute; z-index: 1; top: calc(var(--top) + 60px); display: grid; gap: 8px; }
-.ms-body[data-tab='make'] .ms-moves { left: var(--edge); bottom: auto; transform: none; }
+/* ---------- poses: bottom middle in 보기, top left in 제작 ---------- */
+.ms-moves { position: absolute; z-index: 1; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; gap: 8px; transform: translateX(-50%); }
+.ms-moves[hidden], .ms-moves [hidden] { display: none; }
+.ms-moves .ms-icon, .ms-moves .ms-pill { height: 52px; }
+.ms-moves .ms-icon { width: 52px; }
+/* One width for every name, so the arrows stay under the finger. */
+.ms-moves .ms-pill { width: 208px; justify-content: center; padding: 0 14px; }
+#pose-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pose-count { color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ms-pill[aria-pressed='true'] #pose-count { color: inherit; }
+.ms-body .ms-pill[aria-pressed='true'] { background: var(--accent-text); color: var(--surface); }
+.ms-pill[aria-pressed='true'] svg { transform: rotate(180deg); }
+.ms-body[data-tab='make'] .ms-moves { top: calc(var(--top) + 56px); }
+.ms-tools { position: absolute; z-index: 1; top: calc(var(--top) + 60px); display: grid; gap: 8px; }
+.ms-body[data-tab='make'] .ms-moves { left: var(--edge); bottom: auto; gap: 6px; transform: none; }
 .ms-body[data-tab='make'] .ms-moves .ms-icon { width: 44px; height: 44px; }
+.ms-body[data-tab='make'] .ms-moves .ms-pill { width: 168px; height: 44px; }
 .ms-tools { right: var(--edge); }
 .ms-body[data-tab='view'] .ms-tools, .ms-body[data-tab='view'] .ms-bar { display: none; }
-.ms-body[data-tab='view'][data-panel='look'] .ms-moves { bottom: calc(var(--dock, 0px) + 24px); }
 
 /* The part grid needs the full width, so the buttons lie in one row above it. */
-.ms-body[data-tab='make']:has(.is-split) :is(.ms-moves, .ms-tools) { top: calc(var(--top) + 56px); display: flex; gap: 6px; }
+.ms-body[data-tab='make']:has(.is-split) .ms-tools { top: calc(var(--top) + 56px); display: flex; gap: 6px; }
+.ms-body[data-tab='make']:has(.is-split) .ms-moves .ms-icon { display: none; }
+@media (max-width: 420px) { .ms-body[data-tab='make']:has(.is-split) .ms-moves .ms-pill { width: 146px; } }
 /* Too low a screen for both the buttons and an open sheet. */
 @media (max-height: 640px) {
   .ms-body[data-tab='make']:not([data-panel='']):is([data-panel]) :is(.ms-moves, .ms-tools) { display: none; }
@@ -116,12 +127,12 @@
 .ms-dock > * { pointer-events: auto; }
 .ms-dock #message { justify-self: center; padding: 8px 14px; border-radius: 12px; background: var(--surface); color: var(--text); }
 .ms-dock #message.is-error { color: var(--error); }
-.ms-body[data-tab='view']:not([data-panel='look']) .ms-dock { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px); }
+.ms-body[data-tab='view'] .ms-dock { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px); }
 .ms-panel { position: relative; max-height: max(180px, min(42dvh, 100dvh - 420px)); padding: 16px; overflow-y: auto; overscroll-behavior: contain; border-radius: 18px; background: var(--surface); box-shadow: 0 12px 40px rgb(10 8 30 / 0.28); touch-action: pan-y; }
 .ms-close { position: sticky; z-index: 1; top: 0; margin: -8px -8px -36px auto; }
 .ms-sheet { display: grid; gap: 18px; }
 .ms-body [data-for] { display: none; }
-.ms-body[data-panel='look'] [data-for='look'], .ms-body[data-panel='parts'] [data-for='parts'] { display: grid; }
+.ms-body[data-panel='look'] [data-for='look'], .ms-body[data-panel='poses'] [data-for='poses'], .ms-body[data-panel='parts'] [data-for='parts'] { display: grid; }
 .ms-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ms-range { display: grid; gap: 6px; }
 .ms-range > span { display: flex; justify-content: space-between; font-size: 14px; }
