@@ -997,10 +997,15 @@
     },
     {
       "file": "gemini-cops/key_stand_front.png",
-      "use": "reference",
+      "use": "both",
       "set": "cops",
-      "layers": [],
-      "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기"
+      "layers": [
+        "aim_front_body",
+        "aim_front_palm",
+        "aim_front_grip",
+        "aim_front_forearm"
+      ],
+      "note": "HD2Cops 총격 키 프레임, 정면. 전신. 뒷다리(오른다리)가 버티고 발목과 골반이 겨누는 쪽으로 살짝 돈다. 받음 2026-12-28, PO 확인 대기. 총을 뺀 몸, 총을 받친 손, 방아쇠 손, 왼팔 아래쪽을 잘라 쓴다. 총은 aim_front_rifle"
     },
     {
       "file": "gemini-cops/key_mid_left.png",
@@ -1228,6 +1233,16 @@
       "set": "cops",
       "layers": [],
       "note": "HD2Cops 총격 왼쪽 40도, PC 가로 화면 전용. 전신을 한 번에 다시 그림. 자세는 ref_left40(PO 확정), 선과 다리는 key_left20에 맞춤. 조립할 때 다른 조준 그림과 함께 part로 바꾼다. 두 번째 그림을 채택(첫 그림은 다리가 굵고 윤곽선이 붉었음). PC 가로 화면의 왼쪽 40도에만 쓴다"
+    },
+    {
+      "file": "gemini-cops/aim_front/aim_front_rifle.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/aim_front",
+      "layers": [
+        "aim_front_rifle"
+      ],
+      "note": "HD2Cops 총격 정면: 뒤에서 본 소총만. 어깨와 두 손에 가린 곳까지. 몸과 분리해 좌우 조준에 쓴다"
     }
   ],
   "pending": []
