@@ -57,10 +57,10 @@
       "name": "leg_left",
       "src": "images/leg_left.png",
       "rect": [
-        566,
-        1076,
-        292,
-        1359
+        567,
+        1286,
+        273,
+        1156
       ],
       "z": 3,
       "sway": 0,
@@ -70,7 +70,7 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "화면 왼쪽 다리와 사선 랩 롱부츠",
+      "note": "화면 왼쪽 다리·사이하이 스타킹·스트랩 힐",
       "pivot": [
         740,
         1230
@@ -80,10 +80,10 @@
       "name": "leg_right",
       "src": "images/leg_right.png",
       "rect": [
-        864,
-        1124,
-        218,
-        1310
+        829,
+        1265,
+        248,
+        1178
       ],
       "z": 4,
       "sway": 0,
@@ -93,7 +93,7 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "화면 오른쪽 다리와 사선 랩 롱부츠",
+      "note": "화면 오른쪽 다리·사이하이 스타킹·스트랩 힐",
       "pivot": [
         960,
         1230
@@ -103,10 +103,10 @@
       "name": "torso",
       "src": "images/torso.png",
       "rect": [
-        583,
-        392,
-        554,
-        885
+        550,
+        377,
+        553,
+        962
       ],
       "z": 8,
       "sway": 0,
@@ -116,7 +116,7 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "어깨·오프숄더 미니 기모노 상의·루비 오비·겹쳐진 하의 패널",
+      "note": "루비 초커·화이트 반팔 셔츠·블랙 가죽 미니스커트·허리 체인",
       "pivot": [
         865,
         1180
@@ -126,10 +126,10 @@
       "name": "arm_left",
       "src": "images/arm_left.png",
       "rect": [
-        385,
-        470,
-        335,
-        894
+        379,
+        460,
+        330,
+        916
       ],
       "z": 6,
       "sway": 0,
@@ -151,83 +151,13 @@
       ]
     },
     {
-      "name": "sleeve_left_back",
-      "src": "images/sleeve_left_back.png",
-      "rect": [
-        408,
-        710,
-        258,
-        555
-      ],
-      "z": 5,
-      "sway": 0,
-      "phase": 0,
-      "faceAnchor": false,
-      "motion": {
-        "breath": 1,
-        "hair": 0
-      },
-      "note": "화면 왼쪽 소매 안감(팔 뒤)",
-      "parent": "arm_left",
-      "flow": {
-        "y": [
-          760,
-          1260
-        ],
-        "amplitude": 3.5,
-        "period": 4.4,
-        "phase": 0.3,
-        "ripple": [
-          0.004,
-          0.005
-        ],
-        "lag": 3.5,
-        "delay": 0.5
-      }
-    },
-    {
-      "name": "sleeve_left_front",
-      "src": "images/sleeve_left_front.png",
-      "rect": [
-        404,
-        630,
-        301,
-        664
-      ],
-      "z": 10,
-      "sway": 0,
-      "phase": 0,
-      "faceAnchor": false,
-      "motion": {
-        "breath": 1,
-        "hair": 0
-      },
-      "note": "화면 왼쪽 넓은 소매 앞면",
-      "parent": "arm_left",
-      "flow": {
-        "y": [
-          720,
-          1120
-        ],
-        "amplitude": 3,
-        "period": 4.4,
-        "phase": 0.1,
-        "ripple": [
-          0.004,
-          0.005
-        ],
-        "lag": 3,
-        "delay": 0.45
-      }
-    },
-    {
       "name": "arm_right",
       "src": "images/arm_right.png",
       "rect": [
-        953,
-        447,
-        337,
-        914
+        989,
+        466,
+        304,
+        906
       ],
       "z": 6.5,
       "sway": 0,
@@ -237,7 +167,7 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "화면 오른쪽 맨팔·실버 팔찌·손",
+      "note": "화면 오른쪽 맨팔·체인 팔찌·손",
       "parent": "torso",
       "pivot": [
         1010,
@@ -249,83 +179,13 @@
       ]
     },
     {
-      "name": "sleeve_right_back",
-      "src": "images/sleeve_right_back.png",
-      "rect": [
-        1061,
-        732,
-        162,
-        564
-      ],
-      "z": 5.5,
-      "sway": 0,
-      "phase": 0,
-      "faceAnchor": false,
-      "motion": {
-        "breath": 1,
-        "hair": 0
-      },
-      "note": "화면 오른쪽 소매 안감(팔 뒤)",
-      "parent": "arm_right",
-      "flow": {
-        "y": [
-          760,
-          1260
-        ],
-        "amplitude": 3.5,
-        "period": 4.4,
-        "phase": 1.1,
-        "ripple": [
-          0.004,
-          0.005
-        ],
-        "lag": 3.5,
-        "delay": 0.5
-      }
-    },
-    {
-      "name": "sleeve_right_front",
-      "src": "images/sleeve_right_front.png",
-      "rect": [
-        891,
-        626,
-        343,
-        507
-      ],
-      "z": 7.5,
-      "sway": 0,
-      "phase": 0,
-      "faceAnchor": false,
-      "motion": {
-        "breath": 1,
-        "hair": 0
-      },
-      "note": "화면 오른쪽 넓은 소매 앞면",
-      "parent": "arm_right",
-      "flow": {
-        "y": [
-          720,
-          1120
-        ],
-        "amplitude": 3,
-        "period": 4.4,
-        "phase": 0.9,
-        "ripple": [
-          0.004,
-          0.005
-        ],
-        "lag": 3,
-        "delay": 0.45
-      }
-    },
-    {
       "name": "head",
       "src": "images/head.png",
       "rect": [
-        658,
+        700,
         44,
-        322,
-        417
+        270,
+        365
       ],
       "z": 11,
       "sway": 0,
@@ -335,7 +195,7 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "민얼굴·귀·실버 귀걸이·목",
+      "note": "민얼굴·홍조·귀·실버 귀걸이·목",
       "parent": "torso",
       "pivot": [
         815,
@@ -346,9 +206,9 @@
       "name": "hair_back",
       "src": "images/hair_back.png",
       "rect": [
-        431,
+        429,
         41,
-        532,
+        534,
         1012
       ],
       "z": 1,
@@ -359,12 +219,12 @@
         "breath": 1,
         "hair": 0
       },
-      "note": "긴 흑발 뒷머리",
+      "note": "일본풍 히메컷 긴 흑발 뒷머리",
       "parent": "head",
       "flow": {
         "y": [
           280,
-          960
+          1000
         ],
         "amplitude": 5,
         "period": 5.4,
@@ -722,41 +582,25 @@
         2200,
         260
       ],
-      "sleeve_left_back": [
-        200,
-        780
-      ],
-      "sleeve_left_front": [
-        600,
-        780
-      ],
-      "sleeve_right_back": [
-        1000,
-        780
-      ],
-      "sleeve_right_front": [
-        1400,
-        780
-      ],
       "hair_back": [
-        1800,
-        780
+        400,
+        820
       ],
       "head": [
-        200,
-        1300
+        800,
+        820
       ],
       "eyes": [
-        600,
-        1300
+        1200,
+        820
       ],
       "mouth": [
-        1000,
-        1300
+        1600,
+        820
       ],
       "hair_front": [
-        1400,
-        1300
+        2000,
+        820
       ]
     }
   }
