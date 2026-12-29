@@ -1,0 +1,51 @@
+{
+  "format": "hd2-art/1",
+  "background": "defects",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "art": [],
+  "pending": [
+    {
+      "file": "gemini-defects/null.png",
+      "use": "part",
+      "layers": [
+        "null"
+      ],
+      "note": "HD2Cops 불량: 속이 빈 망토 유령. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/loop.png",
+      "use": "part",
+      "layers": [
+        "loop"
+      ],
+      "note": "HD2Cops 불량: 제 꼬리를 문 고리 모양 뱀. 빠르게 도는 적. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/leak.png",
+      "use": "part",
+      "layers": [
+        "leak"
+      ],
+      "note": "HD2Cops 불량: 술병에서 새어 나온 젤리. 놔두면 커진다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/lost404.png",
+      "use": "part",
+      "layers": [
+        "lost404"
+      ],
+      "note": "HD2Cops 불량: 길 잃은 표지판 로봇. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/race.png",
+      "use": "part",
+      "layers": [
+        "race"
+      ],
+      "note": "HD2Cops 불량: sibling을 달고 다니는 적. 한 마리만 그리고 작은 sibling은 같은 그림을 줄여 쓴다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    }
+  ]
+}

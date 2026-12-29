@@ -61,6 +61,14 @@
   ],
   "pending": [
     {
+      "file": "gemini-bar/cops_front_broken.png",
+      "use": "part",
+      "layers": [
+        "cops_front_broken"
+      ],
+      "note": "HD2Cops: 가드 체력이 0일 때 무너진 바 카운터. cops_front와 같은 크기와 자리. 부서져 빈 곳은 초록"
+    },
+    {
       "file": "gemini-bar/table_full.png",
       "use": "part",
       "layers": [
