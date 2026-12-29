@@ -6,7 +6,8 @@
     "idle"
   ],
   "actions": [
-    "greet"
+    "greet",
+    "fall"
   ],
   "drafts": [],
   "defaultMotion": "idle",

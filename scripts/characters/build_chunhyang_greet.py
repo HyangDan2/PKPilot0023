@@ -22,20 +22,26 @@ IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.js
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
 ELBOW = {'left': (695, 845), 'right': (1065, 840)}
 
-T1, T2 = 0.18, 2.40
-CUTS = 6
+T1, T2 = 0.36, 2.40
+CUTS = 12
 
-TURN = {
-    't1_1': {'left': -2.0, 'right': -1.0},
-    't1_2': {'left': -4.5, 'right': -2.0},
-    't1_3': {'left': -7.0, 'right': -3.0},
-    't1_4': {'left': -9.5, 'right': -4.0},
-    't1_5': {'left': -12.0, 'right': -5.0},
-    't1_6': {'left': -14.0, 'right': -5.5},
-    't2':   {'left': -14.0, 'right': -5.5},
+_TURN_KEY = {
+    'left':  [0.0, -2.0, -4.5, -7.0, -9.5, -12.0, -14.0, -14.0],
+    'right': [0.0, -1.0, -2.0, -3.0, -4.0, -5.0,  -5.5,  -5.5],
 }
 
-FORE_BONES = {
+def _interp_list(vals, n_cuts):
+    xs = np.linspace(0, len(vals) - 2, n_cuts + 1)
+    idx = np.arange(len(vals) - 1)
+    interp = np.interp(xs, idx, vals[:-1])
+    return [round(float(v), 2) for v in interp] + [float(vals[-1])]
+
+_TURN_L = _interp_list(_TURN_KEY['left'], CUTS)
+_TURN_R = _interp_list(_TURN_KEY['right'], CUTS)
+TURN = {f't1_{c}': {'left': _TURN_L[c], 'right': _TURN_R[c]} for c in range(1, CUTS + 1)}
+TURN['t2'] = {'left': _TURN_L[-1], 'right': _TURN_R[-1]}
+
+_FORE_KEY = {
     'left': [
         ((565, 920), (430, 1270)),
         ((585, 912), (528, 1242)),
@@ -57,6 +63,20 @@ FORE_BONES = {
         ((1065, 840), (1230, 490)),
     ],
 }
+
+def _interp_bones(bones, n_cuts):
+    arr = np.array(bones[:-1], dtype=float)  # (7, 2, 2)
+    xs = np.linspace(0, len(arr) - 1, n_cuts + 1)
+    idx = np.arange(len(arr))
+    out = []
+    for x in xs:
+        p0 = [round(float(np.interp(x, idx, arr[:, 0, 0])), 1), round(float(np.interp(x, idx, arr[:, 0, 1])), 1)]
+        p1 = [round(float(np.interp(x, idx, arr[:, 1, 0])), 1), round(float(np.interp(x, idx, arr[:, 1, 1])), 1)]
+        out.append((tuple(p0), tuple(p1)))
+    out.append(bones[-1])
+    return out
+
+FORE_BONES = {side: _interp_bones(bones, CUTS) for side, bones in _FORE_KEY.items()}
 
 parts = []
 
@@ -233,7 +253,7 @@ if __name__ == '__main__':
             up = upper_arm(side, TURN[prefix][side])
             add(f'{prefix}_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', up, z_up, SHOULDER[side], 'T1', 'torso',
                 limb=f'upper_{side}', cut=cut)
-            if cut <= 3:
+            if cut <= CUTS // 2:
                 f_img = idle_forearm(side)
                 z_f = 6.2 if side == 'left' else 6.7
             else:
@@ -241,7 +261,7 @@ if __name__ == '__main__':
                 z_f = 28 if side == 'left' else 26
             add(f'{prefix}_fore_{s}', f'{"왼" if side=="left" else "오른"}팔 아래', f_img, z_f, ELBOW[side], 'T1', 'torso',
                 limb=f'fore_{side}', cut=cut)
-        leg_src = idle_legs_img if cut <= 3 else t2_legs_img
+        leg_src = idle_legs_img if cut <= CUTS // 2 else t2_legs_img
         add(f'{prefix}_legs', '다리', leg_src, 3.5, (835, 2410), 'T1', None, cut=cut)
 
     for side, z_up, z_f in (('left', 6, 28), ('right', 6.5, 26)):
