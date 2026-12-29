@@ -1201,6 +1201,16 @@
       "note": "HD2Cops 일어서기: 컷3 거의 선 뒷모습으로 소총을 어깨로. 전신과 소총. PO 뼈대 확정 2026-12-29",
       "group": "cops/rise",
       "set": "cops"
+    },
+    {
+      "file": "gemini-cops/load/load_arm_open.png",
+      "use": "part",
+      "set": "cops",
+      "group": "cops/load",
+      "layers": [
+        "load_arm_open"
+      ],
+      "note": "HD2Cops 탄창 교체: 빈손으로 뻗는 왼팔과 손"
     }
   ],
   "pending": [
@@ -1213,16 +1223,6 @@
         "load_arm_mag"
       ],
       "note": "HD2Cops 탄창 교체: 탄창을 쥔 왼팔과 손. 탄창은 그리지 않음"
-    },
-    {
-      "file": "gemini-cops/load/load_arm_open.png",
-      "use": "part",
-      "set": "cops",
-      "group": "cops/load",
-      "layers": [
-        "load_arm_open"
-      ],
-      "note": "HD2Cops 탄창 교체: 빈손으로 뻗는 왼팔과 손"
     }
   ]
 }

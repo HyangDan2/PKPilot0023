@@ -43,6 +43,30 @@
         "table"
       ],
       "note": "좌우와 아래가 넉넉한 테이블. 배경 검사가 끝난 뒤 의뢰한다"
+    },
+    {
+      "file": "gemini-bar/cops_far.png",
+      "use": "part",
+      "layers": [
+        "cops_far"
+      ],
+      "note": "HD2Cops 배경 1: 창, 병 선반, 바 카운터, 바닥. 앞쪽 의자와 테이블은 없다. 16:9, 세로 화면은 가운데를 잘라 쓴다"
+    },
+    {
+      "file": "gemini-bar/cops_mid.png",
+      "use": "part",
+      "layers": [
+        "cops_mid"
+      ],
+      "note": "HD2Cops 배경 2: 불량이 숨는 의자와 테이블 줄. 초록 배경"
+    },
+    {
+      "file": "gemini-bar/cops_front.png",
+      "use": "part",
+      "layers": [
+        "cops_front"
+      ],
+      "note": "HD2Cops 배경 3: 향단이 뒤의 엄폐물. 초록 배경"
     }
   ]
 }
