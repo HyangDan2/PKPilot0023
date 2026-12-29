@@ -57,9 +57,7 @@
         "cops_front"
       ],
       "note": "HD2Cops 배경 3: 향단이 뒤의 엄폐물. 초록 배경. 바 카운터 안쪽 면. 판자 무늬가 반복되어 가로로 이어 붙인다. 오른쪽 아래 워터마크가 있는 칸은 쓰지 않는다"
-    }
-  ],
-  "pending": [
+    },
     {
       "file": "gemini-bar/cops_front_broken.png",
       "use": "part",
@@ -67,7 +65,9 @@
         "cops_front_broken"
       ],
       "note": "HD2Cops: 가드 체력이 0일 때 무너진 바 카운터. cops_front와 같은 크기와 자리. 부서져 빈 곳은 초록"
-    },
+    }
+  ],
+  "pending": [
     {
       "file": "gemini-bar/table_full.png",
       "use": "part",
