@@ -179,20 +179,43 @@ def build():
     right_sh_cut = region([(1012, 440), (1080, 440), (1080, 540), (1022, 540)], 3.0)
     torso = art['08'][0], art['08'][1] * (1 - thigh_stub) * (1 - neck_cut) * (1 - right_sh_cut)
 
-    # Keep back hair cleanly below crown top, and fill viewer-right nape hair behind right earring/neck
-    # using 01_hair_back's own glossy hair texture (zero earring ghosting) matched to key_idle's right contour.
-    crown_cut = region([(400, 0), (1200, 0), (1200, 58), (400, 58)], 2.0)
-    hb_col, hb_alp = art['01'][0], art['01'][1] * (1 - crown_cut)
+    # Build hair_back matching key_idle.png's exact loose Japanese hime-cut silhouette (NO ponytail dome!).
+    # 1. Start from 01_hair_back (provides complete hidden hair behind head/neck/shoulders),
+    #    trimmed strictly inside key_idle.png's sleek Japanese hime-cut loose-hair silhouette
+    #    (no ponytail dome at top, no stray flared strand sticking out to the left).
+    ref_col, ref_alp = dark_cloth(key(master))
+    ponytail_cut = region([
+        (0, 0), (1200, 0), (1200, 95), (860, 95), (780, 125), (720, 190),
+        (670, 275), (638, 400), (595, 515), (530, 660), (435, 920), (435, 1100), (0, 1100)
+    ], 2.5)
+    hb_col, hb_alp = art['01'][0], art['01'][1] * (1 - ponytail_cut)
+
+    # 2. Fill viewer-right nape hair behind right earring/neck using 01_hair_back's glossy hair texture
     hb_r_col = np.roll(hb_col, 48, axis=1)
     hb_r_alp = np.roll(hb_alp, 48, axis=1) * region(
         [(870, 250), (956, 250), (966, 520), (868, 520)], 2.5
     )
-    # Clip right nape outer edge to key_idle.png's right hair contour (so it doesn't bulge past original)
     right_outer = region([(860, 240), (952, 240), (956, 390), (962, 520), (860, 520)], 2.0)
     hb_r_alp *= right_outer
     comb_alp = np.maximum(hb_alp, hb_r_alp)
     w_r = np.where(comb_alp > 1e-3, hb_r_alp * (1.0 - hb_alp * 0.6) / np.maximum(comb_alp, 1e-3), 0.0)
-    hair_back = hb_col * (1.0 - w_r[..., None]) + hb_r_col * w_r[..., None], comb_alp
+    hb_col = hb_col * (1.0 - w_r[..., None]) + hb_r_col * w_r[..., None]
+    hb_alp = comb_alp
+
+    # 3. Overlay key_idle.png's exact loose straight left-side hair (crown -> behind ear -> behind left shoulder/sleeve)
+    #    so the outer contour is 0px-exact Japanese hime-cut loose hair (not a ponytail).
+    left_loose_mask = region([
+        (680, 45), (820, 45), (780, 155), (748, 222), (712, 232), (702, 275),
+        (710, 355), (748, 370), (748, 455), (650, 465), (595, 595), (565, 680),
+        (540, 880), (425, 975), (425, 45)
+    ], 2.0)
+    # Exclude skin pixels (ear, neck, shoulder) from the left-side reference hair overlay
+    ref_r, ref_g, ref_b = np.moveaxis(ref_col, -1, 0)
+    is_dark_hair = np.clip((185.0 - ref_r) / 40.0, 0.0, 1.0)
+    left_hair_alp = ref_alp * left_loose_mask * is_dark_hair
+    final_hb_alp = np.maximum(hb_alp, left_hair_alp)
+    w_ref = np.where(final_hb_alp > 1e-3, left_hair_alp / np.maximum(final_hb_alp, 1e-3), 0.0)
+    hair_back = hb_col * (1.0 - w_ref[..., None]) + ref_col * w_ref[..., None], final_hb_alp
 
     # Feather the bottom clavicle edge of head's neck smoothly onto torso skin (no outline rim)
     yy = np.arange(H, dtype=np.float32)[:, None]

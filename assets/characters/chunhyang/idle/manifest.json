@@ -346,10 +346,10 @@
       "name": "hair_back",
       "src": "images/hair_back.png",
       "rect": [
-        428,
-        49,
-        535,
-        1004
+        431,
+        41,
+        532,
+        1012
       ],
       "z": 1,
       "sway": 0,
