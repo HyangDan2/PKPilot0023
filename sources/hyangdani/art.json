@@ -1165,6 +1165,12 @@
         "cover_mag"
       ],
       "note": "HD2Cops 엄폐: 탄창 하나. 끼우는 윗부분까지"
+    },
+    {
+      "file": "gemini-cops/key_left20.png",
+      "use": "reference",
+      "layers": [],
+      "note": "HD2Cops 총격 왼쪽 20도. 세로 화면의 맨 왼쪽 조준 구역. 전신을 한 번에 같은 선 굵기와 색으로 다시 그림. 자세와 비율은 ref_left20, 선과 다리 색은 key_stand_front에 맞춤. 받음 2026-12-29, PO 확인 대기. 다리 외곽선이 정면보다 조금 굵음"
     }
   ],
   "pending": []
