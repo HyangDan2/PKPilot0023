@@ -45,6 +45,14 @@
         "race"
       ],
       "note": "HD2Cops 불량: sibling을 달고 다니는 적. 한 마리만 그리고 작은 sibling은 같은 그림을 줄여 쓴다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
+    },
+    {
+      "file": "gemini-defects/legacy_armor.png",
+      "use": "part",
+      "layers": [
+        "legacy_armor"
+      ],
+      "note": "HD2Cops 보스 레거시 코드, 장갑 상태. 덮개 4개가 모두 닫혀 있다. 초록 배경, 전신을 통째로 엔진 파츠로 쓴다"
     }
   ],
   "pending": []
