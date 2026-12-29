@@ -41,6 +41,14 @@
         "cops_far"
       ],
       "note": "HD2Cops 배경 1: 창, 병 선반, 바 카운터, 바닥. 앞쪽 의자와 테이블은 없다. 16:9, 세로 화면은 가운데를 잘라 쓴다. 오른쪽 아래 워터마크(x 2530~2625, y 1350~1450)는 엄폐물이 늘 가려야 한다"
+    },
+    {
+      "file": "gemini-bar/cops_mid.png",
+      "use": "part",
+      "layers": [
+        "cops_mid"
+      ],
+      "note": "HD2Cops 배경 2: 불량이 숨는 의자와 테이블 줄. 초록 배경. 의자 4개와 테이블 2개가 떨어져 있어 하나씩 오려 줄이고 어둡게 맞춰 놓는다"
     }
   ],
   "pending": [
@@ -51,14 +59,6 @@
         "table"
       ],
       "note": "좌우와 아래가 넉넉한 테이블. 배경 검사가 끝난 뒤 의뢰한다"
-    },
-    {
-      "file": "gemini-bar/cops_mid.png",
-      "use": "part",
-      "layers": [
-        "cops_mid"
-      ],
-      "note": "HD2Cops 배경 2: 불량이 숨는 의자와 테이블 줄. 초록 배경"
     },
     {
       "file": "gemini-bar/cops_front.png",
