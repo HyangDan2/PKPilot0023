@@ -49,6 +49,14 @@
         "cops_mid"
       ],
       "note": "HD2Cops 배경 2: 불량이 숨는 의자와 테이블 줄. 초록 배경. 의자 4개와 테이블 2개가 떨어져 있어 하나씩 오려 줄이고 어둡게 맞춰 놓는다"
+    },
+    {
+      "file": "gemini-bar/cops_front.png",
+      "use": "part",
+      "layers": [
+        "cops_front"
+      ],
+      "note": "HD2Cops 배경 3: 향단이 뒤의 엄폐물. 초록 배경. 바 카운터 안쪽 면. 판자 무늬가 반복되어 가로로 이어 붙인다. 오른쪽 아래 워터마크가 있는 칸은 쓰지 않는다"
     }
   ],
   "pending": [
@@ -59,14 +67,6 @@
         "table"
       ],
       "note": "좌우와 아래가 넉넉한 테이블. 배경 검사가 끝난 뒤 의뢰한다"
-    },
-    {
-      "file": "gemini-bar/cops_front.png",
-      "use": "part",
-      "layers": [
-        "cops_front"
-      ],
-      "note": "HD2Cops 배경 3: 향단이 뒤의 엄폐물. 초록 배경"
     }
   ]
 }
