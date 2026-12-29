@@ -147,27 +147,30 @@ def split_arms(part):
     return out['left'], out['right']
 
 
-def extract_v2_legs(v2_ref_part):
-    """Extract sheer thigh-high stockings + ankle-strap heels cleanly from key_idle_v2.png (0px aligned)."""
+SLIT = [(999, 1190), (962, 1318), (956, 1350), (1016, 1350), (1012, 1270), (1005, 1215)]
+
+
+def thighs(v2_ref_part, slit_points, hem=1346, top=1165):
+    """Legs of a key picture, with the thighs carried on upwards under the skirt."""
     col, alp = skin(v2_ref_part)
     yy = np.arange(H, dtype=np.float32)[:, None]
     xx = np.arange(W, dtype=np.float32)[None, :]
-    # Keep legs cleanly below leather mini skirt hem (y >= 1320 on left, y >= 1200 inside right slit)
-    hem_y = np.where(xx < 920, 1326.0, 1300.0)
-    hem_mask = np.clip((yy - hem_y) / 8.0, 0.0, 1.0)
-    x_mask = ((xx >= 540) & (xx <= 1120)).astype(np.float32)
-    base_alp = alp * hem_mask * x_mask
+    # Under the skirt the thighs go straight up from the first row that is free of its hem. No cloth may stay on
+    # them, or it shows when a leg turns. The slit shows the thigh the reference really has there.
+    ext_col, ext_alp = col.copy(), alp * ((xx >= 540) & (xx <= 1120))
+    ext_col[top:hem], ext_alp[top:hem] = col[hem:hem + 3].mean(axis=0), ext_alp[hem:hem + 3].mean(axis=0)
+    ext_alp[:top] = 0
+    slit = region(slit_points, 1.5)
+    slit = slit * np.clip((col[..., 0] - 170) / 30, 0, 1)
+    ext_col = ext_col * (1 - slit[..., None]) + col * slit[..., None]
 
-    # Extend top thigh skin 36px upward behind leather skirt so breathing/sway never opens a gap
-    ext_col = col.copy()
-    ext_alp = base_alp.copy()
-    for x in range(580, 1080):
-        col_mask = base_alp[1310:1360, x]
-        if col_mask.max() > 0.5:
-            y_top = 1310 + int(np.argmax(col_mask > 0.5))
-            for y in range(max(1250, y_top - 40), y_top):
-                ext_col[y, x] = col[y_top + 2, x]
-                ext_alp[y, x] = base_alp[y_top + 2, x] * np.clip((y - (y_top - 40)) / 8.0, 0.0, 1.0)
+    return ext_col, ext_alp
+
+
+def extract_v2_legs(v2_ref_part):
+    """Extract sheer thigh-high stockings + ankle-strap heels cleanly from key_idle_v2.png (0px aligned)."""
+    ext_col, ext_alp = thighs(v2_ref_part, SLIT)
+    xx = np.arange(W, dtype=np.float32)[None, :]
 
     # Subtle skirt hem shadow on upper thighs
     shade = region([(560, 1280), (1120, 1280), (1120, 1375), (560, 1375)], 8.0)[..., None]
@@ -201,7 +204,7 @@ def build():
     neck_cut = region([(700, 260), (960, 260), (960, 388), (700, 388)], 3.0)
     # Open the triangular right skirt slit (pale skin pixels inside x=935..1030, y=1140..1355)
     # so the actual moving leg_right / t2_legs shows cleanly through the slit!
-    slit_zone = region([(940, 1140), (1035, 1140), (1035, 1360), (935, 1360)], 1.5)
+    slit_zone = region([(996, 1160), (1004, 1160), (1035, 1345), (1035, 1360), (935, 1360), (945, 1335)], 1.5)
     t_r, t_g, t_b = np.moveaxis(torso_col, -1, 0)
     is_slit_skin = np.clip((t_r - 140.0) / 35.0, 0.0, 1.0) * np.clip((t_g - 110.0) / 35.0, 0.0, 1.0)
     slit_cut = slit_zone * is_slit_skin
@@ -236,9 +239,14 @@ def build():
     ref_r, ref_g, ref_b = np.moveaxis(ref_col, -1, 0)
     # Dark hair only (exclude white blouse & pink skin)
     is_dark_hair = np.clip((150.0 - ref_r) / 35.0, 0.0, 1.0)
-    left_hair_alp = ref_alp * left_loose_mask * is_dark_hair
+    # The tip between arm and waist is cut off by the arm in the reference. It shows as a black block when the arm moves
+    stray = region([(661, 741), (704, 741), (704, 1036), (587, 1036), (624, 941), (644, 881)], 1.5)
+    left_hair_alp = ref_alp * left_loose_mask * is_dark_hair * (1 - stray)
     final_hb_alp = np.maximum(hb_alp, left_hair_alp)
     w_ref = np.where(final_hb_alp > 1e-3, left_hair_alp / np.maximum(final_hb_alp, 1e-3), 0.0)
+    # Drop the threads that are left of the arm's outline
+    solid = nd.binary_dilation(nd.binary_opening(final_hb_alp > 0.4, iterations=3), iterations=5)
+    final_hb_alp = np.where((np.arange(H)[:, None] > 700) & ~solid, 0.0, final_hb_alp)
     hair_back = hb_col * (1.0 - w_ref[..., None]) + ref_col * w_ref[..., None], final_hb_alp
 
     # Front hair: Japanese hime-cut bangs with ear reveal & clean horizontal right side-lock

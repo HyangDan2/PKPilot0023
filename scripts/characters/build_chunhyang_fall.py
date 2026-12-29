@@ -2,60 +2,38 @@
 """Build assets/characters/chunhyang/fall (꽈당) for the v2 outfit.
 
 usage: build_chunhyang_fall.py      (run build_chunhyang.py first)
-Story (referencing Hyangdani's fall):
-  Startled (round eyes/mouth) -> quick drop through crouched legs -> plop down seated on floor ->
-  tearful expression (cry eyes/mouth) with gentle sob -> raise right hand to wipe tears (3 wipes) ->
-  shy happy smile (smile eyes/mouth) -> slight forward bow -> rise through crouched legs with gentle sway -> return to idle.
+The body moves exactly as in the skeleton the PO approved: preview_chunhyang_fall_skeleton.py.
+Slips, hands up in surprise -> sinks onto one hip, the left hand on the floor -> bows her head -> wipes her tears ->
+hand on the lap, smile -> pushes herself up over her knees -> smooths the skirt -> idle.
+The shirt, both sleeves and the skirt are separate pictures here, so a raised arm takes its sleeve along.
 """
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-from build_chunhyang import H, OUT as IDLE, PAD, ROOT, SRC, W, face_diff, key, region, skin
+from build_chunhyang import H, OUT as IDLE, PAD, ROOT, SRC, W, dark_cloth, face_diff, key, region, skin
+from preview_chunhyang_fall_skeleton import END, STOOD, T1, UP, body, left, right
 
 OUT = ROOT / 'assets/characters/chunhyang/fall'
 IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.json').read_text())['layers']}
+ART = {item['layers'][0]: item for item in json.loads((SRC / 'art.json').read_text())['art'] if item.get('group', '').startswith('fall/')}
 
-# Exact crown-to-choker scale aligning key_fall_v2.png (1664x2496) to key_idle_v2.png
-FALL_SCALE = 0.7626
-FLOOR = 2430
-FALL_DX = 214.0
-FALL_DY = FLOOR - 2179.0 * FALL_SCALE  # ~768.3
-SEAT = 985.0  # Vertical drop of torso when seated on floor
-
-# Timing (seconds): readable, smooth transitions (matching PO feedback on transition pacing)
-START = 0.14
-T1 = 0.40       # startled + drop to seated
-T2 = 2.40       # seated: settle -> cry -> raise/wipe -> smile -> bow
-UP = T1 + T2    # 2.80
-RISE = 0.36     # rise from seated -> crouched -> standing
-STAND = 0.18    # standing settle with hands returning
-OPEN = 0.24     # smooth return to idle
-STOOD = UP + RISE
-END = round(STOOD + STAND + OPEN, 3)  # 3.58s
-CALM = STOOD + 0.26
-
-CRY = T1 + 0.28
-RAISE = (T1 + 0.58, T1 + 0.90)
-LOWER = (T1 + 1.48, T1 + 1.80)
-SMILE = T1 + 1.76
-BOW, HELD = 0.16, 0.12
+# key_fall_v2.png to the body of the idle picture: K * scale + (DX, DY)
+K, DX, DY = 0.7626, 214.0, 768.3 - 985.0
+FLOOR, SEAT, SHIFT = 2430, 985.0, -40.0       # how far she sits below, and to the left of, standing
+HIP, SHOULDER_L, SHOULDER_R = (865, 1180), (650, 505), (1015, 510)
 
 LABELS = {
-    'fall_legs_2': '굽힌 다리',
-    'fall_sit_legs': '앉은 다리',
-    'fall_sit_left': '앉은 왼팔',
-    'fall_upper_wipe': '든 오른팔 위',
-    'fall_arm_wipe': '눈물 닦는 오른팔',
-    'fall_round_eyes': '놀란 눈',
-    'fall_round_mouth': '놀란 입',
-    'fall_cry_eyes': '우는 눈',
-    'fall_cry_mouth': '우는 입',
-    'fall_smile_eyes': '웃는 눈',
-    'fall_smile_mouth': '웃는 입',
+    'fall_shirt': '블라우스 몸판', 'fall_skirt': '선 치마', 'fall_sleeve_left': '왼쪽 소매', 'fall_sleeve_right': '오른쪽 소매',
+    'fall_legs_2': '굽힌 다리', 'fall_sit_legs': '앉은 다리', 'fall_sit_skirt': '앉은 치마',
+    'fall_hand_left': '뻗은 왼팔', 'fall_hand_right': '놀라 든 오른팔', 'fall_arm_floor': '바닥 짚은 왼팔',
+    'fall_lap_upper': '무릎 위 오른팔 위', 'fall_lap_fore': '무릎 위 오른손',
+    'fall_wipe_upper': '눈물 닦는 오른팔 위', 'fall_wipe_fore': '눈물 닦는 오른손', 'fall_wipe_sleeve': '든 오른쪽 소매',
+    'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
+    'fall_smile_eyes': '웃는 눈', 'fall_smile_mouth': '웃는 입',
 }
 
 parts, windows, tracks = [], {}, {}
@@ -64,6 +42,16 @@ parts, windows, tracks = [], {}, {}
 def smooth(u):
     u = np.clip(u, 0.0, 1.0)
     return u * u * (3.0 - 2.0 * u)
+
+
+def curve(*points):
+    """Eases from point to point."""
+    def value(t):
+        for (a, v), (b, w) in zip(points, points[1:]):
+            if t < b:
+                return v + (w - v) * float(smooth((t - a) / (b - a)))
+        return points[-1][1]
+    return value
 
 
 def idle_img(name):
@@ -77,16 +65,47 @@ def rgba_img(col, alp):
     return Image.fromarray(np.dstack([col, alp * 255.0]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
-def scale_place(img, scale, dx, dy):
-    """Scale an RGBA image by `scale` and place at `(dx, dy)` on a (W, H) canvas."""
-    nw, nh = max(1, int(round(img.width * scale))), max(1, int(round(img.height * scale)))
-    resized = img.resize((nw, nh), Image.LANCZOS)
-    canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    canvas.paste(resized, (int(round(dx)), int(round(dy))), resized)
-    return canvas
+def cut(img, mask):
+    a = np.array(img).astype(np.float32)
+    a[..., 3] *= mask
+    return Image.fromarray(a.round().astype(np.uint8), 'RGBA')
 
 
-def add(name, image, z, pivot, parent, when_shown, breath=0):
+def rows(y, blur, below=True):
+    """1 below (or above) a height, with a soft edge."""
+    u = np.clip((np.arange(H, dtype=np.float32) - y) / blur + 0.5, 0, 1)[:, None]
+    return u if below else 1 - u
+
+
+def part_art(layer, clean):
+    item = ART[layer]
+    if item['use'] != 'part':
+        raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
+    col, alp = clean(key(np.array(Image.open(SRC / item['file']).convert('RGB'), dtype=np.float32)))
+    return rgba_img(col, alp)
+
+
+def place(img, scale, source, target, turn=0.0):
+    """Scale, turn clockwise (degrees) and put the point `source` of the picture on `target` of the canvas."""
+    a = np.radians(turn)
+    c, s = np.cos(a) / scale, np.sin(a) / scale
+    x, y = target
+    way = (c, s, source[0] - c * x - s * y, -s, c, source[1] + s * x - c * y)
+    # Shrink in two steps, or the line art turns jagged
+    pre = np.array(img).astype(np.float32)
+    pre[..., :3] *= pre[..., 3:] / 255
+    sigma = max(0.0, 0.42 * (1 / scale - 1))
+    planes = [Image.fromarray(nd.gaussian_filter(pre[..., i], sigma)).transform((W, H), Image.AFFINE, way, Image.BICUBIC) for i in range(4)]
+    out = np.dstack([np.array(p) for p in planes])
+    out[..., :3] *= 255 / np.maximum(out[..., 3:], 1)
+    return Image.fromarray(out.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+def from_key(x, y):
+    return x * K + DX, y * K + DY
+
+
+def add(name, image, z, pivot, parent, when_shown, breath=1):
     alpha = np.array(image)[..., 3] > 5
     ys, xs = np.where(alpha)
     x0 = max(0, int(xs.min()) - PAD)
@@ -126,119 +145,25 @@ def keys(value, start=0.0, stop=END, tolerance=0.35):
     return [[round(float(t[i]), 4), round(float(v[i]), 4), 'linear'] for i in sorted(keep)]
 
 
-# ---------- Motion curves ----------
-def drop(t):
-    t = float(t)
-    if t < START:
-        # Startled micro-hop upward
-        return -14.0 * (1.0 - (1.0 - min(1.0, t / 0.05)) ** 2)
-    if t < T1:
-        u = (t - START) / (T1 - START)
-        # Accelerating plop down to SEAT
-        return -14.0 + (SEAT + 14.0) * (u ** 1.55)
-    if t < UP:
-        late = t - T1
-        settle = 22.0 * np.exp(-8.5 * late) * np.sin(2.0 * np.pi * late / 0.30)
-        sob = 6.0 * np.sin(2.0 * np.pi * (t - CRY) / 0.36) * smooth((t - CRY) / 0.10) * smooth((RAISE[0] + 0.10 - t) / 0.15)
-        sink = 10.0 * smooth((t - (UP - HELD - BOW)) / BOW)
-        return SEAT + settle + sob + sink
-    if t < STOOD:
-        u = (t - UP) / RISE
-        return SEAT * (1.0 - smooth(u)) - 10.0 * np.sin(np.pi * u)
-    # Soft landing back to standing
-    return -10.0 * (1.0 - smooth((t - STOOD) / 0.14))
+# ---------- Motion: the approved skeleton ----------
+def torso(t):
+    x, y, lean, nod, sink = body(t)
+    return x - 835, y - 1180, lean, nod, sink
 
 
-def lean(t):
-    t = float(t)
-    if t < UP - HELD - BOW:
-        return 0.0
-    if t < UP:
-        return 11.0 * smooth((t - (UP - HELD - BOW)) / BOW)
-    if t < STOOD:
-        u = (t - UP) / RISE
-        return 11.0 * (1.0 - smooth(u))
-    return 0.0
-
-
-def swing(t, late=0.0):
-    x = float(t) - late - UP
-    if x <= 0 or x >= 0.72:
-        return 0.0
-    beats = [(0.0, 0.0), (0.14, 0.8), (0.28, 1.0), (0.44, -0.75), (0.58, 0.3), (0.72, 0.0)]
-    for (a, v), (b, w) in zip(beats, beats[1:]):
-        if a <= x < b:
-            return float(v + (w - v) * smooth((x - a) / (b - a)))
-    return 0.0
+def world(point, t):
+    x, y, lean, _, _ = torso(t)
+    a = np.radians(lean)
+    px, py = point[0] - HIP[0], point[1] - HIP[1]
+    return np.array([HIP[0] + x + px * np.cos(a) - py * np.sin(a), HIP[1] + y + px * np.sin(a) + py * np.cos(a)])
 
 
 def when(level, start, stop):
     ts = np.linspace(start, stop, 4001)
-    vals = np.array([drop(x) for x in ts])
-    return round(float(ts[np.abs(vals - level).argmin()]), 4)
+    return round(float(ts[np.abs(np.array([torso(x)[1] for x in ts]) - level).argmin()]), 4)
 
 
-# ---------- Art extractors ----------
-def extract_sit_legs():
-    """Extract cleanly folded thigh-high stocking legs + heels from key_fall_v2.png and align to FLOOR."""
-    rgb = np.array(Image.open(SRC / 'key_fall_v2.png').convert('RGB'), dtype=np.float32)
-    col, alp = skin(key(rgb))
-    # Keep lower folded legs & heels cleanly below the leather mini skirt hem, excluding left hand & back hair
-    leg_poly = region([
-        (170, 1960), (260, 1900), (355, 1875), (445, 1825), (575, 1790),
-        (680, 1890), (880, 1740), (1100, 1715), (1245, 1735), (1490, 1875),
-        (1490, 2220), (160, 2220),
-    ], blur=3.0)
-    # Trim any stray hair tips behind the upper-left heel
-    hair_trim = region([(90, 1650), (390, 1650), (370, 1875), (210, 1920), (90, 1920)], blur=2.0)
-    mask = np.clip(alp * leg_poly * (1.0 - hair_trim), 0.0, 1.0)
-    raw = rgba_img(col, mask)
-    return scale_place(raw, FALL_SCALE, FALL_DX, FALL_DY)
-
-
-def extract_down_legs():
-    """Extract mid-drop crouched legs from fall_down_legs.png, scaled to match idle leg width and planted on FLOOR."""
-    rgb = np.array(Image.open(SRC / 'gemini-fall/fall_down_legs.png').convert('RGB'), dtype=np.float32)
-    col, alp = skin(key(rgb))
-    raw = rgba_img(col, alp)
-    # fall_down_legs spans y=615..2417 (h=1802px). Standing legs are 1150px -> crouched legs ~920px (scale=0.52)
-    s = 0.52
-    dx = 845.0 - 877.0 * s
-    dy = FLOOR - 2417.0 * s
-    return scale_place(raw, s, dx, dy)
-
-
-def extract_sit_arms():
-    """Extract viewer-left seated arm and viewer-right wiping arm from fall_sit_arms.png in idle torso local space."""
-    rgb = np.array(Image.open(SRC / 'gemini-fall/fall_sit_arms.png').convert('RGB'), dtype=np.float32)
-    col, alp = skin(key(rgb))
-    lbl, _ = nd.label(alp > 0.1)
-    sizes = np.bincount(lbl.ravel())
-    out = {}
-    for k in np.argsort(sizes[1:])[::-1][:2] + 1:
-        near = nd.binary_dilation(lbl == k, iterations=3)
-        cx = np.where(near)[1].mean()
-        raw = rgba_img(col, alp * near)
-        if cx < 800:
-            placed = scale_place(raw, FALL_SCALE, FALL_DX, FALL_DY - SEAT)
-            out['left'] = placed
-        else:
-            # Shift wiping forearm slightly inward/upward so hand sits close to right eye & elbow meets sleeve cuff
-            placed = scale_place(raw, FALL_SCALE, FALL_DX - 26.0, FALL_DY - SEAT - 24.0)
-            out['right'] = placed
-    # Bridge right upper arm from white short-sleeve cuff into wiping elbow
-    arm_r = idle_img('arm_right')
-    cut = np.clip((705 - np.arange(H, dtype=np.float32)) / 20.0, 0.0, 1.0)[:, None]
-    arr = np.array(arm_r, dtype=np.float32)
-    arr[..., 3] *= cut
-    arr[..., :3] *= arr[..., 3:] / 255.0
-    planes = [np.array(Image.fromarray(arr[..., i]).rotate(32.0, center=(1010, 525), resample=Image.BICUBIC)) for i in range(4)]
-    a = planes[3].clip(0, 255)
-    c = np.stack(planes[:3], -1) / np.maximum(a, 1.0)[..., None] * 255.0
-    upper_wipe = Image.fromarray(np.dstack([c, a]).clip(0, 255).round().astype(np.uint8), 'RGBA')
-    return out['left'], upper_wipe, out['right']
-
-
+# ---------- Art ----------
 def extract_face_parts(fname):
     """Extract eyes & mouth via Key-Picture-First face_diff against head_blank_v2.png (0.00px blush-preserving!)."""
     blank_crop = Image.open(SRC / 'gemini-idle/head_blank_v2.png').convert('RGB').resize((600, 600), Image.LANCZOS)
@@ -264,106 +189,206 @@ def extract_face_parts(fname):
     return rgba_img(e_col, e_alp), rgba_img(m_col, m_alp)
 
 
+def sit_legs():
+    """Thighs, stockings and shoes of key_fall_v2.png. What the skirt covers may stay; hair and hand must go."""
+    rgb = np.array(Image.open(SRC / 'key_fall_v2.png').convert('RGB'), dtype=np.float32)
+    col, alp = skin(key(rgb))
+    outline = [(165, 1900), (225, 1850), (276, 1797), (338, 1800), (350, 1768), (430, 1752), (441, 1709), (492, 1714), (545, 1728), (600, 1760), (700, 1650), (1000, 1560),
+               (1060, 1586), (1130, 1622), (1195, 1645), (1290, 1698), (1410, 1800), (1410, 2010), (1000, 2080), (165, 2030)]
+    mask = region([(x * 1664 / 1568, y * 1664 / 1568) for x, y in outline], blur=1.5)
+    hand = region([(180, 1700), (420, 1700), (420, 1935), (180, 1935)], 1) * np.clip((rgb[..., 0] - 120) / 40, 0, 1) * (rgb[..., 0] > rgb[..., 1])
+    hand = nd.gaussian_filter(nd.grey_dilation(hand, size=(9, 9)), 1)
+    legs = place(rgba_img(col, alp * mask * (1 - hand)), K, (0, 0), (DX + SHIFT, DY + SEAT))
+    specks = region([(520, 2140), (541, 2147), (536, 2160), (520, 2162)], 0.6) + region([(1149, 2100), (1200, 2100), (1200, 2130), (1172, 2127)], 0.6)
+    legs = cut(legs, 1 - np.clip(specks, 0, 1))
+    # The fingers of the key picture lay on the shoes. Close the edge they leave
+    big = Image.new('RGBA', (W * 3, H * 3), (0, 0, 0, 0))
+    pen = ImageDraw.Draw(big)
+    for edge, floor in (([(452, 2212), (458, 2204), (468, 2198), (484, 2193), (502, 2192)], [(504, 2212), (470, 2222)]),
+                        ([(403, 2226), (425, 2225), (448, 2226), (466, 2222), (482, 2221), (498, 2226)], [(504, 2236), (440, 2246), (408, 2240)])):
+        pen.polygon([(x * 3, y * 3) for x, y in edge + floor], fill=(42, 42, 46, 255))
+        pen.line([(x * 3, y * 3) for x, y in edge], fill=(12, 10, 12, 255), width=5, joint='curve')
+    shoe = big.resize((W, H), Image.LANCZOS)
+    shoe.alpha_composite(legs)
+    return shoe
+
+
+def crouch_legs():
+    col, alp = skin(key(np.array(Image.open(SRC / 'gemini-fall/fall_down_legs.png').convert('RGB'), dtype=np.float32)))
+    return place(rgba_img(col, alp), 0.52, (880, 2417), (HIP[0], FLOOR))
+
+
 if __name__ == '__main__':
     images = OUT / 'images'
     images.mkdir(parents=True, exist_ok=True)
     for old in images.glob('*.png'):
         old.unlink()
 
-    # Exact transition moments between standing -> crouched -> seated and back
-    down_crouch = when(220, START, T1)
-    down_seat = when(640, START, T1)
-    up_crouch = when(640, UP, STOOD)
-    up_stand = when(220, UP, STOOD)
+    down_crouch, down_seat = when(190, 0, T1), when(880, 0, T1)
+    up_crouch, up_stand = when(880, UP, STOOD), when(170, UP, STOOD)
+    whole = [[0.0, END]]
+    FLAIL, PLANT, REST = 0.055, 0.262, 0.40          # hands up, left hand to the floor, right hand to the lap
+    LIFT, SWAP, EYE = 1.0, 1.17, 1.36                # right hand from the lap to the eye
+    DONE, BACK, DOWN = 1.95, 2.13, 2.32              # and down again
+    FREE_L, FREE_R = 2.86, 2.95                      # the idle arms take over while she rises
+    SAD, SMILE, CALM = 0.56, 2.04, 3.40
 
-    # 1. Lower body parts (crouched legs & seated folded legs)
-    down_legs = extract_down_legs()
-    sit_legs = extract_sit_legs()
-    add('fall_legs_2', down_legs, 3.5, (845, FLOOR), None, [[down_crouch, down_seat], [up_crouch, up_stand]])
-    add('fall_sit_legs', sit_legs, 3.5, (845, FLOOR), None, [[down_seat, up_crouch]])
+    # 1. Shirt, sleeves and skirt out of the idle body
+    whole_body = idle_img('torso')
+    left_seam = [(612, 440), (640, 462), (668, 500), (690, 556), (699, 620), (696, 670), (690, 716), (520, 720), (500, 560)]
+    right_seam = [(1034, 440), (1006, 468), (1002, 520), (1010, 556), (1032, 604), (1041, 648), (1032, 704), (1120, 720), (1130, 560)]
+    sleeve_l, sleeve_r = region(left_seam, 1.2), region(right_seam, 1.2)
+    # The shirt keeps a wedge of cloth under each sleeve. It shows as the underarm fold when the arm goes up
+    under_l = region([(612, 440), (598, 470), (590, 540), (612, 610), (650, 655), (697, 672), (720, 560), (668, 440)], 1.5)
+    under_r = region([(1034, 440), (1052, 478), (1066, 540), (1070, 600), (1058, 640), (1038, 662), (1000, 560), (1000, 440)], 1.5)
+    bare = np.maximum((1 - sleeve_l) * (1 - sleeve_r), np.maximum(under_l, under_r))
+    # The skirt starts where the cloth turns dark, so the waistband does not stay behind on the shirt
+    light = np.array(whole_body).astype(np.float32)[..., :3].mean(axis=2)
+    xs = np.arange(745, 995)
+    line = np.polyfit(xs, [812 + int(np.argmax(light[812:860, x] < 70)) for x in xs], 2)
+    belt = np.clip(np.arange(H)[:, None] - np.polyval(line, np.arange(W))[None, :] + 1.5, 0, 1)
+    add('fall_shirt', cut(whole_body, bare * (1 - belt)), 8.0, HIP, 'torso', whole)
+    add('fall_skirt', cut(whole_body, belt), 7.9, HIP, 'torso', [[0.0, down_seat], [up_crouch, END]])
+    add('fall_sleeve_left', cut(whole_body, sleeve_l), 8.6, SHOULDER_L, 'torso', whole)
+    add('fall_sleeve_right', cut(whole_body, sleeve_r), 8.6, SHOULDER_R, 'torso', [[0.0, SWAP], [BACK, END]])
 
-    # 2. Seated arms (viewer-left lowered arm & viewer-right wiping arm + upper-arm bridge)
-    sit_left, upper_wipe, arm_wipe = extract_sit_arms()
-    add('fall_sit_left', sit_left, 6.2, (655, 520), 'torso', [[down_seat, up_crouch]])
-    add('fall_upper_wipe', upper_wipe, 6.5, (1010, 525), 'torso', [[RAISE[0], LOWER[1]]])
-    add('fall_arm_wipe', arm_wipe, 28.0, (1120, 620), 'torso', [[RAISE[0], LOWER[1]]])
+    # 2. Legs and the seated skirt
+    add('fall_legs_2', crouch_legs(), 3.5, (HIP[0], 1500), None, [[down_crouch, down_seat], [up_crouch, up_stand]], 0)
+    add('fall_sit_legs', sit_legs(), 3.5, (HIP[0], FLOOR), None, [[down_seat, up_crouch]], 0)
+    skirt = part_art('sit_skirt', dark_cloth)
+    skirt = place(skirt, 0.9596 * K, (908, 1646), from_key(908 + 3.1, 1646 + 3.7))
+    # Its waist is a little narrower and lower than the shirt. Ease only the waistband onto the shirt
+    yy, xx = np.mgrid[:H, :W].astype(np.float32)
+    ease = smooth((965 - yy) / 125)
+    near = [yy + 12 * ease, xx + ease * (24 * smooth((890 - xx) / 130) - 7 * smooth((xx - 880) / 110))]
+    a = np.array(skirt).astype(np.float32)
+    skirt = Image.fromarray(np.dstack([nd.map_coordinates(a[..., i], near, order=1) for i in range(4)]).round().astype(np.uint8), 'RGBA')
+    add('fall_sit_skirt', skirt, 7.5, HIP, 'torso', [[down_seat, up_crouch]])
 
-    # 3. Facial expressions (startled round -> tearful cry -> shy smile -> back to idle)
-    for key_name, fname, shown in (
-        ('round', 'fall_face_round.png', [[0.0, CRY]]),
-        ('cry', 'fall_face_cry.png', [[CRY, SMILE]]),
-        ('smile', 'fall_face_smile.png', [[SMILE, CALM]]),
-    ):
-        e_img, m_img = extract_face_parts(fname)
-        add(f'fall_{key_name}_eyes', e_img, 12.0, (815, 425), 'head', shown)
-        add(f'fall_{key_name}_mouth', m_img, 13.0, (815, 425), 'head', shown)
+    # 3. Left arm: thrown out, then planted
+    add('fall_hand_left', place(part_art('down_hand_left', skin), 0.5, (1030, 1257), (500, 790)), 6.0, SHOULDER_L, 'torso', [[FLAIL, PLANT]])
+    elbow, grip = np.array(from_key(515, 1400)), 0.68 * K
+    floor_arm = place(part_art('sit_arm_floor', skin), grip, (580, 1160), elbow, 8)
+    add('fall_arm_floor', cut(floor_arm, rows(655, 20)), 3.2, SHOULDER_L, 'torso', [[PLANT, FREE_L]])
+    a = np.radians(8)
+    palm = elbow + grip * np.array([0 * np.cos(a) - 690 * np.sin(a), 0 * np.sin(a) + 690 * np.cos(a)])
 
-    # 4. Windows for Idle layers
-    windows['leg_left'] = [[0.0, down_crouch], [up_stand, END]]
-    windows['leg_right'] = [[0.0, down_crouch], [up_stand, END]]
-    windows['arm_left'] = [[0.0, down_seat], [up_crouch, END]]
-    windows['arm_right'] = [[0.0, RAISE[0]], [LOWER[1], END]]
-    windows['eyes'] = [[CALM, END]]
-    windows['mouth'] = [[CALM, END]]
+    # 4. Right arm: up in surprise, on the lap, at the eye
+    add('fall_hand_right', cut(place(part_art('down_hand_right', skin), 0.46, (674, 1684), (1128, 850)), 1 - region([(960, 480), (1120, 480), (1120, 590), (960, 625)], 1)), 6.5, SHOULDER_R, 'torso', [[FLAIL, REST]])
+    lap = place(part_art('sit_arm_lap', skin), 0.7 * K, (850, 1190), from_key(1085, 1330))
+    ex, ey = 1035.0, 797.0
+    yy, xx = np.mgrid[:H, :W]
+    knob = np.clip(37 - np.hypot(xx - ex, yy - ey), 0, 1)      # both halves end round at the elbow
+    lapping = [[REST, SWAP], [BACK, FREE_R]]
+    # The upper arm hangs behind the chest, the forearm comes forward over the lap
+    add('fall_lap_upper', cut(lap, region([(1000, 690), (1034, 676), (1066, 662), (1086, 645), (1130, 640), (1130, 900), (900, 900), (900, 690)], 0.8) * np.maximum(rows(ey, 2, False), knob)), 7.95, SHOULDER_R, 'torso', lapping)
+    add('fall_lap_fore', cut(lap, np.maximum(rows(ey, 2), knob)), 8.5, (ex, ey), 'fall_lap_upper', lapping)
+    wipe = place(part_art('sit_arm_wipe', skin), K, (0, 0), (DX, DY))
+    fore = region([from_key(*p) for p in [(880, 690), (1060, 690), (1360, 980), (1360, 1230), (1240, 1190), (1190, 1130), (1150, 1050), (1130, 960), (1000, 900), (880, 860)]], 1.2)
+    wiping = [[SWAP, BACK]]
+    # Out of the open cuff, in front of its inside. The forearm brings the fold of the elbow, so take it off here
+    a = np.array(wipe).astype(np.float32)
+    fold = region([(1078, 540), (1096, 540), (1112, 590), (1158, 655), (1140, 662), (1098, 615)], 0) > 0.5
+    fold &= nd.binary_dilation(a[..., 1] < 196, iterations=4)
+    near = nd.distance_transform_edt(fold, return_distances=False, return_indices=True)
+    a[..., :3] = np.where(fold[..., None], nd.gaussian_filter(a[..., :3][tuple(near)], (3, 3, 0)), a[..., :3])
+    bare_arm = Image.fromarray(a.round().astype(np.uint8), 'RGBA')
+    add('fall_wipe_upper', cut(bare_arm, region([(1088, 541), (1072, 556), (1058, 576), (1048, 600), (1043, 628), (1040, 690), (1166, 690), (1166, 588)], 0.8)), 8.65, SHOULDER_R, 'torso', wiping)
+    add('fall_wipe_fore', cut(wipe, fore), 28.0, from_key(1262, 1130), 'torso', wiping)
+    shirt = place(part_art('sit_upper_wipe', lambda p: p), 0.7008 * K, (816.8, 1211.5), from_key(816.8 + 0.3, 1211.5 - 114.4))
+    add('fall_wipe_sleeve', cut(shirt, region([from_key(*p) for p in [(1000, 850), (985, 900), (1000, 960), (1030, 1010), (1062, 1060), (1085, 1130), (1200, 1130), (1200, 850)]], 1.5)), 8.6, SHOULDER_R, 'torso', wiping)
 
-    # 5. Tracks (whole-body drop, bow, sway, head tilt, tear-wiping hand motion, shadow)
-    tracks['torso.y'] = keys(drop)
-    tracks['torso.x'] = keys(lambda t: -16.0 * np.sin(np.radians(lean(t))) + 18.0 * swing(t))
-    tracks['torso.rotate'] = keys(lambda t: lean(t) + 2.4 * swing(t, 0.03), tolerance=0.12)
-    tracks['head.y'] = keys(lambda t: 1.0 * lean(max(0.0, t - 0.03)))
-    tracks['head.rotate'] = [
-        [0.0, 0.0], [0.05, -6.0], [START, -6.0], [T1 + 0.08, 5.0], [CRY, 2.0],
-        [T1 + 0.55, -5.0], [RAISE[1], -2.0], [T1 + 1.15, 3.0], [T1 + 1.35, -1.0],
-        [T1 + 1.55, 3.0], [SMILE, 5.0], [T1 + 2.08, 8.0], [UP - HELD, 3.0],
-        [UP, 2.0], [STOOD, -2.0], [END, 0.0],
-    ]
+    # 5. Faces
+    for name, shown in (('round', [[0.0, SAD]]), ('cry', [[SAD, SMILE]]), ('smile', [[SMILE, CALM]])):
+        eyes, mouth = extract_face_parts(f'fall_face_{name}.png')
+        add(f'fall_{name}_eyes', eyes, 12.0, (815, 425), 'head', shown)
+        add(f'fall_{name}_mouth', mouth, 13.0, (815, 425), 'head', shown)
 
-    # Standing legs compress slightly as she starts dropping and stretches back as she stands
+    # 6. Idle layers. The body is hidden but still leads everything that hangs from it
+    windows['torso'] = [[round(END - 0.004, 4), END]]
     for leg in ('leg_left', 'leg_right'):
-        tracks[f'{leg}.stretch'] = keys(
-            lambda t: max(0.75, (FLOOR - 1230.0 - min(220.0, max(-14.0, drop(t)))) / (FLOOR - 1230.0)),
-            tolerance=0.002,
-        )
+        windows[leg] = [[0.0, down_crouch], [up_stand, END]]
+    windows['arm_left'] = [[0.0, FLAIL], [FREE_L, END]]
+    windows['arm_right'] = [[0.0, FLAIL], [FREE_R, END]]
+    windows['eyes'] = windows['mouth'] = [[CALM, END]]
 
-    # Wiping hand gentle 3-wipe motion + soft entry/exit
-    def wipe_rot(t):
-        t = float(t)
-        if t < RAISE[0] or t > LOWER[1]:
-            return 0.0
-        if t < RAISE[1]:
-            u = (t - RAISE[0]) / (RAISE[1] - RAISE[0])
-            return 22.0 * (1.0 - smooth(u))
-        if t > LOWER[0]:
-            u = (t - LOWER[0]) / (LOWER[1] - LOWER[0])
-            return 22.0 * smooth(u)
-        # 3 gentle tear-wipes
-        w = (t - RAISE[1]) / (LOWER[0] - RAISE[1])
-        return 7.0 * np.sin(3.0 * 2.0 * np.pi * w) * np.sin(np.pi * w)
+    # 7. Tracks
+    tracks['torso.x'] = keys(lambda t: torso(t)[0])
+    tracks['torso.y'] = keys(lambda t: torso(t)[1], tolerance=0.6)
+    tracks['torso.rotate'] = keys(lambda t: torso(t)[2], tolerance=0.06)
+    tracks['head.rotate'] = keys(lambda t: torso(t)[3], tolerance=0.08)
+    tracks['head.y'] = keys(lambda t: np.clip(0.4 * torso(t)[4], -4, 10), tolerance=0.2)
+    leg_left = curve((0, 0), (0.13, 8), (down_crouch, 10), (UP, 4), (3.0, 4), (3.24, 0), (END, 0))
+    leg_right = curve((0, 0), (0.13, 1), (down_crouch, 4), (UP, 5), (3.0, 5), (3.22, 0), (END, 0))
+    for leg, turn in (('leg_left', leg_left), ('leg_right', leg_right)):
+        tracks[f'{leg}.x'] = keys(lambda t: torso(t)[0] if t < down_crouch or t > up_stand else 0)
+        tracks[f'{leg}.rotate'] = keys(turn, tolerance=0.08)
+        tracks[f'{leg}.stretch'] = keys(lambda t: np.clip((FLOOR - 1230 - min(torso(t)[1], 220)) / (FLOOR - 1230), 0.75, 1.02) if t < T1 or t > UP else 0.82, tolerance=0.002)
+    top, foot = np.array([HIP[0], 1493.0]), np.array([979.0, 2426.0])       # the toe that comes lowest
 
-    tracks['fall_arm_wipe.rotate'] = keys(wipe_rot, RAISE[0], LOWER[1], tolerance=0.2)
-    tracks['fall_arm_wipe.opacity'] = [
-        [RAISE[0], 0.0], [round(RAISE[0] + 0.08, 4), 1.0, 'linear'],
-        [round(LOWER[1] - 0.08, 4), 1.0, 'step'], [LOWER[1], 0.0, 'linear'],
-    ]
+    def crouch(t):
+        """The feet stay on the floor and slide away as the hips come down."""
+        x, y = torso(t)[:2]
+        turn = 4 + 36 * float(np.clip((y - 170) / 720, 0, 1)) ** 1.2
+        a = np.radians(turn)
+        c, n = np.cos(a), np.sin(a)
+        dx = foot[0] - top[0]
+        size = float(np.clip((FLOOR - 6 - (1160 + y) - dx * n) / ((foot[1] - top[1]) * c), 0.55, 1.08))
+        at = lambda p: np.array([p[0] - HIP[0], FLOOR + (p[1] - FLOOR) * size - 1500])
+        spin = lambda v: np.array([v[0] * c - v[1] * n, v[0] * n + v[1] * c])
+        return HIP[0] + x - (HIP[0] + spin(at(top))[0]), FLOOR - 6 - (1500 + spin(at(foot))[1]), turn, size
 
-    # Shadow widens smoothly as she sits on the floor
-    tracks['shadow.scale'] = keys(lambda t: 1.0 + 0.45 * max(0.0, drop(t)) / SEAT, tolerance=0.005)
-    tracks['shadow.x'] = keys(lambda t: 35.0 * max(0.0, drop(t)) / SEAT)
+    for a0, b0 in ((down_crouch, down_seat), (up_crouch, up_stand)):
+        for k, prop in enumerate(('x', 'y', 'rotate', 'stretch')):
+            tracks.setdefault(f'fall_legs_2.{prop}', []).extend([[round(float(x), 4), round(float(crouch(x)[k]), 4), 'linear'] for x in np.linspace(a0, b0, 19)])
+    tracks['fall_sit_legs.y'] = keys(lambda t: min(0, torso(t)[1] - SEAT), down_seat, up_crouch)
+    tracks['fall_sit_legs.x'] = keys(lambda t: 0.6 * (torso(t)[0] - SHIFT), down_seat, up_crouch)
+    tracks['fall_sit_skirt.rotate'] = keys(lambda t: -0.65 * torso(t)[2], down_seat, up_crouch, 0.08)
+
+    # Arms: + turns the left hand outwards, - the right one
+    tracks['arm_left.rotate'] = keys(curve((0, 0), (0.07, 14), (0.1, 14), (FREE_L, 4), (3.04, -4), (3.22, -13), (3.45, -11), (END, 0)), tolerance=0.15)
+    tracks['arm_right.rotate'] = keys(curve((0, 0), (0.07, -16), (0.1, -16), (FREE_R, 10), (3.04, 9), (3.22, 13), (3.45, 11), (END, 0)), tolerance=0.15)
+    for side, sign in (('left', 1), ('right', -1)):
+        lean_in = [(3.04, -1), (3.22, -4), (3.45, -3), (END, 0)]
+        out = [(0, 0), (0.07, 17), (0.13, 27), (0.2, 24), (0.33, 10), (0.45, 2), (UP, 2)] if side == 'left' else [(0, 0), (0.07, 14), (0.13, 24), (0.24, 26), (0.33, 20), (REST, 13), (0.56, 0), (LIFT, 0), (SWAP, 12), (BACK, 12), (DOWN, 0), (UP, 0)]
+        tracks[f'fall_sleeve_{side}.rotate'] = keys(lambda t: sign * curve(*out, *lean_in)(t), tolerance=0.15)
+    tracks['fall_hand_left.rotate'] = keys(curve((FLAIL, -14), (0.13, 8), (0.17, 7), (PLANT, -24)), FLAIL, PLANT, 0.15)
+    tracks['fall_hand_right.rotate'] = keys(curve((FLAIL, 24), (0.14, -4), (0.24, -10), (0.32, -2), (REST, 26)), FLAIL, REST, 0.15)
+
+    seat = 1.6
+    palm_world = world(palm, seat)
+
+    def planted(t):
+        """Turn and size of the arm that keep the palm on its place on the floor."""
+        u = float(smooth(min((t - PLANT) / 0.075, (FREE_L - t) / 0.12)))
+        shoulder, (_, _, lean, _, _) = world(SHOULDER_L, t), torso(t)
+        now, was = palm_world - shoulder, palm - np.array(SHOULDER_L)
+        turn = np.degrees(np.arctan2(now[1], now[0]) - np.arctan2(was[1], was[0])) - lean
+        return turn * u + (6 * (1 - u) if t < 1 else 0), 1 + (np.clip(np.hypot(*now) / np.hypot(*was), 0.93, 1.08) - 1) * u
+
+    tracks['fall_arm_floor.rotate'] = keys(lambda t: planted(t)[0], PLANT, FREE_L, 0.05)
+    tracks['fall_arm_floor.scale'] = keys(lambda t: planted(t)[1], PLANT, FREE_L, 0.0008)
+    tracks['fall_lap_upper.rotate'] = keys(curve((REST, -14), (0.56, 0), (LIFT, 0), (SWAP, -14), (BACK, -14), (DOWN, 0), (FREE_R, 0)), REST, FREE_R, 0.1)
+    tracks['fall_lap_fore.rotate'] = keys(curve((REST, -20), (0.58, 0), (LIFT, 0), (SWAP, 74), (BACK, 74), (DOWN, 0), (UP, 0), (FREE_R, -8)), REST, FREE_R, 0.15)
+
+    def wiping_hand(t):
+        base = curve((SWAP, -52), (EYE, 9), (DONE, 9), (BACK, -52))(t)
+        return base + (4 * np.sin(2 * np.pi * (t - EYE) / 0.295) * np.sin(np.pi * (t - EYE) / (DONE - EYE)) if EYE < t < DONE else 0)
+
+    tracks['fall_wipe_fore.rotate'] = keys(wiping_hand, SWAP, BACK, 0.12)
+
+    for prop, far in (('x', -8), ('y', -5)):
+        tracks[f'fall_wipe_fore.{prop}'] = keys(curve((SWAP, 0), (EYE, far), (DONE, far), (BACK, 0)), SWAP, BACK, 0.3)
+
+    low = lambda t: max(0.0, torso(t)[1]) / SEAT
+    tracks['shadow.scale'] = keys(lambda t: 1.0 + 0.45 * low(t), tolerance=0.005)
+    tracks['shadow.x'] = keys(lambda t: 0.5 * torso(t)[0] + 20 * low(t), tolerance=0.6)
 
     motion = {
-        'format': 'pkp-action/1',
-        'id': 'fall',
-        'characterId': 'chunhyang',
-        'label': '꽈당',
-        'description': '깜짝 놀라 폭 주저앉고, 울먹이며 눈물을 닦다가 수줍게 웃으며 일어나기',
-        'duration': END,
-        'states': {'T1': T1, 'T2': T2, 'T1R': round(RISE + STAND + OPEN, 3)},
-        'floor': FLOOR,
-        'keep': list(IDLE_LAYERS),
-        'windows': windows,
-        'parts': parts,
-        'tracks': tracks,
+        'format': 'pkp-action/1', 'id': 'fall', 'characterId': 'chunhyang', 'label': '꽈당',
+        'description': '발이 미끄러져 폭 주저앉고, 바닥을 짚은 채 눈물을 닦다가 수줍게 웃으며 일어나기',
+        'duration': END, 'states': {'T1': T1, 'T2': round(UP - T1, 3), 'T1R': round(END - UP, 3)}, 'floor': FLOOR,
+        'keep': list(IDLE_LAYERS), 'windows': windows, 'parts': parts, 'tracks': tracks,
     }
     (OUT / 'motion.json').write_text(json.dumps(motion, ensure_ascii=False, indent=2) + '\n')
-    print(f'Built chunhyang/fall (v2): {len(parts)} parts, {sum(f.stat().st_size for f in images.glob("*.png")) // 1024} KB')
-    print(f'Windows: down_crouch={down_crouch}, down_seat={down_seat}, up_crouch={up_crouch}, up_stand={up_stand}, END={END}')
+    print(f'Built chunhyang/fall: {len(parts)} parts, {sum(f.stat().st_size for f in images.glob("*.png")) // 1024} KB; crouch {down_crouch}-{down_seat}, {up_crouch}-{up_stand}')

@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from build_chunhyang import H, OUT as IDLE, PAD, ROOT, SRC, W, key, skin
+from build_chunhyang import H, OUT as IDLE, PAD, ROOT, SRC, W, key, skin, SLIT, thighs
 
 OUT = ROOT / 'assets/characters/chunhyang/greet'
 IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.json').read_text())['layers']}
@@ -25,27 +25,11 @@ ELBOW = {'left': (695, 845), 'right': (1065, 840)}
 T1, T2 = 0.36, 2.40
 CUTS = 12
 
-_TURN_KEY = {
-    'left':  [0.0, -2.0, -4.5, -7.0, -9.5, -12.0, -14.0, -14.0],
-    'right': [0.0, -1.0, -2.0, -3.0, -4.0, -5.0,  -5.5,  -5.5],
-}
-
-def _interp_list(vals, n_cuts):
-    xs = np.linspace(0, len(vals) - 2, n_cuts + 1)
-    idx = np.arange(len(vals) - 1)
-    interp = np.interp(xs, idx, vals[:-1])
-    return [round(float(v), 2) for v in interp] + [float(vals[-1])]
-
-_TURN_L = _interp_list(_TURN_KEY['left'], CUTS)
-_TURN_R = _interp_list(_TURN_KEY['right'], CUTS)
-TURN = {f't1_{c}': {'left': _TURN_L[c], 'right': _TURN_R[c]} for c in range(1, CUTS + 1)}
-TURN['t2'] = {'left': _TURN_L[-1], 'right': _TURN_R[-1]}
-
 _FORE_KEY = {
     'left': [
-        ((565, 920), (430, 1270)),
-        ((585, 912), (528, 1242)),
-        ((615, 895), (650, 1142)),
+        ((592, 920), (430, 1270)),
+        ((602, 910), (528, 1242)),
+        ((622, 893), (650, 1142)),
         ((648, 868), (755, 975)),
         ((672, 852), (805, 650)),
         ((686, 846), (832, 465)),
@@ -53,9 +37,9 @@ _FORE_KEY = {
         ((695, 845), (848, 390)),
     ],
     'right': [
-        ((1100, 920), (1240, 1265)),
-        ((1095, 912), (1258, 1205)),
-        ((1090, 898), (1285, 1095)),
+        ((1087, 920), (1240, 1265)),
+        ((1087, 911), (1258, 1205)),
+        ((1086, 897), (1285, 1095)),
         ((1084, 882), (1298, 945)),
         ((1078, 868), (1288, 780)),
         ((1072, 856), (1262, 635)),
@@ -86,17 +70,6 @@ def idle_img(name):
     full = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     full.alpha_composite(Image.open(IDLE / layer['src']).convert('RGBA'), tuple(layer['rect'][:2]))
     return full
-
-
-def turn_rgba(image, centre, degrees):
-    if abs(degrees) < 1e-4:
-        return image
-    rgba = np.array(image).astype(np.float32)
-    rgba[..., :3] *= rgba[..., 3:] / 255.0
-    planes = [np.array(Image.fromarray(rgba[..., i]).rotate(-degrees, center=centre, resample=Image.BICUBIC)) for i in range(4)]
-    alpha = planes[3].clip(0, 255)
-    colour = np.stack(planes[:3], -1) / np.maximum(alpha, 1.0)[..., None] * 255.0
-    return Image.fromarray(np.dstack([colour, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def shift_rgba(image, dx, dy):
@@ -149,52 +122,53 @@ def load_t2_forearms():
 
 def load_gathered_legs():
     rgb = np.array(Image.open(SRC / 'key_greet_v2.png').convert('RGB'), dtype=np.float32)
-    col, alp = skin(key(rgb))
-    yy = np.arange(H, dtype=np.float32)[:, None]
-    xx = np.arange(W, dtype=np.float32)[None, :]
-    hem_y = np.where(xx < 920, 1326.0, 1300.0)
-    hem_mask = np.clip((yy - hem_y) / 8.0, 0.0, 1.0)
-    x_mask = ((xx >= 580) & (xx <= 1110)).astype(np.float32)
-    leg_alp = alp * hem_mask * x_mask
-    ext_col = col.copy()
-    ext_alp = leg_alp.copy()
-    for x in range(600, 1080):
-        col_mask = leg_alp[1300:1360, x]
-        if col_mask.max() > 0.5:
-            y_top = 1300 + int(np.argmax(col_mask > 0.5))
-            for y in range(max(1250, y_top - 40), y_top):
-                ext_col[y, x] = col[y_top + 2, x]
-                ext_alp[y, x] = leg_alp[y_top + 2, x] * np.clip((y - (y_top - 40)) / 8.0, 0.0, 1.0)
-    img = Image.fromarray(np.dstack([ext_col, ext_alp * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
+    col, alp = thighs(key(rgb), SLIT)
+    img = Image.fromarray(np.dstack([col, alp * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA')
     return shift_rgba(img, 0, -4)
 
 
-def upper_arm(side, deg):
-    arm = idle_img(f'arm_{side}')
-    cut = np.clip((790 - np.arange(H, dtype=np.float32)) / 24.0, 0.0, 1.0)[:, None]
-    return turn_rgba(masked(arm, cut), SHOULDER[side], deg)
+def lay(image, bone, target, along, across):
+    """Put a bone of the picture on another one. along and across are the scales on and beside the bone."""
+    (p, q), (u, v) = np.array(bone, float), np.array(target, float)
+    e, f = (q - p) / np.hypot(*(q - p)), (v - u) / np.hypot(*(v - u))
+    back = np.outer(e, f) / along + np.outer([-e[1], e[0]], [-f[1], f[0]]) / across
+    off = p - back @ u
+    rgba = np.array(image).astype(np.float32)
+    rgba[..., :3] *= rgba[..., 3:] / 255.0
+    way = (*back[0], off[0], *back[1], off[1])
+    planes = [np.array(Image.fromarray(rgba[..., i]).transform((W, H), Image.AFFINE, way, Image.BICUBIC)) for i in range(4)]
+    alpha = planes[3].clip(0, 255)
+    colour = np.stack(planes[:3], -1) / np.maximum(alpha, 1.0)[..., None] * 255.0
+    return Image.fromarray(np.dstack([colour, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
-def idle_forearm(side):
-    arm = idle_img(f'arm_{side}')
-    cut = np.clip((np.arange(H, dtype=np.float32) - 855) / 14.0, 0.0, 1.0)[:, None]
-    return masked(arm, cut)
+def half_arm(side, fore, short=0, round_to=43):
+    """The idle arm above or below the elbow. Both halves end round there, the upper one inside the forearm."""
+    a, b = np.array(SHOULDER[side], float), np.array(FORE_BONES[side][0][0], float)
+    way = (b - a) / np.hypot(*(b - a))
+    yy, xx = np.mgrid[:H, :W]
+    past = (xx - b[0]) * way[0] + (yy - b[1]) * way[1]
+    back = 0 if fore else short
+    size = 44 if fore else round_to
+    knob = np.clip(size - np.hypot(xx - b[0] + back * way[0], yy - b[1] + back * way[1]), 0, 1)
+    past = past if fore or not short else past + back + size * 0.6
+    return masked(idle_img(f'arm_{side}'), np.maximum(np.clip((past if fore else -past) + 0.5, 0, 1), knob))
+
+
+def upper_pose(side, n):
+    x, y = FORE_BONES[side][n][0]
+    return [list(SHOULDER[side]), [x + (15 if n < 0 or n > CUTS // 2 else 0), y]]
+
+
+def length(bone):
+    return math.hypot(bone[1][0] - bone[0][0], bone[1][1] - bone[0][1])
 
 
 def limbs_spec():
     found = {}
-    names = [f't1_{c}' for c in range(1, CUTS + 1)] + ['t2']
     for side in ('left', 'right'):
-        x, y = SHOULDER[side]
-        angles = [0.0] + [TURN[n][side] for n in names]
-        poses = [[[x, y], [round(x - 300 * math.sin(math.radians(d)), 1), round(y + 300 * math.cos(math.radians(d)), 1)]] for d in angles]
-        found[f'upper_{side}'] = {'poses': poses, 'anchor': 0, 'stretch': 0, 'from': f'arm_{side}'}
-        found[f'fore_{side}'] = {
-            'poses': [[list(b[0]), list(b[1])] for b in FORE_BONES[side]],
-            'anchor': 0.85,
-            'stretch': 0.35,
-            'from': f'arm_{side}',
-        }
+        found[f'upper_{side}'] = {'poses': [upper_pose(side, n) for n in [*range(CUTS + 1), -1]], 'anchor': 0, 'stretch': 0, 'from': f'arm_{side}'}
+        found[f'fore_{side}'] = {'poses': [[list(b[0]), list(b[1])] for b in FORE_BONES[side]], 'anchor': 0, 'stretch': 0, 'from': f'arm_{side}'}
     return found
 
 
@@ -250,14 +224,16 @@ if __name__ == '__main__':
         prefix = f't1_{cut}'
         for side, z_up in (('left', 6), ('right', 6.5)):
             s = side[0]
-            up = upper_arm(side, TURN[prefix][side])
+            pose, rest = upper_pose(side, cut), upper_pose(side, 0)
+            up = lay(half_arm(side, False) if cut <= CUTS // 2 else half_arm(side, False, 34, 25), rest, pose, length(pose) / length(rest), 1)
             add(f'{prefix}_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', up, z_up, SHOULDER[side], 'T1', 'torso',
                 limb=f'upper_{side}', cut=cut)
-            if cut <= CUTS // 2:
-                f_img = idle_forearm(side)
+            bone, own = FORE_BONES[side][cut], FORE_BONES[side][0 if cut <= CUTS // 2 else -1]
+            size = (length(bone) / length(own)) ** 0.35
+            f_img = lay(half_arm(side, True) if cut <= CUTS // 2 else t2_fore[side], own, bone, size, size)
+            if cut <= 2:
                 z_f = 6.2 if side == 'left' else 6.7
             else:
-                f_img = t2_fore[side]
                 z_f = 28 if side == 'left' else 26
             add(f'{prefix}_fore_{s}', f'{"왼" if side=="left" else "오른"}팔 아래', f_img, z_f, ELBOW[side], 'T1', 'torso',
                 limb=f'fore_{side}', cut=cut)
@@ -266,7 +242,8 @@ if __name__ == '__main__':
 
     for side, z_up, z_f in (('left', 6, 28), ('right', 6.5, 26)):
         s = side[0]
-        add(f't2_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', upper_arm(side, TURN['t2'][side]),
+        add(f't2_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', 
+            lay(half_arm(side, False, 34, 25), upper_pose(side, 0), upper_pose(side, -1), length(upper_pose(side, -1)) / length(upper_pose(side, 0)), 1),
             z_up, SHOULDER[side], 'T2', 'torso', limb=f'upper_{side}')
         extra = {'joints': ['greet_wrist_right']} if side == 'right' else {}
         add(f't2_fore_{side}', f'{"왼" if side=="left" else "오른"}팔 아래', t2_fore[side],
