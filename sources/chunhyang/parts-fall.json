@@ -87,6 +87,10 @@
           "body": "leg_right",
           "draws": "바닥에 W자로 앉은 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
         },
+        "w_deep_skirt": {
+          "body": "skirt",
+          "draws": "무릎을 모아 깊게 굽힌 자세의 치마 (허리 위까지 여유)"
+        },
         "w_deep_leg_left": {
           "body": "leg_left",
           "draws": "무릎을 모아 깊게 굽힌 자세의 화면 왼쪽 다리 (치마 속까지 여유)"
@@ -94,6 +98,10 @@
         "w_deep_leg_right": {
           "body": "leg_right",
           "draws": "무릎을 모아 깊게 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
+        },
+        "w_bent_skirt": {
+          "body": "skirt",
+          "draws": "무릎을 모아 반쯤 굽힌 자세의 치마 (허리 위까지 여유)"
         },
         "w_bent_leg_left": {
           "body": "leg_left",

@@ -35,7 +35,7 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'w_sit_skirt': '앉은 치마',
+    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_sit_skirt': '앉은 치마',
     'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
     'w_sit_leg_left': '앉은 왼다리', 'w_sit_leg_right': '앉은 오른다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
@@ -94,12 +94,14 @@ W_POSE = {
 }
 # Size and place that lay each received picture on its key picture
 W_FIT = {
-    'w_sit_skirt': (0.975, (3.5, 103.0)), 'w_sit_leg_left': (0.9937, (-14.5, 12.5)), 'w_sit_leg_right': (0.9922, (9.3, 25.9)),
+    'w_sit_leg_left': (0.9937, (-14.5, 12.5)), 'w_sit_leg_right': (0.9922, (9.3, 25.9)),
     'w_deep_leg_left': (0.9767, (-0.7, 46.2)), 'w_deep_leg_right': (0.987, (0.6, 32.9)),
     'w_bent_leg_left': (0.9902, (-1.7, 19.5)), 'w_bent_leg_right': (1.0149, (-22.5, -36.0)),
 }
 
-TALL = {'w_sit_skirt': 0.91}          # the hem ends above the knees
+# The skirts are drawn in canvas place: size and place against the thighs, and the hem as received (x, y) where it has to be brought level
+SKIRT = {'sit': (0.9941, (-6.1, 13.1), None), 'bent': (0.8807, (90.4, 188.5), None),
+         'deep': (0.8835, (92.0, 229.0), [(606, 2015), (640, 2030), (700, 2036), (800, 2015), (900, 1992), (960, 1985), (1060, 1988)])}
 
 
 def w_place(pose, point):
@@ -120,16 +122,42 @@ def nylon(a):
     return (r < 205) & (r > 45) & (r - b > 7) & (r > g + 3) & (r + g + b < 480)
 
 
+def w_skirt(pose, band):
+    """The tight skirt of a pose, up to the top of the waistband, which is `band` wide."""
+    size, move, hem = SKIRT[pose]
+    img = drawn(f'w_{pose}_skirt', None, (0, 0))
+    if hem:          # from the waist seam down, every column ends at the same height
+        seam, level = 1660, 2005
+        end = np.interp(xx[0], *zip(*hem))[None]
+        a = np.array(img).astype(np.float32)
+        a[..., :3] *= a[..., 3:] / 255
+        at = np.where(yy > seam, seam + (yy - seam) * (end - seam) / (level - seam), yy)
+        a = np.dstack([nd.map_coordinates(a[..., i], [at, xx], order=1) for i in range(4)])
+        a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+        img = Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+    x, y = zip(*(w_place(pose, q) for q in W_POSE[pose]['waist']))
+    img = shifted(img, move, size)
+    # The waistband is as wide as the shirt, easing into the hips
+    a = np.array(img).astype(np.float32)
+    top, (px, _) = int(max(y)) + 4, w_waist(pose)
+    on = np.where(a[top, :, 3] > 128)[0]
+    mid, wide = (on[0] + on[-1]) / 2, (band + 2) / (on[-1] - on[0])
+    ease = np.clip((yy - top) / 190, 0, 1)
+    ease = 1 - ease * ease * (3 - 2 * ease)
+    a[..., :3] *= a[..., 3:] / 255
+    at = mid + (xx - (mid + (px - mid) * ease)) / (1 + (wide - 1) * ease)
+    a = np.dstack([nd.map_coordinates(a[..., i], [yy, at], order=1) for i in range(4)])
+    a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+    img = Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+    return masked(img, np.clip(yy - np.interp(xx[0], x, y)[None] + 1, 0, 1))
+
+
 def w_part(name):
     pose = name.split('_')[1]
     size, (mx, my) = W_FIT[name]
     ox, oy = w_place(pose, (0, 0))
     f = W_POSE[pose]['size']
-    tall, wy = TALL.get(name, 1.0), w_waist(pose)[1]
-    img = drawn(name, None, (ox + f * mx, tall * (oy + f * my) + (1 - tall) * wy), size * f, tall=tall)
-    if 'skirt' in name:          # up to the top of the waistband
-        x, y = zip(*(w_place(pose, q) for q in W_POSE[pose]['waist']))
-        return masked(img, np.clip(yy - np.interp(xx[0], x, y)[None] + 1, 0, 1))
+    img = drawn(name, None, (ox + f * mx, oy + f * my), size * f)
     # The stocking takes the colours it has in the key picture
     a = np.array(img).astype(np.float32)
     k = np.array(shifted(Image.open(SRC / f'gemini-fall/w/w_key_{pose}.png').convert('RGBA'), (ox, oy), f)).astype(np.float32)
@@ -152,6 +180,8 @@ def w_part(name):
     skin = lambda p: (p[..., 3] > 200) & (p[..., :3].min(axis=2) > 150)
     if skin(a).sum() > 50:
         tone = nd.gaussian_filter(skin(a).astype(np.float32), 1.2)[..., None]
+        if pose == 'sit':          # no skin below the hem
+            a[..., 3] *= 1 - tone[..., 0].clip(0, 1) * np.clip((yy - 2215) / 6, 0, 1)
         a[..., :3] += tone * (np.median(idle[skin(idle)][:, :3], axis=0) - np.median(a[skin(a)][:, :3], axis=0))
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
@@ -336,31 +366,25 @@ if __name__ == '__main__':
     # 5. Skirts: over the shirt, up to the top of the waistband
     line = np.interp(xx[0], [700, 733, 800, 866, 930, 998, 1040], [820, 824, 832, 835, 834, 827, 822])
     standing = masked(idle_layer('torso'), np.clip(yy - line[None] + 1.5, 0, 1))
+    across = np.where(np.array(standing)[int(WAIST[1]) + 12, :, 3] > 128)[0]
+    band = int(across[-1] - across[0])
     skirts = {
-        'fall_skirt': (standing, WAIST, [[START, SEAT], [LIFT, OPEN]]),
-        'w_sit_skirt': (w_part('w_sit_skirt'), w_waist('sit'), [[SEAT, LIFT]]),
+        'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
+        'w_bent_skirt': (w_skirt('bent', band), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
+        'w_deep_skirt': (w_skirt('deep', band), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
+        'w_sit_skirt': (w_skirt('sit', band), w_waist('sit'), [[SEAT, LIFT]]),
     }
-    fold = lambda y: float(np.interp(y, [826, 1050, 1310, 1480, 1650, 1800, 1900], [1, 1, 0.85, 0.8, 0.73, 0.62, 0.58]))
-    # The skirt follows the body late and swings out
-    lag = lambda t: (0.7 if t < SEAT else 0.3) * body(max(0.0, t - 0.03))[2]
-
-    def hang(t):
-        """Keeps the waistband on the body: `stretch` works about the floor and `rotate` about the pivot, so both move it."""
-        x, y = body(t)[:2]
-        a, off = np.radians(lag(t)), (FLOOR - WAIST[1]) * (1 - fold(y))
-        return x - WAIST[0] + off * np.sin(a), y - WAIST[1] - off * np.cos(a)
-
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
-        if name == 'fall_skirt':          # the same skirt all the way down: it only gets lower as the thighs come forward
-            move(name, 'stretch', lambda t: fold(body(t)[1]), START, OPEN, 0.002)
-            move(name, 'x', lambda t: hang(t)[0], START, OPEN)
-            move(name, 'y', lambda t: hang(t)[1], START, OPEN, 0.6)
-        else:          # folded over the thighs: it changes height together with its legs, so they stay fitted
-            move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
+        move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
+        if name == 'fall_skirt':
+            move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
+        else:          # tight over the thighs: it changes height together with its legs, so they stay fitted
             move(name, 'stretch', lambda t, p=pivot: (FLOOR - body(t)[1]) / (FLOOR - p[1]), when[0][0], when[-1][1], 0.001)
 
-    move('fall_skirt', 'rotate', lag, START, OPEN, 0.06)
+    # The skirt follows the body late and swings out
+    late = lambda t: body(max(0.0, t - 0.03))[2]
+    move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
     move('w_sit_skirt', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
