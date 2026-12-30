@@ -3,7 +3,7 @@
   "character": "chunhyang",
   "action": "fall",
   "keyImage": "key_fall_v2.png",
-  "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 머리, 머리카락, 블라우스, 초커는 Idle 파츠를 그대로 쓴다. 팔찌는 언제나 화면 오른쪽 손목에만 있다. 뼈대는 scripts/characters/preview_chunhyang_fall_skeleton_v4.py (PO 확인 2026-12-30). *_cover_*, up_rise_* 는 자세를 맞추는 키 그림이고, 엔진에는 부품만 쓴다. 부품은 가려지는 곳까지 여유 있게 그려 관절에서 돌리고 흔들 수 있어야 한다 (PO 지시 2026-12-30).",
+  "rule": "그림 한 장에 부위 하나. 폴더, 파일, 레이어 이름은 구간 이름으로 시작한다. 머리, 머리카락, 블라우스, 초커는 Idle 파츠를 그대로 쓴다. 팔찌는 언제나 화면 오른쪽 손목에만 있다. 뼈대는 scripts/characters/preview_chunhyang_fall_skeleton_v5.py (W자 다리, PO 확인 2026-12-30). *_cover_*, up_rise_*, w_key_* 는 자세를 맞추는 키 그림이고, 엔진에는 부품만 쓴다. 부품은 가려지는 곳까지 여유 있게 그려 관절에서 돌리고 흔들 수 있어야 한다 (PO 지시 2026-12-30).",
   "bodies": [
     "skirt",
     "arm_left",
@@ -48,18 +48,6 @@
           "body": "arm_right",
           "draws": "치마에 얹은 오른쪽 팔뚝과 손, 팔찌 (팔꿈치까지 여유)"
         },
-        "sit_skirt_fold": {
-          "body": "skirt",
-          "draws": "앉은 치마 (허리 위까지 여유)"
-        },
-        "sit_leg_near": {
-          "body": "leg_left",
-          "draws": "앉은 앞다리 (치마 속까지 여유)"
-        },
-        "sit_leg_far": {
-          "body": "leg_right",
-          "draws": "앉은 뒷다리 (앞다리 뒤까지 온전히)"
-        },
         "sit_sleeve_left": {
           "body": "upper",
           "draws": "왼쪽 소매 (둥근 어깨까지)"
@@ -74,38 +62,56 @@
       "label": "미끄러지기",
       "state": "T1",
       "time": "0 ~ 착지",
-      "parts": {
-        "down_skirt": {
-          "body": "skirt",
-          "draws": "무릎 굽힌 치마 (허리 위까지 여유)"
-        },
-        "down_deep_skirt": {
-          "body": "skirt",
-          "draws": "깊게 굽힌 무릎을 따라 접힌 치마. 일어설 때도 같이 쓴다"
-        },
-        "down_leg_near": {
-          "body": "leg_left",
-          "draws": "굽힌 앞다리 (치마 속까지 여유)"
-        },
-        "down_leg_far": {
-          "body": "leg_right",
-          "draws": "굽힌 뒷다리 (앞다리 뒤까지 온전히)"
-        },
-        "down_deep_near": {
-          "body": "leg_left",
-          "draws": "깊게 굽힌 앞다리 (치마 속까지 여유). 일어설 때도 같이 쓴다"
-        },
-        "down_deep_far": {
-          "body": "leg_right",
-          "draws": "깊게 굽힌 뒷다리 (앞다리 뒤까지 온전히)"
-        }
-      }
+      "parts": {}
     },
     "up": {
       "label": "일어나기",
       "state": "T1R",
       "time": "미소 뒤 ~ Idle",
       "parts": {}
+    },
+    "w": {
+      "label": "W자 다리",
+      "state": "T1",
+      "time": "넘어지기, 앉기, 일어나기에 같이 쓴다",
+      "parts": {
+        "w_sit_skirt": {
+          "body": "skirt",
+          "draws": "바닥에 W자로 앉은 자세의 치마 (허리 위까지 여유)"
+        },
+        "w_sit_leg_left": {
+          "body": "leg_left",
+          "draws": "바닥에 W자로 앉은 자세의 화면 왼쪽 다리 (치마 속까지 여유)"
+        },
+        "w_sit_leg_right": {
+          "body": "leg_right",
+          "draws": "바닥에 W자로 앉은 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
+        },
+        "w_deep_skirt": {
+          "body": "skirt",
+          "draws": "무릎을 모아 깊게 굽힌 자세의 치마 (허리 위까지 여유)"
+        },
+        "w_deep_leg_left": {
+          "body": "leg_left",
+          "draws": "무릎을 모아 깊게 굽힌 자세의 화면 왼쪽 다리 (치마 속까지 여유)"
+        },
+        "w_deep_leg_right": {
+          "body": "leg_right",
+          "draws": "무릎을 모아 깊게 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
+        },
+        "w_bent_skirt": {
+          "body": "skirt",
+          "draws": "무릎을 모아 반쯤 굽힌 자세의 치마 (허리 위까지 여유)"
+        },
+        "w_bent_leg_left": {
+          "body": "leg_left",
+          "draws": "무릎을 모아 반쯤 굽힌 자세의 화면 왼쪽 다리 (치마 속까지 여유)"
+        },
+        "w_bent_leg_right": {
+          "body": "leg_right",
+          "draws": "무릎을 모아 반쯤 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
+        }
+      }
     }
   }
 }

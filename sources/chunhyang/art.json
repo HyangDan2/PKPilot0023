@@ -401,63 +401,45 @@
     },
     {
       "file": "gemini-fall/down/down_deep_far.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_deep_far"
-      ],
-      "note": "깊게 굽힌 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "깊게 굽힌 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/down/down_deep_near.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_deep_near"
-      ],
-      "note": "깊게 굽힌 앞다리 (치마 속까지 여유). 일어설 때도 같이 쓴다. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "깊게 굽힌 앞다리 (치마 속까지 여유). 일어설 때도 같이 쓴다. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/down/down_leg_far.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_leg_far"
-      ],
-      "note": "굽힌 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "굽힌 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/down/down_leg_near.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_leg_near"
-      ],
-      "note": "굽힌 앞다리 (치마 속까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "굽힌 앞다리 (치마 속까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/down/down_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_skirt"
-      ],
-      "note": "무릎 굽힌 치마 (허리 위까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "무릎 굽힌 치마 (허리 위까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/down/down_deep_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/down",
-      "layers": [
-        "down_deep_skirt"
-      ],
-      "note": "깊게 굽힌 무릎을 따라 접힌 치마. 일어설 때도 같이 쓴다. 키 그림 down_cover_4에 다 보여서 그대로 잘라 냈다. muse.ai"
+      "layers": [],
+      "note": "깊게 굽힌 무릎을 따라 접힌 치마. 일어설 때도 같이 쓴다. 키 그림 down_cover_4에 다 보여서 그대로 잘라 냈다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/sit/sit_fore_left.png",
@@ -511,23 +493,17 @@
     },
     {
       "file": "gemini-fall/sit/sit_leg_far.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_leg_far"
-      ],
-      "note": "앉은 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "앉은 뒷다리 (앞다리 뒤까지 온전히). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/sit/sit_leg_near.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_leg_near"
-      ],
-      "note": "앉은 앞다리 (치마 속까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "앉은 앞다리 (치마 속까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/sit/sit_shirt.png",
@@ -541,13 +517,10 @@
     },
     {
       "file": "gemini-fall/sit/sit_skirt_fold.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_skirt_fold"
-      ],
-      "note": "앉은 치마 (허리 위까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "앉은 치마 (허리 위까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai (W자 다리로 바뀌어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/sit/sit_sleeve_left.png",
@@ -578,6 +551,117 @@
         "sit_upper_right"
       ],
       "note": "오른쪽 위팔. 어깨와 팔꿈치 끝을 둥글게. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_key_sit.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "바닥에 W자로 앉은 몸 (발끝은 바깥). 키 그림: 부품을 나눠 그릴 때 자세와 위치를 맞추는 참고용. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_sit_skirt"
+      ],
+      "note": "바닥에 W자로 앉은 자세의 치마 (허리 위까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_leg_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_sit_leg_left"
+      ],
+      "note": "바닥에 W자로 앉은 자세의 화면 왼쪽 다리 (치마 속까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_leg_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_sit_leg_right"
+      ],
+      "note": "바닥에 W자로 앉은 자세의 화면 오른쪽 다리 (치마 속까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_key_deep.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "무릎을 모아 깊게 굽힌 몸 (발끝은 바깥). 키 그림: 부품을 나눠 그릴 때 자세와 위치를 맞추는 참고용. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_deep_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_deep_skirt"
+      ],
+      "note": "무릎을 모아 깊게 굽힌 자세의 치마 (허리 위까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_deep_leg_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_deep_leg_left"
+      ],
+      "note": "무릎을 모아 깊게 굽힌 자세의 화면 왼쪽 다리 (치마 속까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_deep_leg_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_deep_leg_right"
+      ],
+      "note": "무릎을 모아 깊게 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_key_bent.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "무릎을 모아 반쯤 굽힌 몸 (발끝은 바깥). 키 그림: 부품을 나눠 그릴 때 자세와 위치를 맞추는 참고용. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_bent_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_bent_skirt"
+      ],
+      "note": "무릎을 모아 반쯤 굽힌 자세의 치마 (허리 위까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_bent_leg_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_bent_leg_left"
+      ],
+      "note": "무릎을 모아 반쯤 굽힌 자세의 화면 왼쪽 다리 (치마 속까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_bent_leg_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_bent_leg_right"
+      ],
+      "note": "무릎을 모아 반쯤 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유). muse.ai"
     }
   ],
   "pending": []

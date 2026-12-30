@@ -2,8 +2,8 @@
 """Build assets/characters/chunhyang/fall (꽈당) from separated parts.
 
 usage: build_chunhyang_fall.py      (run build_chunhyang.py first)
-Timing and acting: preview_chunhyang_fall_skeleton_v4.py, which the PO approved. Slips, both hands over her mouth ->
-sinks onto one hip, still covering it -> the right hand wipes a tear -> both hands on the skirt, a smile ->
+Timing and acting: preview_chunhyang_fall_skeleton_v5.py, which the PO approved. Slips, both hands over her mouth ->
+sinks to the floor with her knees together and her feet apart (a slight W), still covering it -> the right hand wipes a tear -> both hands on the skirt, a smile ->
 two held drawings of the rise -> idle.
 Shirt, two sleeves, upper arms, forearms, skirts and legs are parts of their own, each drawn on past its joint, and
 turn at shoulder, elbow and waist. The parts lie in the picture where the whole-body key picture has them.
@@ -34,9 +34,9 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'down_skirt': '굽힌 치마', 'down_deep_skirt': '깊게 굽힌 치마', 'sit_skirt_fold': '앉은 치마',
-    'down_leg_near': '굽힌 앞다리', 'down_leg_far': '굽힌 뒷다리', 'down_deep_near': '깊게 굽힌 앞다리', 'down_deep_far': '깊게 굽힌 뒷다리',
-    'sit_leg_near': '앉은 앞다리', 'sit_leg_far': '앉은 뒷다리',
+    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_sit_skirt': '앉은 치마',
+    'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
+    'w_sit_leg_left': '앉은 왼다리', 'w_sit_leg_right': '앉은 오른다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
     'fall_smile_eyes': '웃는 눈', 'fall_smile_mouth': '웃는 입',
 }
@@ -55,7 +55,7 @@ def rgba_img(col, alp):
     return Image.fromarray(np.dstack([col, alp * 255.0]).clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
-def drawn(name, keep=None, move=(0, 0), size=1.0, about=(0, 0)):
+def drawn(name, keep=None, move=(0, 0), size=1.0, about=(0, 0), tall=1.0):
     """A received part, keyed, cut to `keep` (0..1 per pixel of the picture), then moved into the idle canvas."""
     item = ART[name]
     if item['use'] != 'part':
@@ -68,21 +68,85 @@ def drawn(name, keep=None, move=(0, 0), size=1.0, about=(0, 0)):
     alp = alp * nd.binary_dilation(pieces == 1 + int(np.argmax(nd.sum(alp, pieces, range(1, count + 1)))), iterations=2)
     if keep is not None:
         alp = alp * (keep(col) if callable(keep) else keep)
-    return shifted(rgba_img(col, alp), move, size, about)
+    return shifted(rgba_img(col, alp), move, size, about, tall)
 
 
-def shifted(img, move, size=1.0, about=(0, 0)):
-    if size == 1.0:
+def shifted(img, move, size=1.0, about=(0, 0), tall=1.0):
+    if size == tall == 1.0:
         out = Image.new('RGBA', (W, H))
         out.paste(img, (int(move[0]), int(move[1])))
         return out
     pre = np.array(img).astype(np.float32)
     pre[..., :3] *= pre[..., 3:] / 255
-    s = 1 / size
-    way = (s, 0, about[0] - s * (about[0] + move[0]), 0, s, about[1] - s * (about[1] + move[1]))
+    s, v = 1 / size, 1 / (size * tall)
+    way = (s, 0, about[0] - s * (about[0] + move[0]), 0, v, about[1] - v * (about[1] + move[1]))
     out = np.dstack([np.array(Image.fromarray(pre[..., i]).transform((W, H), Image.AFFINE, way, Image.BICUBIC)) for i in range(4)])
     out[..., :3] *= 255 / np.maximum(out[..., 3:], 1)
     return Image.fromarray(out.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+# The W poses. waist: top edge of the waistband in the key picture, and floor: its lowest point there. size: of the key body against the idle one
+W_POSE = {
+    'sit': dict(waist=[(681, 1968), (730, 1976), (800, 1978), (860, 1973), (918, 1957)], floor=2447, on=2437, size=1.02),
+    'deep': dict(waist=[(731, 1704), (800, 1725), (876, 1734), (965, 1721)], floor=2468, on=2432, size=1.06),
+    'bent': dict(waist=[(735, 1458), (793, 1473), (869, 1477), (955, 1463)], floor=2468, on=2432, size=1.10),
+}
+# Size and place that lay each received picture on its key picture
+W_FIT = {
+    'w_sit_skirt': (0.9846, (1.6, 25.8)), 'w_sit_leg_left': (0.9937, (-5.5, 8.5)), 'w_sit_leg_right': (0.9922, (5.9, 20.4)),
+    'w_deep_skirt': (0.822, (150.3, 364.7)), 'w_deep_leg_left': (0.9767, (-0.7, 46.2)), 'w_deep_leg_right': (0.987, (0.6, 32.9)),
+    'w_bent_skirt': (0.9733, (13.8, 69.0)), 'w_bent_leg_left': (0.9902, (-1.7, 19.5)), 'w_bent_leg_right': (1.0149, (-22.5, -36.0)),
+}
+
+TALL = {'w_sit_skirt': 1.1, 'w_deep_skirt': 1.05}          # the hem comes down far enough to close the lap
+
+
+def w_place(pose, point):
+    """From the key picture into the canvas."""
+    p = W_POSE[pose]
+    cx = (p['waist'][0][0] + p['waist'][-1][0]) / 2
+    return cx + p['size'] * (point[0] - cx), p['on'] + p['size'] * (point[1] - p['floor'])
+
+
+def w_waist(pose):
+    p = W_POSE[pose]['waist']
+    return w_place(pose, ((p[0][0] + p[-1][0]) / 2, max(y for _, y in p)))
+
+
+def nylon(a):
+    """The stocking: brown, neither skin nor shoe."""
+    r, g, b = (a[..., i].astype(np.float32) for i in range(3))
+    return (r < 205) & (r > 45) & (r - b > 7) & (r > g + 3) & (r + g + b < 480)
+
+
+def w_part(name):
+    pose = name.split('_')[1]
+    size, (mx, my) = W_FIT[name]
+    ox, oy = w_place(pose, (0, 0))
+    f = W_POSE[pose]['size']
+    tall, wy = TALL.get(name, 1.0), w_waist(pose)[1]
+    img = drawn(name, None, (ox + f * mx, tall * (oy + f * my) + (1 - tall) * wy), size * f, tall=tall)
+    if 'skirt' in name:          # up to the top of the waistband
+        x, y = zip(*(w_place(pose, q) for q in W_POSE[pose]['waist']))
+        return masked(img, np.clip(yy - np.interp(xx[0], x, y)[None] + 1, 0, 1))
+    # The stocking takes the colours it has in the key picture
+    a = np.array(img).astype(np.float32)
+    k = np.array(shifted(Image.open(SRC / f'gemini-fall/w/w_key_{pose}.png').convert('RGBA'), (ox, oy), f)).astype(np.float32)
+    here = nylon(a) & (a[..., 3] > 200)
+    both = nd.binary_erosion(here, iterations=2) & nylon(k)
+    if pose == 'deep':           # the key picture has no band there
+        both &= yy > w_place(pose, (0, 2090))[1]
+    q = np.linspace(1, 99, 25)
+    soft = nd.gaussian_filter(here.astype(np.float32), 1.2)[..., None]
+    new = a[..., :3].copy()
+    for i in range(3):
+        p, r = np.percentile(a[..., i][both], q), np.percentile(k[..., i][both], q)
+        new[..., i] += np.interp(a[..., i], np.concatenate([[0], p]), np.concatenate([[0], r - p]))
+    # and on the whole those of the standing legs, so it does not change when the poses do
+    idle = np.array(idle_layer('leg_left' if name.endswith('left') else 'leg_right')).astype(np.float32)
+    new += idle[nylon(idle) & (idle[..., 3] > 200)][:, :3].mean(axis=0) - new[here].mean(axis=0)
+    a[..., :3] = a[..., :3] * (1 - soft) + new * soft
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def idle_layer(name):
@@ -155,11 +219,11 @@ def keys(value, start=0.0, stop=END, tolerance=0.35):
 
 # ---------- Motion ----------
 # time: middle of the waistband x, y, lean of the body, turn of the head on it
-BODY = [(0, 866, 826, 0, 0), (0.06, 874, 812, 2.5, -2), (0.14, 878, 960, 6, -4), (0.19, 860, 1290, 8, -4), (0.24, 845, 1583, 7, -2), (0.28, 818, 1870, 4, 1), (0.33, 788, 1985, 1, 5), (0.4, 778, 2022, -2, 9),
-        (0.52, 778, 1993, -1.5, 8), (0.64, 778, 2003, -1, 8), (0.82, 778, 2000, -1.4, 8.5), (1.0, 778, 2001, -1, 9), (1.18, 780, 2001, 0.5, 5), (1.7, 780, 2001, 0.5, 6),
-        (1.95, 778, 2002, -1, 8), (2.15, 778, 2000, -1.4, 7), (2.3, 778, 2002, -1, 8),
+BODY = [(0, 866, 826, 0, 0), (0.06, 872, 812, 2.5, -2), (0.14, 866, 960, 5, -4), (0.19, 852, 1250, 6, -4), (0.24, 848, 1600, 5, -2), (0.28, 832, 1850, 3, 1), (0.33, 816, 1945, 0, 5), (0.4, 811, 1981, -3, 9),
+        (0.52, 811, 1952, -2.5, 8), (0.64, 811, 1962, -2, 8), (0.82, 811, 1959, -2.3, 8.5), (1.0, 811, 1960, -2, 9), (1.18, 813, 1960, 0, 5), (1.7, 813, 1960, 0, 6),
+        (1.95, 811, 1961, -2, 8), (2.15, 811, 1959, -2.3, 7), (2.3, 811, 1961, -2, 8),
         # Rising as Hyangdan does: leaning forward off the floor, a short stay on bent knees, then up and a little past upright
-        (UP, 781, 2010, 4, 5), (LIFT, 815, 1830, 9, 1), (KNEES, 842, 1500, 11, -2), (2.51, 852, 1310, 11.5, -4), (2.585, 862, 1272, 10.5, -3), (STAND, 872, 1050, 7, 0),
+        (UP, 812, 1968, 4, 5), (LIFT, 834, 1800, 8, 1), (KNEES, 848, 1480, 10, -2), (2.51, 850, 1310, 10, -4), (2.585, 852, 1272, 9, -3), (STAND, 866, 1050, 7, 0),
         (2.66, 878, 862, 4, 3), (2.7, 866, 812, 0, 7), (2.75, 853, 822, -2, 6), (2.84, 869, 829, 0.9, 2), (2.95, 865, 825.5, -0.2, 1.5), (END, 866, 826, 0, 0)]
 path = PchipInterpolator(np.array(BODY)[:, 0], np.array(BODY)[:, 1:])
 
@@ -218,7 +282,7 @@ if __name__ == '__main__':
     for old in images.glob('*.png'):
         old.unlink()
 
-    BENT, DEEP, SEAT = 0.151, 0.21, 0.275          # when the legs change on the way down
+    BENT, DEEP, SEAT = 0.151, 0.222, 0.268          # when the legs change on the way down
     WIPE, WIPED = 1.13, 1.74                        # the right forearm at the eye
     LAP = {'left': 1.14, 'right': 1.8}              # the resting arm takes over on its way down to the skirt
     RAISE = 0.085                                   # and hands over on the way up to the mouth
@@ -267,11 +331,9 @@ if __name__ == '__main__':
     standing = masked(idle_layer('torso'), np.clip(yy - line[None] + 1.5, 0, 1))
     skirts = {
         'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
-        'down_skirt': (drawn('down_skirt', region([(560, 1330), (715, 1338), (727, 1352), (760, 1373), (800, 1390), (860, 1402), (910, 1405), (975, 1398), (1200, 1420), (1200, 1900), (400, 1900), (400, 1330)], 0.8), size=1.05, about=(850, 1378)),
-                       (850, 1378), [[BENT, DEEP], [KNEES, STAND]]),
-        'down_deep_skirt': (drawn('down_deep_skirt', size=1.05, about=(843, 1583)), (843, 1583), [[DEEP, SEAT], [LIFT, KNEES]]),
-        'sit_skirt_fold': (drawn('sit_skirt_fold', region([(400, 1990), (640, 1998), (657, 2003), (700, 2009), (750, 2011), (810, 2009), (860, 2004), (898, 1997), (910, 1990), (1300, 1990), (1300, 2322), (400, 2322)], 0.8), size=1.06, about=(778, 2003)),
-                           (778, 2003), [[SEAT, LIFT]]),
+        'w_bent_skirt': (w_part('w_bent_skirt'), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
+        'w_deep_skirt': (w_part('w_deep_skirt'), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
+        'w_sit_skirt': (w_part('w_sit_skirt'), w_waist('sit'), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
@@ -284,25 +346,20 @@ if __name__ == '__main__':
     # The skirt follows the body late and swings out
     late = lambda t: body(max(0.0, t - 0.03))[2]
     move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
-    move('sit_skirt_fold', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
+    move('w_sit_skirt', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
-    def legs(names, waist, when, z):
-        for name, depth in zip(names, z):
-            if name not in IDLE_LAYERS:
-                # The top of the far thigh ends under the edge of the skirt, as in the key picture
-                hip = np.clip((yy - np.interp(xx, [980, 1000, 1125, 1150], [1700, 1792, 1893, 1922])) / 2, 0, 1) if name == 'down_deep_far' else None
-                if name == 'down_leg_far':
-                    hip = np.clip((np.interp(yy, [1560, 1640, 1735, 1745], [948, 976, 1018, 1200]) - xx) / 2, 0, 1)
-                add(name, drawn(name, hip), depth, waist, None, when)
+    def legs(pose, when):
+        waist = w_waist(pose)
+        for name, depth in ((f'w_{pose}_leg_right', 3), (f'w_{pose}_leg_left', 4)):
+            add(name, w_part(name), depth, waist, None, when)
             a, b = when[0][0], when[-1][1]
             move(name, 'stretch', lambda t: (FLOOR - body(t)[1]) / (FLOOR - waist[1]), a, b, 0.001)
-            if name not in IDLE_LAYERS:
-                move(name, 'x', lambda t: body(t)[0] - waist[0], a, b)
+            move(name, 'x', lambda t: body(t)[0] - waist[0], a, b)
 
-    legs(('down_leg_far', 'down_leg_near'), (850, 1378), [[BENT, DEEP], [KNEES, STAND]], (3, 4))
-    legs(('down_deep_far', 'down_deep_near'), (843, 1583), [[DEEP, SEAT], [LIFT, KNEES]], (3, 4))
-    legs(('sit_leg_far', 'sit_leg_near'), (778, 2003), [[SEAT, LIFT]], (3, 4))
+    legs('bent', [[BENT, DEEP], [KNEES, STAND]])
+    legs('deep', [[DEEP, SEAT], [LIFT, KNEES]])
+    legs('sit', [[SEAT, LIFT]])
     slip = curve((0, 0), (0.05, 2.2), (0.1, 3.6), (BENT, 5.5))
     planted = lambda t: np.degrees(np.arcsin((body(t)[0] - WAIST[0]) / 1170))          # the hip sways over shoes that stay
     for name, first in (('leg_left', 0), ('leg_right', 0.02)):
