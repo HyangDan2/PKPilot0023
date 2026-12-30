@@ -77,7 +77,11 @@
       "parts": {
         "down_skirt": {
           "body": "skirt",
-          "draws": "무릎 굽힌 치마 (허리 위까지 여유). 일어설 때도 같이 쓴다"
+          "draws": "무릎 굽힌 치마 (허리 위까지 여유)"
+        },
+        "down_deep_skirt": {
+          "body": "skirt",
+          "draws": "깊게 굽힌 무릎을 따라 접힌 치마. 일어설 때도 같이 쓴다"
         },
         "down_leg_near": {
           "body": "leg_left",

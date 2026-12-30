@@ -34,7 +34,7 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'down_skirt': '굽힌 치마', 'sit_skirt_fold': '앉은 치마',
+    'fall_skirt': '선 치마', 'down_skirt': '굽힌 치마', 'down_deep_skirt': '깊게 굽힌 치마', 'sit_skirt_fold': '앉은 치마',
     'down_leg_near': '굽힌 앞다리', 'down_leg_far': '굽힌 뒷다리', 'down_deep_near': '깊게 굽힌 앞다리', 'down_deep_far': '깊게 굽힌 뒷다리',
     'sit_leg_near': '앉은 앞다리', 'sit_leg_far': '앉은 뒷다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
@@ -155,10 +155,10 @@ def keys(value, start=0.0, stop=END, tolerance=0.35):
 
 # ---------- Motion ----------
 # time: middle of the waistband x, y, lean of the body, turn of the head on it
-BODY = [(0, 866, 826, 0, 0), (0.06, 874, 812, 2.5, -2), (0.14, 878, 960, 6, -4), (0.19, 860, 1290, 8, -4), (0.24, 845, 1570, 7, -2), (0.33, 790, 1975, 1, 4), (0.4, 778, 2022, -2, 9),
+BODY = [(0, 866, 826, 0, 0), (0.06, 874, 812, 2.5, -2), (0.14, 878, 960, 6, -4), (0.19, 860, 1290, 8, -4), (0.24, 845, 1583, 7, -2), (0.28, 818, 1870, 4, 1), (0.33, 788, 1985, 1, 5), (0.4, 778, 2022, -2, 9),
         (0.52, 778, 1993, -1.5, 8), (0.64, 778, 2003, -1, 8), (0.82, 778, 2000, -1.4, 8.5), (1.0, 778, 2001, -1, 9), (1.18, 780, 2001, 0.5, 5), (1.7, 780, 2001, 0.5, 6),
         (1.95, 778, 2002, -1, 8), (2.15, 778, 2000, -1.4, 7), (2.4, 778, 2001, -1, 8)]
-HELD = {UP: (845, 1560, 7, -2), STAND: (872, 892, 2.5, -1)}
+HELD = {UP: (845, 1583, 7, -2), STAND: (872, 892, 2.5, -1)}
 SETTLE = [(STOOD, 869, 846, 1.2, 0), (2.64, 864, 813, -0.8, 2), (2.78, 867, 829, 0.4, 2), (2.9, 866, 825.5, 0, 0.7), (END, 866, 826, 0, 0)]
 fall_, settle_ = (PchipInterpolator(np.array(k)[:, 0], np.array(k)[:, 1:]) for k in (BODY, SETTLE))
 
@@ -219,7 +219,7 @@ if __name__ == '__main__':
     for old in images.glob('*.png'):
         old.unlink()
 
-    BENT, DEEP, SEAT = 0.158, 0.205, 0.298          # when the legs change on the way down
+    BENT, DEEP, SEAT = 0.151, 0.21, 0.275          # when the legs change on the way down
     WIPE, WIPED = 1.13, 1.74                        # the right forearm at the eye
     LAP = {'left': 1.14, 'right': 1.8}              # the resting arm takes over on its way down to the skirt
     RAISE = 0.085                                   # and hands over on the way up to the mouth
@@ -269,37 +269,41 @@ if __name__ == '__main__':
     skirts = {
         'fall_skirt': (standing, WAIST, [[START, BENT]]),
         'down_skirt': (drawn('down_skirt', region([(560, 1330), (715, 1338), (727, 1352), (760, 1373), (800, 1390), (860, 1402), (910, 1405), (975, 1398), (1200, 1420), (1200, 1900), (400, 1900), (400, 1330)], 0.8), size=1.05, about=(850, 1378)),
-                       (850, 1378), [[BENT, SEAT], [UP, STAND]]),
+                       (850, 1378), [[BENT, DEEP]]),
+        'down_deep_skirt': (drawn('down_deep_skirt', size=1.05, about=(843, 1583)), (843, 1583), [[DEEP, SEAT], [UP, STAND]]),
         'sit_skirt_fold': (drawn('sit_skirt_fold', region([(400, 1990), (640, 1998), (657, 2003), (700, 2009), (750, 2011), (810, 2009), (860, 2004), (898, 1997), (910, 1990), (1300, 1990), (1300, 2322), (400, 2322)], 0.8), size=1.06, about=(778, 2003)),
                            (778, 2003), [[SEAT, UP]]),
     }
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
         move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
-        move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
+        if name == 'fall_skirt':
+            move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
+        else:          # folded over the thighs: it changes height together with its legs, so they stay fitted
+            move(name, 'stretch', lambda t, p=pivot: (FLOOR - body(t)[1]) / (FLOOR - p[1]), when[0][0], when[-1][1], 0.001)
 
     # The skirt follows the body late and swings out
     late = lambda t: body(max(0.0, t - 0.03) if t < UP else t)[2]
     move('fall_skirt', 'rotate', lambda t: 0.7 * late(t), START, BENT, 0.06)
-    move('down_skirt', 'rotate', lambda t: curve((BENT, -7), (0.2, -1), (0.22, -6), (0.26, -10), (SEAT, -11))(t) if t < UP else -11.0, BENT, STAND, 0.06)
-    move('down_skirt', 'scale', lambda t: curve((BENT, 1), (0.195, 1), (0.22, 1.1), (SEAT, 1.13))(t) if t < UP else 1.15, BENT, STAND, 0.002)
-    move('sit_skirt_fold', 'rotate', curve((SEAT, 5), (0.34, 1.5), (0.4, -1.2), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, UP, 0.05)
+    move('sit_skirt_fold', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, UP, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
-    def legs(names, waist, when, z, rise=1.0):
+    def legs(names, waist, when, z):
         for name, depth in zip(names, z):
             if name not in IDLE_LAYERS:
-                # Above the stocking the skirt of the bent pose is narrower than this leg
-                hip = np.clip((yy - 1992 + (xx - 1004) * 0.543) / 2, 0, 1) if name == 'down_deep_far' else None
+                # The top of the far thigh ends under the edge of the skirt, as in the key picture
+                hip = np.clip((yy - np.interp(xx, [980, 1000, 1125, 1150], [1700, 1792, 1893, 1922])) / 2, 0, 1) if name == 'down_deep_far' else None
+                if name == 'down_leg_far':
+                    hip = np.clip((np.interp(yy, [1560, 1640, 1735, 1745], [948, 976, 1018, 1200]) - xx) / 2, 0, 1)
                 add(name, drawn(name, hip), depth, waist, None, when)
             a, b = when[0][0], when[-1][1]
-            move(name, 'stretch', lambda t: 1 + rise * ((FLOOR - body(t)[1]) / (FLOOR - waist[1]) - 1), a, b, 0.001)
+            move(name, 'stretch', lambda t: (FLOOR - body(t)[1]) / (FLOOR - waist[1]), a, b, 0.001)
+            if name not in IDLE_LAYERS:
+                move(name, 'x', lambda t: body(t)[0] - waist[0], a, b)
 
     legs(('down_leg_far', 'down_leg_near'), (850, 1378), [[BENT, DEEP]], (3, 4))
-    legs(('down_deep_far', 'down_deep_near'), (841, 1570), [[DEEP, SEAT], [UP, STAND]], (3, 4))
-    legs(('sit_leg_far', 'sit_leg_near'), (778, 2001), [[SEAT, UP]], (3, 4), 0.85)
-    for name in ('down_leg_far', 'down_leg_near'):
-        move(name, 'x', lambda t: 0.5 * (body(t)[0] - 850), BENT, DEEP)
+    legs(('down_deep_far', 'down_deep_near'), (843, 1583), [[DEEP, SEAT], [UP, STAND]], (3, 4))
+    legs(('sit_leg_far', 'sit_leg_near'), (778, 2003), [[SEAT, UP]], (3, 4))
     slip = curve((0, 0), (0.05, 2.2), (0.1, 3.6), (BENT, 5.5))
     for name, first in (('leg_left', 0), ('leg_right', 0.02)):
         still = lambda t: t < BENT or t >= STAND

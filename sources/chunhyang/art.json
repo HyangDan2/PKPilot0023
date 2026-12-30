@@ -447,7 +447,17 @@
       "layers": [
         "down_skirt"
       ],
-      "note": "무릎 굽힌 치마 (허리 위까지 여유). 일어설 때도 같이 쓴다. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "note": "무릎 굽힌 치마 (허리 위까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_deep_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_deep_skirt"
+      ],
+      "note": "깊게 굽힌 무릎을 따라 접힌 치마. 일어설 때도 같이 쓴다. 키 그림 down_cover_4에 다 보여서 그대로 잘라 냈다. muse.ai"
     },
     {
       "file": "gemini-fall/sit/sit_fore_left.png",
