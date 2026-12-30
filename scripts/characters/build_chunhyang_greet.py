@@ -152,12 +152,25 @@ def half_arm(side, fore, short=0, round_to=43):
     size = 44 if fore else round_to
     knob = np.clip(size - np.hypot(xx - b[0] + back * way[0], yy - b[1] + back * way[1]), 0, 1)
     past = past if fore or not short else past + back + size * 0.6
+    if fore:
+        knob = np.clip((size - np.hypot(xx - b[0], yy - b[1])) / 14, 0, 1)      # blends into the upper arm
     return masked(idle_img(f'arm_{side}'), np.maximum(np.clip((past if fore else -past) + 0.5, 0, 1), knob))
+
+
+def closing_legs(part):
+    """The idle legs on the way to the gathered ones, so the feet do not jump there."""
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for side, hip, dx, turn in (('left', (740, 1230), 18, 0), ('right', (960, 1230), -42, 2.4)):
+        a, length_ = math.radians(turn * part), 1000
+        bone = [hip, (hip[0], hip[1] + length_)]
+        goal = [(hip[0] + dx * part, hip[1]), (hip[0] + dx * part - length_ * math.sin(a), hip[1] + length_ * math.cos(a))]
+        out.alpha_composite(lay(idle_img(f'leg_{side}'), bone, goal, 1, 1))
+    return out
 
 
 def upper_pose(side, n):
     x, y = FORE_BONES[side][n][0]
-    return [list(SHOULDER[side]), [x + (15 if n < 0 or n > CUTS // 2 else 0), y]]
+    return [list(SHOULDER[side]), [x + ((28 if side == 'right' else 15) if n < 0 or n > CUTS // 2 else 0), y]]
 
 
 def length(bone):
@@ -216,34 +229,30 @@ if __name__ == '__main__':
 
     t2_fore = load_t2_forearms()
     t2_legs_img = load_gathered_legs()
-    idle_legs_img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    idle_legs_img.alpha_composite(idle_img('leg_left'))
-    idle_legs_img.alpha_composite(idle_img('leg_right'))
-
     for cut in range(1, CUTS + 1):
         prefix = f't1_{cut}'
         for side, z_up in (('left', 6), ('right', 6.5)):
             s = side[0]
             pose, rest = upper_pose(side, cut), upper_pose(side, 0)
-            up = lay(half_arm(side, False) if cut <= CUTS // 2 else half_arm(side, False, 34, 25), rest, pose, length(pose) / length(rest), 1)
+            up = lay(half_arm(side, False) if cut <= CUTS // 2 else half_arm(side, False, {7: 6, 8: 12, 9: 22}.get(cut, 34), 30 if cut < 10 else 25), rest, pose, length(pose) / length(rest), 1 if cut <= CUTS // 2 else 0.84)
             add(f'{prefix}_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', up, z_up, SHOULDER[side], 'T1', 'torso',
                 limb=f'upper_{side}', cut=cut)
             bone, own = FORE_BONES[side][cut], FORE_BONES[side][0 if cut <= CUTS // 2 else -1]
-            size = (length(bone) / length(own)) ** 0.35
-            f_img = lay(half_arm(side, True) if cut <= CUTS // 2 else t2_fore[side], own, bone, size, size)
+            near = length(bone) / length(own)      # below 1 the forearm points at the viewer
+            f_img = lay(half_arm(side, True) if cut <= CUTS // 2 else t2_fore[side], own, bone, near ** 0.75, near ** 0.2)
             if cut <= 2:
                 z_f = 6.2 if side == 'left' else 6.7
             else:
                 z_f = 28 if side == 'left' else 26
             add(f'{prefix}_fore_{s}', f'{"왼" if side=="left" else "오른"}팔 아래', f_img, z_f, ELBOW[side], 'T1', 'torso',
                 limb=f'fore_{side}', cut=cut)
-        leg_src = idle_legs_img if cut <= CUTS // 2 else t2_legs_img
+        leg_src = closing_legs(cut / (CUTS // 2) * 0.85) if cut <= CUTS // 2 else t2_legs_img
         add(f'{prefix}_legs', '다리', leg_src, 3.5, (835, 2410), 'T1', None, cut=cut)
 
     for side, z_up, z_f in (('left', 6, 28), ('right', 6.5, 26)):
         s = side[0]
         add(f't2_upper_{s}', f'{"왼" if side=="left" else "오른"}팔 위', 
-            lay(half_arm(side, False, 34, 25), upper_pose(side, 0), upper_pose(side, -1), length(upper_pose(side, -1)) / length(upper_pose(side, 0)), 1),
+            lay(half_arm(side, False, 34, 25), upper_pose(side, 0), upper_pose(side, -1), length(upper_pose(side, -1)) / length(upper_pose(side, 0)), 0.84),
             z_up, SHOULDER[side], 'T2', 'torso', limb=f'upper_{side}')
         extra = {'joints': ['greet_wrist_right']} if side == 'right' else {}
         add(f't2_fore_{side}', f'{"왼" if side=="left" else "오른"}팔 아래', t2_fore[side],

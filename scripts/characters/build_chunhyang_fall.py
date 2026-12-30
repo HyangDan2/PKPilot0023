@@ -29,7 +29,7 @@ HIP, SHOULDER_L, SHOULDER_R = (865, 1180), (650, 505), (1015, 510)
 LABELS = {
     'fall_shirt': '블라우스 몸판', 'fall_skirt': '선 치마', 'fall_sleeve_left': '왼쪽 소매', 'fall_sleeve_right': '오른쪽 소매',
     'fall_legs_2': '굽힌 다리', 'fall_sit_legs': '앉은 다리', 'fall_sit_skirt': '앉은 치마',
-    'fall_hand_left': '뻗은 왼팔', 'fall_hand_right': '놀라 든 오른팔', 'fall_arm_floor': '바닥 짚은 왼팔',
+    'fall_hand_left': '뻗은 왼팔', 'fall_throw_upper': '들어 올리는 오른팔 위', 'fall_throw_fore': '들어 올리는 오른손', 'fall_hand_right': '놀라 든 오른팔 위', 'fall_hand_right_fore': '놀라 든 오른손', 'fall_arm_floor': '바닥 짚은 왼팔',
     'fall_lap_upper': '무릎 위 오른팔 위', 'fall_lap_fore': '무릎 위 오른손',
     'fall_wipe_upper': '눈물 닦는 오른팔 위', 'fall_wipe_fore': '눈물 닦는 오른손', 'fall_wipe_sleeve': '든 오른쪽 소매',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
@@ -224,10 +224,11 @@ if __name__ == '__main__':
     for old in images.glob('*.png'):
         old.unlink()
 
-    down_crouch, down_seat = when(190, 0, T1), when(880, 0, T1)
-    up_crouch, up_stand = when(880, UP, STOOD), when(170, UP, STOOD)
+    down_crouch, down_seat = when(215, 0, T1), when(880, 0, T1)
+    up_crouch, up_stand = when(880, UP, STOOD), when(215, UP, STOOD)
     whole = [[0.0, END]]
-    FLAIL, PLANT, REST = 0.055, 0.262, 0.40          # hands up, left hand to the floor, right hand to the lap
+    FLAIL, PLANT, REST = 0.045, 0.262, 0.325          # hands up, left hand to the floor, right hand to the lap
+    THROW, UP_THERE = 0.012, 0.09                    # the straight arm swings up before the bent one takes over
     LIFT, SWAP, EYE = 1.0, 1.17, 1.36                # right hand from the lap to the eye
     DONE, BACK, DOWN = 1.95, 2.13, 2.32              # and down again
     FREE_L, FREE_R = 2.86, 2.95                      # the idle arms take over while she rises
@@ -266,7 +267,7 @@ if __name__ == '__main__':
     add('fall_sit_skirt', skirt, 7.5, HIP, 'torso', [[down_seat, up_crouch]])
 
     # 3. Left arm: thrown out, then planted
-    add('fall_hand_left', place(part_art('down_hand_left', skin), 0.5, (1030, 1257), (500, 790)), 6.0, SHOULDER_L, 'torso', [[FLAIL, PLANT]])
+    add('fall_hand_left', cut(place(part_art('down_hand_left', skin), 0.5, (1030, 1257), (500, 790)), 1 - region([(560, 380), (760, 380), (760, 520), (640, 520), (590, 545), (560, 545)], 1)), 6.0, SHOULDER_L, 'torso', [[FLAIL, PLANT]])
     elbow, grip = np.array(from_key(515, 1400)), 0.68 * K
     floor_arm = place(part_art('sit_arm_floor', skin), grip, (580, 1160), elbow, 8)
     add('fall_arm_floor', cut(floor_arm, rows(655, 20)), 3.2, SHOULDER_L, 'torso', [[PLANT, FREE_L]])
@@ -274,14 +275,27 @@ if __name__ == '__main__':
     palm = elbow + grip * np.array([0 * np.cos(a) - 690 * np.sin(a), 0 * np.sin(a) + 690 * np.cos(a)])
 
     # 4. Right arm: up in surprise, on the lap, at the eye
-    add('fall_hand_right', cut(place(part_art('down_hand_right', skin), 0.46, (674, 1684), (1128, 850)), 1 - region([(960, 480), (1120, 480), (1120, 590), (960, 625)], 1)), 6.5, SHOULDER_R, 'torso', [[FLAIL, REST]])
+    raised = place(part_art('down_hand_right', skin), 0.46, (674, 1684), (1128, 850))
+    yy, xx = np.mgrid[:H, :W]
+    joint = (1118, 836)
+    side_of = np.clip(((xx - 1122) * (757 - 885) - (yy - 885) * (1143 - 1122)) / 130 * -1 + 0.5, 0, 1)     # 1 on the forearm side of the fold
+    ball = np.clip(38 - np.hypot(xx - joint[0], yy - joint[1]), 0, 1)
+    up = [[UP_THERE, REST]]
+    straight, bend = idle_img('arm_right'), (1087, 920)
+    way = np.array([bend[0] - 1010, bend[1] - 525]) / np.hypot(bend[0] - 1010, bend[1] - 525)
+    past = (xx - bend[0]) * way[0] + (yy - bend[1]) * way[1]
+    off = 43 - np.hypot(xx - bend[0], yy - bend[1])
+    add('fall_throw_upper', cut(straight, np.maximum(np.clip(0.5 - past, 0, 1), np.clip(off, 0, 1))), 6.5, SHOULDER_R, 'torso', [[THROW, UP_THERE]])
+    add('fall_throw_fore', cut(straight, np.maximum(np.clip(0.5 + past, 0, 1), np.clip(off / 14, 0, 1))), 6.6, bend, 'fall_throw_upper', [[THROW, UP_THERE]])
+    add('fall_hand_right', cut(raised, np.maximum(1 - side_of, ball) * (1 - region([(960, 480), (1120, 480), (1120, 590), (960, 625)], 1))), 6.5, SHOULDER_R, 'torso', up)
+    add('fall_hand_right_fore', cut(raised, np.maximum(side_of, np.clip(ball * 38 / 10, 0, 1) * np.clip((38 - np.hypot(xx - joint[0], yy - joint[1])) / 10, 0, 1))), 6.6, joint, 'fall_hand_right', up)
     lap = place(part_art('sit_arm_lap', skin), 0.7 * K, (850, 1190), from_key(1085, 1330))
     ex, ey = 1035.0, 797.0
     yy, xx = np.mgrid[:H, :W]
     knob = np.clip(37 - np.hypot(xx - ex, yy - ey), 0, 1)      # both halves end round at the elbow
     lapping = [[REST, SWAP], [BACK, FREE_R]]
     # The upper arm hangs behind the chest, the forearm comes forward over the lap
-    add('fall_lap_upper', cut(lap, region([(1000, 690), (1034, 676), (1066, 662), (1086, 645), (1130, 640), (1130, 900), (900, 900), (900, 690)], 0.8) * np.maximum(rows(ey, 2, False), knob)), 7.95, SHOULDER_R, 'torso', lapping)
+    add('fall_lap_upper', cut(lap, region([(1000, 690), (1034, 676), (1066, 664), (1086, 653), (1130, 651), (1130, 900), (900, 900), (900, 690)], 0.8) * np.maximum(rows(ey, 2, False), knob)), 7.95, SHOULDER_R, 'torso', lapping)
     add('fall_lap_fore', cut(lap, np.maximum(rows(ey, 2), knob)), 8.5, (ex, ey), 'fall_lap_upper', lapping)
     wipe = place(part_art('sit_arm_wipe', skin), K, (0, 0), (DX, DY))
     fore = region([from_key(*p) for p in [(880, 690), (1060, 690), (1360, 980), (1360, 1230), (1240, 1190), (1190, 1130), (1150, 1050), (1130, 960), (1000, 900), (880, 860)]], 1.2)
@@ -294,7 +308,7 @@ if __name__ == '__main__':
     a[..., :3] = np.where(fold[..., None], nd.gaussian_filter(a[..., :3][tuple(near)], (3, 3, 0)), a[..., :3])
     bare_arm = Image.fromarray(a.round().astype(np.uint8), 'RGBA')
     add('fall_wipe_upper', cut(bare_arm, region([(1088, 541), (1072, 556), (1058, 576), (1048, 600), (1043, 628), (1040, 690), (1166, 690), (1166, 588)], 0.8)), 8.65, SHOULDER_R, 'torso', wiping)
-    add('fall_wipe_fore', cut(wipe, fore), 28.0, from_key(1262, 1130), 'torso', wiping)
+    add('fall_wipe_fore', cut(wipe, fore), 28.0, from_key(1262, 1130), 'fall_wipe_upper', wiping)
     shirt = place(part_art('sit_upper_wipe', lambda p: p), 0.7008 * K, (816.8, 1211.5), from_key(816.8 + 0.3, 1211.5 - 114.4))
     add('fall_wipe_sleeve', cut(shirt, region([from_key(*p) for p in [(1000, 850), (985, 900), (1000, 960), (1030, 1010), (1062, 1060), (1085, 1130), (1200, 1130), (1200, 850)]], 1.5)), 8.6, SHOULDER_R, 'torso', wiping)
 
@@ -309,7 +323,7 @@ if __name__ == '__main__':
     for leg in ('leg_left', 'leg_right'):
         windows[leg] = [[0.0, down_crouch], [up_stand, END]]
     windows['arm_left'] = [[0.0, FLAIL], [FREE_L, END]]
-    windows['arm_right'] = [[0.0, FLAIL], [FREE_R, END]]
+    windows['arm_right'] = [[0.0, THROW], [FREE_R, END]]
     windows['eyes'] = windows['mouth'] = [[CALM, END]]
 
     # 7. Tracks
@@ -321,9 +335,9 @@ if __name__ == '__main__':
     leg_left = curve((0, 0), (0.13, 8), (down_crouch, 10), (UP, 4), (3.0, 4), (3.24, 0), (END, 0))
     leg_right = curve((0, 0), (0.13, 1), (down_crouch, 4), (UP, 5), (3.0, 5), (3.22, 0), (END, 0))
     for leg, turn in (('leg_left', leg_left), ('leg_right', leg_right)):
-        tracks[f'{leg}.x'] = keys(lambda t: torso(t)[0] if t < down_crouch or t > up_stand else 0)
+        tracks[f'{leg}.x'] = keys(lambda t: torso(t)[0] + (1.6 * turn(t) if leg == 'leg_left' else 0) if t < down_crouch or t > up_stand else 0)
         tracks[f'{leg}.rotate'] = keys(turn, tolerance=0.08)
-        tracks[f'{leg}.stretch'] = keys(lambda t: np.clip((FLOOR - 1230 - min(torso(t)[1], 220)) / (FLOOR - 1230), 0.75, 1.02) if t < T1 or t > UP else 0.82, tolerance=0.002)
+        tracks[f'{leg}.stretch'] = keys(lambda t: np.clip(1 - 0.5 * min(torso(t)[1], 220) / (FLOOR - 1230), 0.75, 1.01) if t < T1 or t > UP else 0.91, tolerance=0.002)
     top, foot = np.array([HIP[0], 1493.0]), np.array([979.0, 2426.0])       # the toe that comes lowest
 
     def crouch(t):
@@ -346,14 +360,21 @@ if __name__ == '__main__':
     tracks['fall_sit_skirt.rotate'] = keys(lambda t: -0.65 * torso(t)[2], down_seat, up_crouch, 0.08)
 
     # Arms: + turns the left hand outwards, - the right one
-    tracks['arm_left.rotate'] = keys(curve((0, 0), (0.07, 14), (0.1, 14), (FREE_L, 4), (3.04, -4), (3.22, -13), (3.45, -11), (END, 0)), tolerance=0.15)
-    tracks['arm_right.rotate'] = keys(curve((0, 0), (0.07, -16), (0.1, -16), (FREE_R, 10), (3.04, 9), (3.22, 13), (3.45, 11), (END, 0)), tolerance=0.15)
+    tracks['arm_left.rotate'] = keys(curve((0, 0), (0.05, 17), (0.1, 17), (FREE_L, 4), (3.04, -4), (3.22, -13), (3.45, -11), (END, 0)), tolerance=0.15)
+    tracks['arm_right.rotate'] = keys(curve((0, 0), (0.05, -17), (0.1, -17), (FREE_R, 10), (3.04, 9), (3.22, 13), (3.45, 11), (END, 0)), tolerance=0.15)
     for side, sign in (('left', 1), ('right', -1)):
         lean_in = [(3.04, -1), (3.22, -4), (3.45, -3), (END, 0)]
-        out = [(0, 0), (0.07, 17), (0.13, 27), (0.2, 24), (0.33, 10), (0.45, 2), (UP, 2)] if side == 'left' else [(0, 0), (0.07, 14), (0.13, 24), (0.24, 26), (0.33, 20), (REST, 13), (0.56, 0), (LIFT, 0), (SWAP, 12), (BACK, 12), (DOWN, 0), (UP, 0)]
+        out = [(0, 0), (0.07, 17), (0.13, 27), (0.2, 24), (0.33, 10), (0.45, 2), (UP, 2)] if side == 'left' else [(0, 0), (0.07, 14), (0.13, 24), (0.24, 26), (0.3, 24), (REST, 20), (0.56, 0), (LIFT, 0), (SWAP, 20), (BACK, 20), (DOWN, 0), (UP, 0)]
         tracks[f'fall_sleeve_{side}.rotate'] = keys(lambda t: sign * curve(*out, *lean_in)(t), tolerance=0.15)
-    tracks['fall_hand_left.rotate'] = keys(curve((FLAIL, -14), (0.13, 8), (0.17, 7), (PLANT, -24)), FLAIL, PLANT, 0.15)
-    tracks['fall_hand_right.rotate'] = keys(curve((FLAIL, 24), (0.14, -4), (0.24, -10), (0.32, -2), (REST, 26)), FLAIL, REST, 0.15)
+    # Where one picture of an arm hands over to the next, both have the elbow and the hand in about the same place
+    tracks['fall_hand_left.rotate'] = keys(curve((FLAIL, -37), (0.135, 8), (0.17, 7), (PLANT, -24)), FLAIL, PLANT, 0.15)
+    tracks['fall_hand_left.scale'] = keys(curve((FLAIL, 1.12), (0.12, 1), (PLANT, 1)), FLAIL, PLANT, 0.002)
+    tracks['fall_throw_upper.rotate'] = keys(curve((0, 0), (0.05, -13), (UP_THERE, -15)), THROW, UP_THERE, 0.15)
+    tracks['fall_throw_upper.scale'] = keys(curve((0, 1), (UP_THERE, 0.88)), THROW, UP_THERE, 0.002)
+    tracks['fall_throw_fore.rotate'] = keys(curve((0, 0), (UP_THERE, -94)), THROW, UP_THERE, 0.3)
+    tracks['fall_throw_fore.scale'] = keys(curve((0, 1), (UP_THERE, 1.08)), THROW, UP_THERE, 0.002)
+    tracks['fall_hand_right.rotate'] = keys(curve((UP_THERE, -6), (0.14, -4), (0.24, -10), (0.29, -8), (REST, -4)), UP_THERE, REST, 0.15)
+    tracks['fall_hand_right_fore.rotate'] = keys(curve((UP_THERE, 30), (0.145, -5), (0.2, 0), (0.27, 2), (REST, 26)), UP_THERE, REST, 0.3)
 
     seat = 1.6
     palm_world = world(palm, seat)
@@ -368,11 +389,15 @@ if __name__ == '__main__':
 
     tracks['fall_arm_floor.rotate'] = keys(lambda t: planted(t)[0], PLANT, FREE_L, 0.05)
     tracks['fall_arm_floor.scale'] = keys(lambda t: planted(t)[1], PLANT, FREE_L, 0.0008)
-    tracks['fall_lap_upper.rotate'] = keys(curve((REST, -14), (0.56, 0), (LIFT, 0), (SWAP, -14), (BACK, -14), (DOWN, 0), (FREE_R, 0)), REST, FREE_R, 0.1)
-    tracks['fall_lap_fore.rotate'] = keys(curve((REST, -20), (0.58, 0), (LIFT, 0), (SWAP, 74), (BACK, 74), (DOWN, 0), (UP, 0), (FREE_R, -8)), REST, FREE_R, 0.15)
+    tracks['fall_lap_upper.rotate'] = keys(curve((REST, -18), (0.56, 0), (LIFT, 0), (SWAP, -22), (BACK, -22), (DOWN, 0), (UP, 0), (FREE_R, -1)), REST, FREE_R, 0.1)
+    tracks['fall_lap_upper.scale'] = keys(curve((REST, 1.1), (0.54, 1), (LIFT, 1), (SWAP, 0.8), (BACK, 0.8), (DOWN, 1), (FREE_R, 1)), REST, FREE_R, 0.002)
+    tracks['fall_lap_fore.rotate'] = keys(curve((REST, -120), (0.59, 0), (LIFT, 0), (SWAP, 100), (BACK, 100), (DOWN, 0), (UP, 0), (FREE_R, -40)), REST, FREE_R, 0.15)
+    tracks['fall_lap_fore.scale'] = keys(curve((LIFT, 1), (SWAP, 1.22), (BACK, 1.22), (DOWN, 1)), LIFT, DOWN, 0.002)
+    lower = curve((SWAP, 16), (EYE - 0.03, 0), (DONE + 0.03, 0), (BACK, 16))
+    tracks['fall_wipe_upper.rotate'] = tracks['fall_wipe_sleeve.rotate'] = keys(lower, SWAP, BACK, 0.1)
 
     def wiping_hand(t):
-        base = curve((SWAP, -52), (EYE, 9), (DONE, 9), (BACK, -52))(t)
+        base = curve((SWAP, -57), (EYE, 9), (DONE, 9), (BACK, -57))(t)
         return base + (4 * np.sin(2 * np.pi * (t - EYE) / 0.295) * np.sin(np.pi * (t - EYE) / (DONE - EYE)) if EYE < t < DONE else 0)
 
     tracks['fall_wipe_fore.rotate'] = keys(wiping_hand, SWAP, BACK, 0.12)
