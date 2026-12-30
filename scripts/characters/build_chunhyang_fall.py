@@ -23,7 +23,7 @@ IDLE_LAYERS = {layer['name']: layer for layer in json.loads((IDLE / 'manifest.js
 ART = {item['layers'][0]: item for item in json.loads((SRC / 'art.json').read_text())['art'] if item.get('group', '').startswith('fall/') and item['layers']}
 
 FLOOR = 2430
-T1, UP, STAND, STOOD, END = 0.42, 2.4, 2.48, 2.56, 3.0      # UP and STAND start the two held drawings of the rise
+T1, UP, LIFT, KNEES, STAND, OPEN, END = 0.42, 2.4, 2.435, 2.475, 2.615, 2.86, 3.14      # off the floor, deep bend, bent knees, upright, hands open
 START = 0.05                                                # the idle layers hand over to the parts
 PIVOT, WAIST = (815, 425), (866, 826)                       # of the head, and the middle of the waistband of the idle body
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
@@ -157,16 +157,15 @@ def keys(value, start=0.0, stop=END, tolerance=0.35):
 # time: middle of the waistband x, y, lean of the body, turn of the head on it
 BODY = [(0, 866, 826, 0, 0), (0.06, 874, 812, 2.5, -2), (0.14, 878, 960, 6, -4), (0.19, 860, 1290, 8, -4), (0.24, 845, 1583, 7, -2), (0.28, 818, 1870, 4, 1), (0.33, 788, 1985, 1, 5), (0.4, 778, 2022, -2, 9),
         (0.52, 778, 1993, -1.5, 8), (0.64, 778, 2003, -1, 8), (0.82, 778, 2000, -1.4, 8.5), (1.0, 778, 2001, -1, 9), (1.18, 780, 2001, 0.5, 5), (1.7, 780, 2001, 0.5, 6),
-        (1.95, 778, 2002, -1, 8), (2.15, 778, 2000, -1.4, 7), (2.4, 778, 2001, -1, 8)]
-HELD = {UP: (845, 1583, 7, -2), STAND: (872, 892, 2.5, -1)}
-SETTLE = [(STOOD, 869, 846, 1.2, 0), (2.64, 864, 813, -0.8, 2), (2.78, 867, 829, 0.4, 2), (2.9, 866, 825.5, 0, 0.7), (END, 866, 826, 0, 0)]
-fall_, settle_ = (PchipInterpolator(np.array(k)[:, 0], np.array(k)[:, 1:]) for k in (BODY, SETTLE))
+        (1.95, 778, 2002, -1, 8), (2.15, 778, 2000, -1.4, 7), (2.3, 778, 2002, -1, 8),
+        # Rising as Hyangdan does: leaning forward off the floor, a short stay on bent knees, then up and a little past upright
+        (UP, 781, 2010, 4, 5), (LIFT, 815, 1830, 9, 1), (KNEES, 842, 1500, 11, -2), (2.51, 852, 1310, 11.5, -4), (2.585, 862, 1272, 10.5, -3), (STAND, 872, 1050, 7, 0),
+        (2.66, 878, 862, 4, 3), (2.7, 866, 812, 0, 7), (2.75, 853, 822, -2, 6), (2.84, 869, 829, 0.9, 2), (2.95, 865, 825.5, -0.2, 1.5), (END, 866, 826, 0, 0)]
+path = PchipInterpolator(np.array(BODY)[:, 0], np.array(BODY)[:, 1:])
 
 
 def body(t):
-    if t < UP:
-        return fall_(t)
-    return settle_(min(t, END)) if t >= STOOD else np.array(HELD[STAND if t >= STAND else UP], float)
+    return path(min(t, END))
 
 
 def torso(t):
@@ -177,7 +176,7 @@ def torso(t):
     return x + dx * np.cos(a) - dy * np.sin(a) - px, y + dx * np.sin(a) + dy * np.cos(a) - py, lean, nod
 
 
-STEPS = (UP, STAND, STOOD)
+STEPS = (UP, STAND)
 
 
 def move(name, prop, value, start=0.0, stop=END, tolerance=0.35):
@@ -223,17 +222,17 @@ if __name__ == '__main__':
     WIPE, WIPED = 1.13, 1.74                        # the right forearm at the eye
     LAP = {'left': 1.14, 'right': 1.8}              # the resting arm takes over on its way down to the skirt
     RAISE = 0.085                                   # and hands over on the way up to the mouth
-    SAD, SMILE, CALM = 0.56, 1.9, 2.75
+    SAD, SMILE, CALM = 0.56, 1.9, 2.9
 
     # 1. Shirt and sleeves
     hem = region([(400, 300), (1300, 300), (1300, 820), (1001, 822), (976, 846), (762, 846), (733, 822), (400, 820)], 0.8)
     # On the right the sleeve comes out from behind the bust, as on the idle body, so the shirt ends at its seam there
     seam = region([(1005, 440), (1005, 552), (1022, 580), (1045, 615), (1047, 668), (1034, 700), (1200, 700), (1200, 440)], 0.8)
-    add('sit_shirt', drawn('sit_shirt', hem * (1 - seam)), 7.9, IDLE_LAYERS['torso']['pivot'], 'torso', [[START, STAND]])
+    add('sit_shirt', drawn('sit_shirt', hem * (1 - seam)), 7.9, IDLE_LAYERS['torso']['pivot'], 'torso', [[START, OPEN]])
     # The inner side of a sleeve has no outline: it melts into the shirt
     fade = {'left': np.clip((716 - xx) / 24, 0, 1), 'right': 1.0}
     for side in ('left', 'right'):
-        add(f'sit_sleeve_{side}', matched(drawn(f'sit_sleeve_{side}', fade[side])), 8.6 if side == 'left' else 7.7, SHOULDER[side], 'torso', [[START, STAND]])
+        add(f'sit_sleeve_{side}', matched(drawn(f'sit_sleeve_{side}', fade[side])), 8.6 if side == 'left' else 7.7, SHOULDER[side], 'torso', [[START, OPEN]])
 
     # 2. Upper arms: short pieces that slide into the sleeve when the elbow points at us
     SEEN = {'left': [[RAISE, 0.13], [1.07, LAP['left']]], 'right': [[RAISE, 0.13], [1.755, LAP['right']]]}      # else it is inside the sleeve
@@ -257,7 +256,7 @@ if __name__ == '__main__':
 
     # 4. Resting arms, one picture parted at the elbow
     for side, elbow, way in (('left', (566, 1962), (0.3, 1)), ('right', (987, 1935), (0.12, 1))):
-        to, LAPS = (78, -1187), [[START, RAISE], [LAP[side], STAND]]
+        to, LAPS = (78, -1187), [[START, RAISE], [LAP[side], OPEN]]
         at = (elbow[0] + to[0], elbow[1] + to[1])
         source = np.array(way, float)
         add(f'fall_lap_upper_{side}', drawn(f'sit_lap_{side}', below(np.add(elbow, 16 * source), -source, 36) * below((elbow[0], elbow[1] - 105), source, 36), to), 7.5, SHOULDER[side], 'torso', LAPS)
@@ -267,12 +266,12 @@ if __name__ == '__main__':
     line = np.interp(xx[0], [700, 733, 800, 866, 930, 998, 1040], [820, 824, 832, 835, 834, 827, 822])
     standing = masked(idle_layer('torso'), np.clip(yy - line[None] + 1.5, 0, 1))
     skirts = {
-        'fall_skirt': (standing, WAIST, [[START, BENT]]),
+        'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
         'down_skirt': (drawn('down_skirt', region([(560, 1330), (715, 1338), (727, 1352), (760, 1373), (800, 1390), (860, 1402), (910, 1405), (975, 1398), (1200, 1420), (1200, 1900), (400, 1900), (400, 1330)], 0.8), size=1.05, about=(850, 1378)),
-                       (850, 1378), [[BENT, DEEP]]),
-        'down_deep_skirt': (drawn('down_deep_skirt', size=1.05, about=(843, 1583)), (843, 1583), [[DEEP, SEAT], [UP, STAND]]),
+                       (850, 1378), [[BENT, DEEP], [KNEES, STAND]]),
+        'down_deep_skirt': (drawn('down_deep_skirt', size=1.05, about=(843, 1583)), (843, 1583), [[DEEP, SEAT], [LIFT, KNEES]]),
         'sit_skirt_fold': (drawn('sit_skirt_fold', region([(400, 1990), (640, 1998), (657, 2003), (700, 2009), (750, 2011), (810, 2009), (860, 2004), (898, 1997), (910, 1990), (1300, 1990), (1300, 2322), (400, 2322)], 0.8), size=1.06, about=(778, 2003)),
-                           (778, 2003), [[SEAT, UP]]),
+                           (778, 2003), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
@@ -283,9 +282,9 @@ if __name__ == '__main__':
             move(name, 'stretch', lambda t, p=pivot: (FLOOR - body(t)[1]) / (FLOOR - p[1]), when[0][0], when[-1][1], 0.001)
 
     # The skirt follows the body late and swings out
-    late = lambda t: body(max(0.0, t - 0.03) if t < UP else t)[2]
-    move('fall_skirt', 'rotate', lambda t: 0.7 * late(t), START, BENT, 0.06)
-    move('sit_skirt_fold', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, UP, 0.05)
+    late = lambda t: body(max(0.0, t - 0.03))[2]
+    move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
+    move('sit_skirt_fold', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
     def legs(names, waist, when, z):
@@ -301,17 +300,18 @@ if __name__ == '__main__':
             if name not in IDLE_LAYERS:
                 move(name, 'x', lambda t: body(t)[0] - waist[0], a, b)
 
-    legs(('down_leg_far', 'down_leg_near'), (850, 1378), [[BENT, DEEP]], (3, 4))
-    legs(('down_deep_far', 'down_deep_near'), (843, 1583), [[DEEP, SEAT], [UP, STAND]], (3, 4))
-    legs(('sit_leg_far', 'sit_leg_near'), (778, 2003), [[SEAT, UP]], (3, 4))
+    legs(('down_leg_far', 'down_leg_near'), (850, 1378), [[BENT, DEEP], [KNEES, STAND]], (3, 4))
+    legs(('down_deep_far', 'down_deep_near'), (843, 1583), [[DEEP, SEAT], [LIFT, KNEES]], (3, 4))
+    legs(('sit_leg_far', 'sit_leg_near'), (778, 2003), [[SEAT, LIFT]], (3, 4))
     slip = curve((0, 0), (0.05, 2.2), (0.1, 3.6), (BENT, 5.5))
+    planted = lambda t: np.degrees(np.arcsin((body(t)[0] - WAIST[0]) / 1170))          # the hip sways over shoes that stay
     for name, first in (('leg_left', 0), ('leg_right', 0.02)):
         still = lambda t: t < BENT or t >= STAND
         high = lambda t: (FLOOR - body(t)[1]) / (FLOOR - WAIST[1]) if still(t) else 1.0
         move(name, 'stretch', high, tolerance=0.0008)
         move(name, 'x', lambda t: body(t)[0] - WAIST[0] if still(t) else 0.0)
         # The leg turns at the hip, which `stretch` has moved
-        move(name, 'rotate', lambda t, f=first: slip(max(0, t - f)) if t < BENT else 0.0, tolerance=0.06)
+        move(name, 'rotate', lambda t, f=first: slip(max(0, t - f)) if t < BENT else planted(t) if t >= STAND else 0.0, tolerance=0.04)
 
     # 7. Arms. Seen from the front, + turns the left elbow outwards and the right one inwards. `slide` shortens the upper arm
     def arm(side, turn, slide, bend, others):
@@ -340,13 +340,16 @@ if __name__ == '__main__':
     for side, sign in (('left', 1), ('right', -1)):
         a = LAP[side]
         rest = curve((a, 58), (a + 0.05, 14), (a + 0.09, -5), (a + 0.17, 1.5), (a + 0.27, 0), (UP, 0))         # how far the forearm is still up
+        # The hands stay together on the skirt until she stands, then open
+        gather = curve((UP, 0), (2.51, 6), (2.68, 14), (2.78, 12), (OPEN, 3))
+        elbow = curve((UP, 0), (2.51, 2), (2.78, 2), (OPEN, 3))
         up = curve((START, 8), (0.068, 30), (RAISE, 72))
-        move(f'sit_lap_{side}', 'rotate', lambda t, f=rest, u=up, s=sign: -s * (u(t) if t < a else f(t) if t < UP else 4), START, STAND, 0.1)
-        move(f'fall_lap_upper_{side}', 'rotate', lambda t, f=rest, s=sign: s * (0 if t < a else 0.05 * f(t) if t < UP else 2.0), START, STAND, 0.06)
+        move(f'sit_lap_{side}', 'rotate', lambda t, f=rest, u=up, s=sign: -s * (u(t) if t < a else f(t) if t < UP else gather(t)), START, OPEN, 0.1)
+        move(f'fall_lap_upper_{side}', 'rotate', lambda t, f=rest, s=sign: s * (0 if t < a else 0.05 * f(t) if t < UP else elbow(t)), START, OPEN, 0.06)
         tilt = tracks[f'{UPPER[side]}.rotate']
         inner = lambda t, k=tilt: float(np.interp(t, [p[0] for p in k], [p[1] for p in k]))
         # The sleeve goes part of the way with the arm, a little later
-        move(f'sit_sleeve_{side}', 'rotate', lambda t, s=sign, f=inner, a=a: 0.75 * f(max(RAISE, t - 0.02)) + (s * 1.5 if t > a else 0), START, STAND, 0.08)
+        move(f'sit_sleeve_{side}', 'rotate', lambda t, s=sign, f=inner, a=a: 0.75 * f(max(RAISE, t - 0.02)) + (s * 1.5 if t > a else 0), START, OPEN, 0.08)
 
     # 8. Faces
     for name, lasts in (('round', [[0.0, SAD]]), ('cry', [[SAD, SMILE]]), ('smile', [[SMILE, CALM]])):
@@ -356,7 +359,7 @@ if __name__ == '__main__':
 
     # 9. Idle layers. The hidden idle body still leads the shirt, the arms and the head
     for layer in ('torso', 'arm_left', 'arm_right'):
-        windows[layer] = [[0.0, START], [STAND, END]]
+        windows[layer] = [[0.0, START], [OPEN, END]]
     for layer in ('leg_left', 'leg_right'):
         windows[layer] = [[0.0, BENT], [STAND, END]]
     windows['eyes'] = windows['mouth'] = [[CALM, END]]
@@ -364,9 +367,13 @@ if __name__ == '__main__':
     move('torso', 'y', lambda t: torso(t)[1], tolerance=0.6)
     move('torso', 'rotate', lambda t: torso(t)[2], tolerance=0.06)
     move('head', 'rotate', lambda t: torso(t)[3], tolerance=0.08)
-    swing = curve((0, 0), (START, -3), (0.1, -3), (2.4, -8), (STOOD, -8), (2.68, 5), (2.84, -2), (END, 0))
-    move('arm_left', 'rotate', swing, tolerance=0.1)
-    move('arm_right', 'rotate', lambda t: -swing(t), tolerance=0.1)
+    swing = curve((0, 0), (START, -3), (0.1, -3), (2.4, -11), (OPEN, -11), (2.97, 4), (3.07, -1.5), (END, 0))
+    # What hangs swings after the body while she rises
+    behind = lambda t, by: (body(max(STAND, t - by))[2] - body(t)[2]) * np.clip((END - t) / 0.12, 0, 1) if t >= STAND else 0.0
+    move('arm_left', 'rotate', lambda t: swing(t) + 1.1 * behind(t, 0.05), tolerance=0.1)
+    move('arm_right', 'rotate', lambda t: -swing(t) + 1.1 * behind(t, 0.05), tolerance=0.1)
+    trail = curve((UP, 0), (KNEES, 5), (2.57, 1), (2.64, 5), (2.72, 1), (2.79, -0.4), (2.92, 1.6), (END, 0))
+    move('hair_back', 'rotate', lambda t: trail(t) if t >= UP else 0.0, tolerance=0.08)
     low = lambda t: max(0.0, body(t)[1] - WAIST[1]) / 1175
     move('shadow', 'scale', lambda t: 1.0 + 0.45 * low(t), tolerance=0.005)
     move('shadow', 'x', lambda t: 0.5 * (body(t)[0] - WAIST[0]) + 30 * low(t), tolerance=0.6)
