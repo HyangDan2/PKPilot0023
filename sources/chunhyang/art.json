@@ -149,81 +149,222 @@
     },
     {
       "file": "gemini-fall/sit/sit_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_skirt"
-      ],
-      "note": "앉은 치마와 허리 체인. 받은 그림을 0.96배로 줄이고 (+3, +4)px 옮기면 key_fall_v2.png와 겹친다 (중심은 치마의 가운데)"
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 앉은 치마와 허리 체인. 받은 그림을 0.96배로 줄이고 (+3, +4)px 옮기면 key_fall_v2.png와 겹친다 (중심은 치마의 가운데)"
     },
     {
       "file": "gemini-fall/sit/sit_arm_floor.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_arm_floor"
-      ],
-      "note": "바닥을 짚은 왼팔. 팔꿈치 (580, 1160)을 기준으로 0.68배, 화면에서 시계 방향 8도로 놓으면 key_fall_v2.png의 팔 굵기와 맞는다. 다리와 구두 뒤에 둔다. 팔찌 없음"
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 바닥을 짚은 왼팔. 팔꿈치 (580, 1160)을 기준으로 0.68배, 화면에서 시계 방향 8도로 놓으면 key_fall_v2.png의 팔 굵기와 맞는다. 다리와 구두 뒤에 둔다. 팔찌 없음"
     },
     {
       "file": "gemini-fall/sit/sit_arm_lap.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_arm_lap"
-      ],
-      "note": "치마 위에 얹은 오른팔. 팔꿈치 (850, 1190)을 기준으로 0.7배. 소매 밑부터 손까지 있고 아래팔과 손만 쓴다. 팔찌 있음"
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 치마 위에 얹은 오른팔. 팔꿈치 (850, 1190)을 기준으로 0.7배. 소매 밑부터 손까지 있고 아래팔과 손만 쓴다. 팔찌 있음"
     },
     {
       "file": "gemini-fall/sit/sit_arm_wipe.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_arm_wipe"
-      ],
-      "note": "눈물 닦는 오른팔. 위팔 살부터 손까지. key_fall_v2.png에 그대로 겹친다. 엄지 끝의 초록빛은 조립할 때 닦는다. 팔찌 있음"
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 눈물 닦는 오른팔. 위팔 살부터 손까지. key_fall_v2.png에 그대로 겹친다. 엄지 끝의 초록빛은 조립할 때 닦는다. 팔찌 있음"
     },
     {
       "file": "gemini-fall/sit/sit_upper_wipe.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 팔을 들었을 때의 블라우스 전체로 받아 위치를 맞추고 오른쪽 소매와 어깨만 쓴다. 중심 (817, 1212)을 기준으로 0.7008배, 위로 114px 옮기면 key_fall_v2.png와 겹친다. 소매만 따로 받은 두 장은 불합격"
+    },
+    {
+      "file": "gemini-fall/down/down_hand_right.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 놀라서 든 오른팔. 손바닥이 보이고 엄지가 얼굴 쪽. 팔꿈치부터 쓰고, 손목 굵기에 맞춰 약 0.47배로 줄인다. 팔찌 있음. 첫 장은 손등이 보이는 반대쪽 손이라 불합격"
+    },
+    {
+      "file": "gemini-fall/down/down_hand_left.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "예전 조각 조립에 쓰던 그림. 지금은 몸 전체 컷이 대신한다. 미끄러질 때 옆으로 뻗은 왼팔. 손바닥이 보이고 엄지가 위. 팔꿈치부터 쓰고 약 0.6배로 줄인다. 팔찌 없음"
+    },
+    {
+      "file": "gemini-fall/down/down_body_1.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_1"
+      ],
+      "note": "깜짝 놀라 두 팔이 벌어지기 시작하는 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_2"
+      ],
+      "note": "두 팔을 벌리고 한 발이 미끄러지는 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_3.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_3"
+      ],
+      "note": "무릎이 굽기 시작한 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_4.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_4"
+      ],
+      "note": "무릎이 깊게 굽고 왼팔이 바닥으로 가는 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_5.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_5"
+      ],
+      "note": "엉덩이가 바닥에 닿기 직전의 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_6.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_6"
+      ],
+      "note": "왼손을 짚고 앉은 몸, 오른손은 옆으로. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_7.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/down",
+      "layers": [
+        "down_body_7"
+      ],
+      "note": "앉은 몸, 오른손이 무릎으로 내려오는 중. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/sit/sit_body_1.png",
       "use": "part",
       "set": "fall",
       "group": "fall/sit",
       "layers": [
-        "sit_upper_wipe"
+        "sit_body_1"
       ],
-      "note": "팔을 들었을 때의 블라우스 전체로 받아 위치를 맞추고 오른쪽 소매와 어깨만 쓴다. 중심 (817, 1212)을 기준으로 0.7008배, 위로 114px 옮기면 key_fall_v2.png와 겹친다. 소매만 따로 받은 두 장은 불합격",
-      "region": {
-        "sit_upper_wipe": [
-          978,
-          872,
-          322,
-          401
-        ]
-      }
+      "note": "앉은 몸, 오른손이 눈가로 올라가는 중. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
     },
     {
-      "file": "gemini-fall/down/down_hand_right.png",
+      "file": "gemini-fall/up/up_body_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_body_2"
+      ],
+      "note": "무릎으로 일어나는 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/up/up_body_3.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_body_3"
+      ],
+      "note": "깊게 굽힌 무릎으로 일어서는 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/up/up_body_4.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_body_4"
+      ],
+      "note": "반쯤 일어선 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/up/up_body_5.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/up",
+      "layers": [
+        "up_body_5"
+      ],
+      "note": "거의 다 선 몸. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/sit/sit_body_2.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_body_2"
+      ],
+      "note": "앉은 몸, 오른손을 무릎에 얹음. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/sit/sit_body_3.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_body_3"
+      ],
+      "note": "앉은 몸, 오른손으로 눈물을 닦음. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/sit/sit_body_4.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/sit",
+      "layers": [
+        "sit_body_4"
+      ],
+      "note": "앉은 몸, 오른손이 가슴 앞까지 올라옴. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
+    },
+    {
+      "file": "gemini-fall/down/down_body_4b.png",
       "use": "part",
       "set": "fall",
       "group": "fall/down",
       "layers": [
-        "down_hand_right"
+        "down_body_4b"
       ],
-      "note": "놀라서 든 오른팔. 손바닥이 보이고 엄지가 얼굴 쪽. 팔꿈치부터 쓰고, 손목 굵기에 맞춰 약 0.47배로 줄인다. 팔찌 있음. 첫 장은 손등이 보이는 반대쪽 손이라 불합격"
+      "note": "미끄러져 엉덩이가 바닥에 닿기 직전. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
     },
     {
-      "file": "gemini-fall/down/down_hand_left.png",
+      "file": "gemini-fall/up/up_body_4b.png",
       "use": "part",
       "set": "fall",
-      "group": "fall/down",
+      "group": "fall/up",
       "layers": [
-        "down_hand_left"
+        "up_body_4b"
       ],
-      "note": "미끄러질 때 옆으로 뻗은 왼팔. 손바닥이 보이고 엄지가 위. 팔꿈치부터 쓰고 약 0.6배로 줄인다. 팔찌 없음"
+      "note": "거의 다 일어나 무릎만 살짝 굽힘. 전신으로 받아 위치를 맞추고 목 아래만 쓴다 (머리와 머리카락은 버린다). muse.ai"
     }
   ],
   "pending": []

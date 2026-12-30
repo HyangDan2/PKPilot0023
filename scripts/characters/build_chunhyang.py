@@ -247,7 +247,17 @@ def build():
     # Drop the threads that are left of the arm's outline
     solid = nd.binary_dilation(nd.binary_opening(final_hb_alp > 0.4, iterations=3), iterations=5)
     final_hb_alp = np.where((np.arange(H)[:, None] > 700) & ~solid, 0.0, final_hb_alp)
-    hair_back = hb_col * (1.0 - w_ref[..., None]) + ref_col * w_ref[..., None], final_hb_alp
+    hair_col = hb_col * (1.0 - w_ref[..., None]) + ref_col * w_ref[..., None]
+    # The outline of the sleeve and the arm stays behind on the hair. It shows as soon as the arm goes up
+    pen = Image.new('L', (W, H))
+    for trace in ([(731, 424), (722, 434), (706, 444), (679, 452), (649, 460), (634, 468), (626, 481), (616, 501), (606, 528), (601, 554), (592, 591), (582, 628), (574, 651), (566, 673), (569, 678), (596, 698)],
+                  [(567, 676), (599, 678), (622, 686), (644, 697)],
+                  [(599, 679), (596, 698), (592, 738), (587, 781), (579, 824), (574, 843), (554, 888), (542, 921), (532, 958), (525, 994)], [(722, 434), (721, 458)]):
+        ImageDraw.Draw(pen).line(trace, fill=255, width=9, joint='curve')
+    traced = np.array(pen) > 0
+    near = nd.distance_transform_edt(traced | (final_hb_alp < 0.6), return_distances=False, return_indices=True)
+    soft = nd.gaussian_filter(np.array(pen).astype(np.float32) / 255, 1)[..., None]
+    hair_back = hair_col * (1 - soft) + nd.gaussian_filter(hair_col[tuple(near)], (2, 1, 0)) * soft, final_hb_alp
 
     # Front hair: Japanese hime-cut bangs with ear reveal & clean horizontal right side-lock
     ear_reveal = np.maximum.reduce([
