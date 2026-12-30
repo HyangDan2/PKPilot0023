@@ -567,7 +567,7 @@
       "layers": [
         "w_sit_skirt"
       ],
-      "note": "바닥에 W자로 앉은 자세의 치마 (허리 위까지 여유). muse.ai"
+      "note": "바닥에 W자로 앉은 자세의 치마. 선 치마와 같은 옷으로 다시 그림 (트임, 허리 위까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_sit_leg_left.png",
@@ -577,7 +577,7 @@
       "layers": [
         "w_sit_leg_left"
       ],
-      "note": "바닥에 W자로 앉은 자세의 화면 왼쪽 다리 (치마 속까지 여유). muse.ai"
+      "note": "바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_sit_leg_right.png",
@@ -587,7 +587,7 @@
       "layers": [
         "w_sit_leg_right"
       ],
-      "note": "바닥에 W자로 앉은 자세의 화면 오른쪽 다리 (치마 속까지 여유). muse.ai"
+      "note": "바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_key_deep.png",
@@ -598,13 +598,10 @@
     },
     {
       "file": "gemini-fall/w/w_deep_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_deep_skirt"
-      ],
-      "note": "무릎을 모아 깊게 굽힌 자세의 치마 (허리 위까지 여유). muse.ai"
+      "layers": [],
+      "note": "무릎을 모아 깊게 굽힌 자세의 치마 (허리 위까지 여유). muse.ai (선 치마를 그대로 쓰게 되어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/w/w_deep_leg_left.png",
@@ -635,13 +632,10 @@
     },
     {
       "file": "gemini-fall/w/w_bent_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_bent_skirt"
-      ],
-      "note": "무릎을 모아 반쯤 굽힌 자세의 치마 (허리 위까지 여유). muse.ai"
+      "layers": [],
+      "note": "무릎을 모아 반쯤 굽힌 자세의 치마 (허리 위까지 여유). muse.ai (선 치마를 그대로 쓰게 되어 엔진에 쓰지 않음)"
     },
     {
       "file": "gemini-fall/w/w_bent_leg_left.png",

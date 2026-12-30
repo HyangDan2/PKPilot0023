@@ -24,6 +24,7 @@ ART = {item['layers'][0]: item for item in json.loads((SRC / 'art.json').read_te
 
 FLOOR = 2430
 T1, UP, LIFT, KNEES, STAND, OPEN, END = 0.42, 2.4, 2.435, 2.475, 2.615, 2.86, 3.14      # off the floor, deep bend, bent knees, upright, hands open
+FAST = 1.4                                                  # speed of the falling and the rising part
 START = 0.05                                                # the idle layers hand over to the parts
 PIVOT, WAIST = (815, 425), (866, 826)                       # of the head, and the middle of the waistband of the idle body
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
@@ -34,7 +35,7 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_sit_skirt': '앉은 치마',
+    'fall_skirt': '선 치마', 'w_sit_skirt': '앉은 치마',
     'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
     'w_sit_leg_left': '앉은 왼다리', 'w_sit_leg_right': '앉은 오른다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
@@ -87,18 +88,18 @@ def shifted(img, move, size=1.0, about=(0, 0), tall=1.0):
 
 # The W poses. waist: top edge of the waistband in the key picture, and floor: its lowest point there. size: of the key body against the idle one
 W_POSE = {
-    'sit': dict(waist=[(681, 1968), (730, 1976), (800, 1978), (860, 1973), (918, 1957)], floor=2447, on=2437, size=1.02),
+    'sit': dict(waist=[(681, 1968), (730, 1976), (800, 1978), (860, 1973), (918, 1957)], floor=2447, on=2432, size=1.06),
     'deep': dict(waist=[(731, 1704), (800, 1725), (876, 1734), (965, 1721)], floor=2468, on=2432, size=1.06),
     'bent': dict(waist=[(735, 1458), (793, 1473), (869, 1477), (955, 1463)], floor=2468, on=2432, size=1.10),
 }
 # Size and place that lay each received picture on its key picture
 W_FIT = {
-    'w_sit_skirt': (0.9846, (1.6, 25.8)), 'w_sit_leg_left': (0.9937, (-5.5, 8.5)), 'w_sit_leg_right': (0.9922, (5.9, 20.4)),
-    'w_deep_skirt': (0.822, (150.3, 364.7)), 'w_deep_leg_left': (0.9767, (-0.7, 46.2)), 'w_deep_leg_right': (0.987, (0.6, 32.9)),
-    'w_bent_skirt': (0.9733, (13.8, 69.0)), 'w_bent_leg_left': (0.9902, (-1.7, 19.5)), 'w_bent_leg_right': (1.0149, (-22.5, -36.0)),
+    'w_sit_skirt': (0.975, (3.5, 103.0)), 'w_sit_leg_left': (0.9937, (-14.5, 12.5)), 'w_sit_leg_right': (0.9922, (9.3, 25.9)),
+    'w_deep_leg_left': (0.9767, (-0.7, 46.2)), 'w_deep_leg_right': (0.987, (0.6, 32.9)),
+    'w_bent_leg_left': (0.9902, (-1.7, 19.5)), 'w_bent_leg_right': (1.0149, (-22.5, -36.0)),
 }
 
-TALL = {'w_sit_skirt': 1.1, 'w_deep_skirt': 1.05}          # the hem comes down far enough to close the lap
+TALL = {'w_sit_skirt': 0.91}          # the hem ends above the knees
 
 
 def w_place(pose, point):
@@ -136,16 +137,22 @@ def w_part(name):
     both = nd.binary_erosion(here, iterations=2) & nylon(k)
     if pose == 'deep':           # the key picture has no band there
         both &= yy > w_place(pose, (0, 2090))[1]
+    idle = np.array(idle_layer('leg_left' if name.endswith('left') else 'leg_right')).astype(np.float32)
+    worn = nylon(idle) & (idle[..., 3] > 200)
     q = np.linspace(1, 99, 25)
     soft = nd.gaussian_filter(here.astype(np.float32), 1.2)[..., None]
     new = a[..., :3].copy()
     for i in range(3):
-        p, r = np.percentile(a[..., i][both], q), np.percentile(k[..., i][both], q)
+        p, r = (np.percentile(a[..., i][here], q), np.percentile(idle[..., i][worn], q)) if pose == 'sit' else (np.percentile(a[..., i][both], q), np.percentile(k[..., i][both], q))
         new[..., i] += np.interp(a[..., i], np.concatenate([[0], p]), np.concatenate([[0], r - p]))
     # and on the whole those of the standing legs, so it does not change when the poses do
-    idle = np.array(idle_layer('leg_left' if name.endswith('left') else 'leg_right')).astype(np.float32)
-    new += idle[nylon(idle) & (idle[..., 3] > 200)][:, :3].mean(axis=0) - new[here].mean(axis=0)
+    new += idle[worn][:, :3].mean(axis=0) - new[here].mean(axis=0)
     a[..., :3] = a[..., :3] * (1 - soft) + new * soft
+    # The bare thigh too: the received skin is whiter than hers
+    skin = lambda p: (p[..., 3] > 200) & (p[..., :3].min(axis=2) > 150)
+    if skin(a).sum() > 50:
+        tone = nd.gaussian_filter(skin(a).astype(np.float32), 1.2)[..., None]
+        a[..., :3] += tone * (np.median(idle[skin(idle)][:, :3], axis=0) - np.median(a[skin(a)][:, :3], axis=0))
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
@@ -330,22 +337,30 @@ if __name__ == '__main__':
     line = np.interp(xx[0], [700, 733, 800, 866, 930, 998, 1040], [820, 824, 832, 835, 834, 827, 822])
     standing = masked(idle_layer('torso'), np.clip(yy - line[None] + 1.5, 0, 1))
     skirts = {
-        'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
-        'w_bent_skirt': (w_part('w_bent_skirt'), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
-        'w_deep_skirt': (w_part('w_deep_skirt'), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
+        'fall_skirt': (standing, WAIST, [[START, SEAT], [LIFT, OPEN]]),
         'w_sit_skirt': (w_part('w_sit_skirt'), w_waist('sit'), [[SEAT, LIFT]]),
     }
+    fold = lambda y: float(np.interp(y, [826, 1050, 1310, 1480, 1650, 1800, 1900], [1, 1, 0.85, 0.8, 0.73, 0.62, 0.58]))
+    # The skirt follows the body late and swings out
+    lag = lambda t: (0.7 if t < SEAT else 0.3) * body(max(0.0, t - 0.03))[2]
+
+    def hang(t):
+        """Keeps the waistband on the body: `stretch` works about the floor and `rotate` about the pivot, so both move it."""
+        x, y = body(t)[:2]
+        a, off = np.radians(lag(t)), (FLOOR - WAIST[1]) * (1 - fold(y))
+        return x - WAIST[0] + off * np.sin(a), y - WAIST[1] - off * np.cos(a)
+
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
-        move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
-        if name == 'fall_skirt':
-            move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
+        if name == 'fall_skirt':          # the same skirt all the way down: it only gets lower as the thighs come forward
+            move(name, 'stretch', lambda t: fold(body(t)[1]), START, OPEN, 0.002)
+            move(name, 'x', lambda t: hang(t)[0], START, OPEN)
+            move(name, 'y', lambda t: hang(t)[1], START, OPEN, 0.6)
         else:          # folded over the thighs: it changes height together with its legs, so they stay fitted
+            move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
             move(name, 'stretch', lambda t, p=pivot: (FLOOR - body(t)[1]) / (FLOOR - p[1]), when[0][0], when[-1][1], 0.001)
 
-    # The skirt follows the body late and swings out
-    late = lambda t: body(max(0.0, t - 0.03))[2]
-    move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
+    move('fall_skirt', 'rotate', lag, START, OPEN, 0.06)
     move('w_sit_skirt', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
@@ -368,7 +383,11 @@ if __name__ == '__main__':
         move(name, 'stretch', high, tolerance=0.0008)
         move(name, 'x', lambda t: body(t)[0] - WAIST[0] if still(t) else 0.0)
         # The leg turns at the hip, which `stretch` has moved
-        move(name, 'rotate', lambda t, f=first: slip(max(0, t - f)) if t < BENT else planted(t) if t >= STAND else 0.0, tolerance=0.04)
+        turn = lambda t, f=first: slip(max(0, t - f)) if t < BENT else planted(t) if t >= STAND else 0.0
+        move(name, 'rotate', turn, tolerance=0.04)
+        # Turning lifts the shoe off the floor, or pushes it in: bring it back
+        (px, py), sx = IDLE_LAYERS[name]['pivot'], {'left': 700, 'right': 962}[name[4:]]
+        move(name, 'y', lambda t, r=turn, px=px, py=py, sx=sx: FLOOR - py - np.sin(np.radians(r(t))) * (sx - px) - np.cos(np.radians(r(t))) * (FLOOR - py))
 
     # 7. Arms. Seen from the front, + turns the left elbow outwards and the right one inwards. `slide` shortens the upper arm
     def arm(side, turn, slide, bend, others):
@@ -431,14 +450,25 @@ if __name__ == '__main__':
     move('arm_right', 'rotate', lambda t: -swing(t) + 1.1 * behind(t, 0.05), tolerance=0.1)
     trail = curve((UP, 0), (KNEES, 5), (2.57, 1), (2.64, 5), (2.72, 1), (2.79, -0.4), (2.92, 1.6), (END, 0))
     move('hair_back', 'rotate', lambda t: trail(t) if t >= UP else 0.0, tolerance=0.08)
-    low = lambda t: max(0.0, body(t)[1] - WAIST[1]) / 1175
-    move('shadow', 'scale', lambda t: 1.0 + 0.45 * low(t), tolerance=0.005)
-    move('shadow', 'x', lambda t: 0.5 * (body(t)[0] - WAIST[0]) + 30 * low(t), tolerance=0.6)
+    # The shadow lies under both shoes, however far apart they are
+    wide = curve((0, 1), (0.1, 1.05), (BENT, 1.38), (DEEP, 1.5), (SEAT, 1.85), (LIFT, 1.85), (KNEES, 1.5), (2.51, 1.38), (STAND, 1.36), (2.68, 1.02), (END, 1))
+    move('shadow', 'scale', wide, tolerance=0.005)
+    move('shadow', 'x', lambda t: 0.5 * (body(t)[0] - WAIST[0]) if body(t)[1] < 1000 else 3.0, tolerance=0.6)
+
+    # The falling and the rising part run faster than they are written above
+    ends = [0, T1, UP, END], np.round(np.cumsum([0, T1 / FAST, UP - T1, (END - UP) / FAST]), 3)
+    warp = lambda t: round(float(np.interp(t, *ends)), 4)
+    for name in windows:
+        windows[name] = [[warp(a), warp(b)] for a, b in windows[name]]
+    for name in tracks:
+        track = [[warp(t), v, way] for t, v, way in tracks[name]]
+        tracks[name] = [k for i, k in enumerate(track) if not i or k[0] > track[i - 1][0]]
+    down, up, end = (warp(t) for t in (T1, UP, END))
 
     motion = {
         'format': 'pkp-action/1', 'id': 'fall', 'characterId': 'chunhyang', 'label': '꽈당',
         'description': '발이 미끄러져 두 손으로 입을 가린 채 주저앉고, 눈물을 닦다가 수줍게 웃으며 일어나기',
-        'duration': END, 'states': {'T1': T1, 'T2': round(UP - T1, 3), 'T1R': round(END - UP, 3)}, 'floor': FLOOR,
+        'duration': round(end, 3), 'states': {'T1': down, 'T2': round(up - down, 3), 'T1R': round(end - up, 3)}, 'floor': FLOOR,
         'keep': list(IDLE_LAYERS), 'windows': windows, 'parts': parts, 'tracks': tracks,
     }
     (OUT / 'motion.json').write_text(json.dumps(motion, ensure_ascii=False, indent=2) + '\n')
