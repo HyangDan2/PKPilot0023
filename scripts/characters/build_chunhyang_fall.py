@@ -156,6 +156,45 @@ def w_skirt(pose, band):
     return masked(img, np.clip(yy - np.interp(xx[0], x, y)[None] + 1, 0, 1))
 
 
+def leather(a):
+    """0..1: the black leather, without chain, stones and stitches."""
+    grey = a[..., :3].mean(axis=2)
+    fine = (nd.white_tophat(grey, 11) > 38) | (a[..., 0] - a[..., 1:3].max(axis=2) > 45)
+    return (1 - nd.gaussian_filter(nd.binary_dilation(fine, iterations=2).astype(np.float32), 1.2)) * (a[..., 3] / 255)
+
+
+def tanned(img, worn):
+    """The leather of a drawn skirt takes the colours of the one she stands in: same black, same soft grey shine."""
+    a, b = (np.array(i).astype(np.float32) for i in (img, worn))
+    soft, there = leather(a), leather(b) > 0.95
+    here, q = soft > 0.95, np.concatenate([np.linspace(1, 90, 30), np.linspace(91, 99.7, 15)])
+    new = a[..., :3].copy()
+    for i in range(3):
+        p, r = np.percentile(a[..., i][here], q), np.percentile(b[..., i][there], q)
+        new[..., i] = np.interp(a[..., i], np.concatenate([[0], np.maximum.accumulate(p + np.arange(len(p)) * 1e-3), [256]]), np.concatenate([[0], r, [max(r[-1], 215)]]))
+    a[..., :3] += (new - a[..., :3]) * soft[..., None]
+    # Shine next to the chain: no pink either, only the stones stay red
+    grey = a[..., :3].mean(axis=2, keepdims=True)
+    pink = np.clip((45 - (a[..., 0] - a[..., 1:3].max(axis=2))) / 15, 0, 1)[..., None]
+    a[..., :3] += 0.6 * pink * np.clip((grey - 60) / 40, 0, 1) * (grey + np.array([1.5, -2.5, 1.0]) - a[..., :3])
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+# Thighs drawn much thicker than hers: inner and outer edge at the hem, and how far the outer side with calf and shoe comes in
+SLIM = {'w_wrap_leg_left': (880, 650, 32), 'w_deep_leg_right': (800, 1010, 22)}
+
+
+def slimmed(img, inner, outer, by):
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    way, wide = np.sign(outer - inner), abs(outer - inner)
+    out = (xx - inner) * way
+    at = inner + way * np.where(out < 0, out, np.where(out < wide - by, out * wide / (wide - by), out + by))
+    a = np.dstack([nd.map_coordinates(a[..., i], [yy, at], order=1) for i in range(4)])
+    a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
 def w_part(name):
     pose = name.split('_')[1]
     size, (mx, my) = W_FIT[name]
@@ -434,9 +473,9 @@ if __name__ == '__main__':
     band = int(across[-1] - across[0])
     skirts = {
         'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
-        'w_bent_skirt': (w_skirt('bent', band), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
-        'w_deep_skirt': (w_skirt('deep', band), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
-        'w_wrap_front': (w_skirt('wrap', band), w_waist('wrap'), [[SEAT, LIFT]]),
+        'w_bent_skirt': (tanned(w_skirt('bent', band), standing), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
+        'w_deep_skirt': (tanned(w_skirt('deep', band), standing), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
+        'w_wrap_front': (tanned(w_skirt('wrap', band), standing), w_waist('wrap'), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
@@ -456,6 +495,8 @@ if __name__ == '__main__':
         waist = w_waist(pose)
         for name, depth in ((f'w_{pose}_leg_right', 3), (f'w_{pose}_leg_left', 4)):
             leg = w_part(name)
+            if name in SLIM:
+                leg = slimmed(leg, *SLIM[name])
             if pose == 'wrap':          # the tight skirt presses the thigh in: nothing of it shows beside the cloth
                 cloth = np.array(skirts['w_wrap_front'][0])[..., 3] > 128
                 edge = [np.where(row)[0][[0, -1]] if row.any() else (0, W) for row in cloth]
