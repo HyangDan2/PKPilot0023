@@ -705,13 +705,10 @@
     },
     {
       "file": "gemini-fall/w/w_low_hair.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_low_hair"
-      ],
-      "note": "등 뒤로 떨어지는 뒷머리. 머리와 몸에 가리는 곳까지 온전히. 쓰는 부분은 뒷머리 전체. muse.ai"
+      "layers": [],
+      "note": "v11까지 앉은 뒷머리. 서 있을 때와 모양이 달라 엔진에서 뺐다. muse.ai"
     },
     {
       "file": "gemini-fall/w/w_wrap_leg_left.png",
@@ -745,13 +742,10 @@
     },
     {
       "file": "gemini-fall/w/w_wrap_back.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_wrap_back"
-      ],
-      "note": "앉은 치마 뒤판. 엉덩이 아래까지 감싼다. 다리 뒤에 놓인다. 쓰는 부분은 뒤판 전체. muse.ai"
+      "layers": [],
+      "note": "v11까지 앉은 치마 뒤판. PO 의견으로 엔진에서 뺐다. muse.ai"
     }
   ],
   "pending": []

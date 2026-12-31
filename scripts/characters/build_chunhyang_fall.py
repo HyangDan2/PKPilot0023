@@ -28,6 +28,7 @@ FAST = 2.1                                                  # speed of the falli
 START = 0.05                                                # the idle layers hand over to the parts
 PIVOT, WAIST = (815, 425), (866, 826)                       # of the head, and the middle of the waistband of the idle body
 CROWN = (775, 95)                                           # where the long back hair hangs from: it turns there, so it never leaves the head
+HANG = 0.36                                                 # how far it falls inwards while she sits, per pixel of its length
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
 UPPER = {'left': 'fall_upper_left', 'right': 'sit_upper_right'}     # the left one is the idle arm, cut at the elbow
 ELBOW = {'left': (607, 868), 'right': (1060, 868)}
@@ -36,7 +37,7 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_wrap_front': '앉은 치마 앞판', 'w_wrap_back': '앉은 치마 뒤판', 'w_low_hair': '앉은 뒷머리',
+    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_wrap_front': '앉은 치마 앞판', 'w_low_hair': '앉은 뒷머리',
     'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
     'w_wrap_leg_left': '앉은 왼다리', 'w_wrap_leg_right': '앉은 오른다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
@@ -221,20 +222,14 @@ def necked(img):
     return out
 
 
-def crowned(img):
-    """The back hair comes out from under the head: at the crown it stays inside its outline, and leaves it further down."""
-    head = np.maximum(*(np.array(idle_layer(n))[..., 3] for n in ('head', 'hair_front'))) > 128
+def hanging(img):
+    """Her own back hair while she sits: as it is down to the shoulder, so it stays on the head, and from there on falling straight
+    down behind her instead of out to the side."""
     a = np.array(img).astype(np.float32)
     a[..., :3] *= a[..., 3:] / 255
-    side = lambda m, y: float(np.where(m[y])[0][0])
-    rows = np.arange(75, 340, 5)
-    ease = np.clip((rows - 90) / 150, 0, 1)
-    gap = [(side(head, y) + 7 - side(a[..., 3] > 128, y)) * (1 - e * e * (3 - 2 * e)) for y, e in zip(rows, ease)]
-    push = np.interp(yy[:, 0], rows, gap)[:, None] * np.clip((840 - xx) / 120, 0, 1)
-    a = np.dstack([nd.map_coordinates(a[..., i], [yy, xx - push], order=1) for i in range(4)])
+    fall = HANG * np.clip(yy - 300, 0, None) ** 2 / (np.clip(yy - 300, 0, None) + 260)
+    a = np.dstack([nd.map_coordinates(a[..., i], [yy, xx - fall], order=1) for i in range(4)])
     a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
-    top = np.where(head.any(axis=0), head.argmax(axis=0), 90)[None]
-    a[..., 3] *= np.clip((yy - top - 6) / 3, 0, 1) * (1 - (yy < 90) * ~head.any(axis=0)[None])
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
@@ -402,11 +397,9 @@ if __name__ == '__main__':
         'w_bent_skirt': (w_skirt('bent', band), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
         'w_deep_skirt': (w_skirt('deep', band), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
         'w_wrap_front': (w_skirt('wrap', band), w_waist('wrap'), [[SEAT, LIFT]]),
-        # The same skirt goes on round her: behind the thighs, and under her where she sits on it
-        'w_wrap_back': (drawn('w_wrap_back', None, (17, 17.4), 0.972, tall=1.0203), w_waist('wrap'), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
-        add(name, image, 2.5 if name == 'w_wrap_back' else 8.0, pivot, None, when)
+        add(name, image, 8.0, pivot, None, when)
         move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
         if name == 'fall_skirt':
             move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
@@ -416,8 +409,7 @@ if __name__ == '__main__':
     # The skirt follows the body late and swings out
     late = lambda t: body(max(0.0, t - 0.03))[2]
     move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
-    for panel in ('w_wrap_front', 'w_wrap_back'):
-        move(panel, 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
+    move('w_wrap_front', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
     def legs(pose, when):
@@ -425,7 +417,7 @@ if __name__ == '__main__':
         for name, depth in ((f'w_{pose}_leg_right', 3), (f'w_{pose}_leg_left', 4)):
             leg = w_part(name)
             if pose == 'wrap':          # the tight skirt presses the thigh in: nothing of it shows beside the cloth
-                cloth = np.maximum(*(np.array(skirts[k][0])[..., 3] for k in ('w_wrap_front', 'w_wrap_back'))) > 128
+                cloth = np.array(skirts['w_wrap_front'][0])[..., 3] > 128
                 edge = [np.where(row)[0][[0, -1]] if row.any() else (0, W) for row in cloth]
                 left, right = np.array(edge, float).T[..., None]
                 free = np.clip((yy - 2214) / 14, 0, 1)
@@ -511,15 +503,14 @@ if __name__ == '__main__':
     behind = lambda t, by: (body(max(STAND, t - by))[2] - body(t)[2]) * np.clip((END - t) / 0.12, 0, 1) if t >= STAND else 0.0
     move('arm_left', 'rotate', lambda t: swing(t) + 1.1 * behind(t, 0.05), tolerance=0.1)
     move('arm_right', 'rotate', lambda t: -swing(t) + 1.1 * behind(t, 0.05), tolerance=0.1)
-    # Long hair hangs: it does not turn with the head and the body. While she sits it is its own picture, straight down her back
-    hang = lambda t: -0.85 * (body(t)[2] + body(t)[3])
+    # Long hair is one picture throughout. While she sits the same hair falls straight down her back, held by the head at the crown
     trail = curve((0, 0), (0.1, 3), (0.2, -3), (0.3, 0), (LIFT, 0), (KNEES, 1), (2.57, 1), (2.64, 5), (2.72, 1), (2.79, -0.4), (2.92, 1.6), (END, 0))
     windows['hair_back'] = [[0.0, DEEP], [KNEES, END]]
     move('hair_back', 'rotate', trail, tolerance=0.08)
-    add('w_low_hair', crowned(drawn('w_low_hair')), IDLE_LAYERS['hair_back']['z'], CROWN, 'head', [[DEEP, KNEES]])
+    add('w_low_hair', hanging(idle_layer('hair_back')), IDLE_LAYERS['hair_back']['z'], CROWN, 'head', [[DEEP, KNEES]])
     parts[-1]['flow'] = IDLE_LAYERS['hair_back']['flow']
-    settle = curve((DEEP, 4), (SEAT, 7), (0.36, -3), (0.46, 2), (0.58, -0.8), (0.7, 0), (UP, 0), (LIFT, 3), (KNEES, 6))
-    move('w_low_hair', 'rotate', lambda t: hang(t) + settle(t), DEEP, KNEES, 0.08)
+    settle = curve((DEEP, -1), (SEAT, 2), (0.36, -1.5), (0.46, 1), (0.58, -0.4), (0.7, 0), (UP, 0), (LIFT, 1), (KNEES, 1))
+    move('w_low_hair', 'rotate', settle, DEEP, KNEES, 0.08)
     # The shadow lies under both shoes, however far apart they are
     wide = curve((0, 1), (0.1, 1.05), (BENT, 1.38), (DEEP, 1.5), (SEAT, 2.1), (LIFT, 2.1), (KNEES, 1.5), (2.51, 1.38), (STAND, 1.36), (2.68, 1.02), (END, 1))
     move('shadow', 'scale', wide, tolerance=0.005)

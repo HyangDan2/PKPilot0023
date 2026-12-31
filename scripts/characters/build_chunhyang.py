@@ -240,6 +240,14 @@ def build():
     ref_r, ref_g, ref_b = np.moveaxis(ref_col, -1, 0)
     # Dark hair only (exclude white blouse & pink skin)
     is_dark_hair = np.clip((150.0 - ref_r) / 35.0, 0.0, 1.0)
+    # Left of ear, sleeve and arm there is nothing but hair: its shine is light too, and has to stay
+    only_hair = region([
+        (425, 45), (820, 45), (780, 155), (738, 214), (712, 224), (701, 275), (700, 350), (720, 412), (640, 448), (606, 480),
+        (582, 580), (550, 668), (584, 700), (576, 781), (560, 843), (540, 888), (524, 921), (514, 958), (504, 1020), (425, 1020)
+    ], 2.0)
+    is_dark_hair = np.maximum(is_dark_hair, only_hair)
+    ref_col = ref_col.copy()
+    ref_col[..., 1] -= only_hair * np.clip(ref_g - (ref_r + ref_b) / 2, 0, None)          # no green cast
     # The tip between arm and waist is cut off by the arm in the reference. It shows as a black block when the arm moves
     stray = region([(661, 741), (704, 741), (704, 1036), (587, 1036), (624, 941), (644, 881)], 1.5)
     left_hair_alp = ref_alp * left_loose_mask * is_dark_hair * (1 - stray)
