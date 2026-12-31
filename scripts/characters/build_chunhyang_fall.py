@@ -156,6 +156,26 @@ def w_skirt(pose, band):
     return masked(img, np.clip(yy - np.interp(xx[0], x, y)[None] + 1, 0, 1))
 
 
+# Side seams that stood off the thighs: fixed edge, moving edge, and how far it comes in at each height
+FIT = {
+    'bent': [(612, 1024, [(1440, 0), (1560, 7), (1733, 5)])],
+    'deep': [(610, 1042, [(1730, 0), (1860, 16), (2004, 14)]), (1030, 610, [(1730, 0), (1860, 8), (1960, 0)])],
+    'wrap': [(1034, 594, [(1985, 0), (2076, 8), (2116, 16), (2156, 26), (2196, 36), (2236, 40)])],
+}
+
+
+def fitted(img, pose):
+    """The skirt lies close to the thighs, as it does when she stands."""
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    for still, edge, rows in FIT[pose]:
+        by = nd.gaussian_filter1d(np.interp(yy[:, 0], *zip(*rows)), 10)[:, None]
+        at = still + (xx - still) / (1 - by / abs(edge - still))
+        a = np.dstack([nd.map_coordinates(a[..., i], [yy, at], order=1) for i in range(4)])
+    a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
 def leather(a):
     """0..1: the black leather, without chain, stones and stitches."""
     grey = a[..., :3].mean(axis=2)
@@ -473,9 +493,9 @@ if __name__ == '__main__':
     band = int(across[-1] - across[0])
     skirts = {
         'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
-        'w_bent_skirt': (tanned(w_skirt('bent', band), standing), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
-        'w_deep_skirt': (tanned(w_skirt('deep', band), standing), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
-        'w_wrap_front': (tanned(w_skirt('wrap', band), standing), w_waist('wrap'), [[SEAT, LIFT]]),
+        'w_bent_skirt': (tanned(fitted(w_skirt('bent', band), 'bent'), standing), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
+        'w_deep_skirt': (tanned(fitted(w_skirt('deep', band), 'deep'), standing), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
+        'w_wrap_front': (tanned(fitted(w_skirt('wrap', band), 'wrap'), standing), w_waist('wrap'), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
         add(name, image, 8.0, pivot, None, when)
