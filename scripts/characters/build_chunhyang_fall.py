@@ -30,12 +30,14 @@ PIVOT, WAIST = (815, 425), (866, 826)                       # of the head, and t
 CROWN = (775, 95)                                           # where the long back hair hangs from: it turns there, so it never leaves the head
 HANG = 0.36                                                 # how far it falls inwards while she sits, per pixel of its length
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
-UPPER = {'left': 'fall_upper_left', 'right': 'sit_upper_right'}     # the left one is the idle arm, cut at the elbow
-ELBOW = {'left': (607, 868), 'right': (1060, 868)}
+# The arms lifted to the face are drawn on a close-up of the seated body: canvas = PIVOT of the torso + turned back (picture / ZOOM + CORNER - AT) / SIZE
+ZOOM, CORNER, AT, SIZE, LEAN = 1024 / 520, (340, 270), (628.66, 1097.56), 0.8948, -0.036375
 
 LABELS = {
-    'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
-    'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
+    'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매',
+    'w_up_sleeve_left': '든 왼쪽 소매', 'w_up_inner_left': '든 왼쪽 소매 속', 'w_up_upper_left': '든 왼쪽 위팔', 'w_up_fore_left': '왼쪽 아래팔, 입 가림',
+    'w_up_sleeve_right': '든 오른쪽 소매', 'w_up_inner_right': '든 오른쪽 소매 속', 'w_up_upper_right': '든 오른쪽 위팔', 'w_up_fore_right': '오른쪽 아래팔, 입 가림',
+    'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
     'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_wrap_front': '앉은 치마 앞판', 'w_low_hair': '앉은 뒷머리',
     'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
@@ -63,7 +65,7 @@ def drawn(name, keep=None, move=(0, 0), size=1.0, about=(0, 0), tall=1.0):
     item = ART[name]
     if item['use'] != 'part':
         raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
-    col, alp = skin(key(np.array(Image.open(SRC / item['file']).convert('RGB'), dtype=np.float32), not name.startswith(('w_low', 'w_wrap'))))          # her shoe is where others have the mark
+    col, alp = skin(key(np.array(Image.open(SRC / item['file']).convert('RGB'), dtype=np.float32), not name.startswith(('w_low', 'w_wrap', 'w_up'))))          # her shoe is where others have the mark
     col[..., 1] = np.minimum(col[..., 1], 0.5 * col[..., 0] + 0.5 * col[..., 2] + 1)          # no green cast
     if name.startswith('sit_fore'):
         col[..., 2] = np.minimum(col[..., 2], col[..., 0])          # nor the blue of the head they were drawn over
@@ -192,11 +194,13 @@ def idle_layer(name):
     return out
 
 
-def matched(img):
-    """The received cloth takes the colours of the idle blouse, measured where both have it."""
+def matched(img, shift=None):
+    """The received cloth takes the colours of the idle blouse, measured where both have it, or by `shift`."""
     a, b = (np.array(i).astype(np.float32) for i in (img, idle_layer('torso')))
-    same = (a[..., 3] > 250) & (b[..., 3] > 250) & (a[..., :3].min(axis=2) > 150) & (b[..., :3].min(axis=2) > 150)
-    a[..., :3] = np.where(a[..., :3].min(axis=2, keepdims=True) > 90, a[..., :3] + b[same][:, :3].mean(axis=0) - a[same][:, :3].mean(axis=0), a[..., :3])
+    if shift is None:
+        same = (a[..., 3] > 250) & (b[..., 3] > 250) & (a[..., :3].min(axis=2) > 150) & (b[..., :3].min(axis=2) > 150)
+        shift = b[same][:, :3].mean(axis=0) - a[same][:, :3].mean(axis=0)
+    a[..., :3] = np.where(a[..., :3].min(axis=2, keepdims=True) > 90, a[..., :3] + shift, a[..., :3])
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
@@ -231,6 +235,39 @@ def hanging(img):
     a = np.dstack([nd.map_coordinates(a[..., i], [yy, xx - fall], order=1) for i in range(4)])
     a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+def close_up(point):
+    """From the close-up of the lifted arms into the canvas."""
+    x, y = ((point[i] / ZOOM + CORNER[i] - AT[i]) / SIZE for i in (0, 1))
+    px, py = IDLE_LAYERS['torso']['pivot']
+    return np.array([px + np.cos(LEAN) * x + np.sin(LEAN) * y, py - np.sin(LEAN) * x + np.cos(LEAN) * y])
+
+
+def lifted(name, keep=None):
+    """A part of the lifted arms, in the canvas. Skin takes the tone of the idle arm."""
+    pre = np.array(drawn(name, None if keep is None else keep[:1536, :1024])).astype(np.float32)
+    if 'sleeve' not in name:
+        bare = lambda a: (a[..., 3] > 250) & (a[..., :3].min(axis=2) > 170) & (a[..., 0] - a[..., 2] > 12)
+        idle = np.array(idle_layer('arm_left')).astype(np.float32)
+        # Only the skin moves: lines and bracelet keep their colour
+        soft = np.clip((pre[..., :3].min(axis=2) - 110) / 60, 0, 1)[..., None] * np.clip((pre[..., 0] - pre[..., 2] - 4) / 10, 0, 1)[..., None]
+        pre[..., :3] += soft * (np.median(idle[bare(idle)][:, :3], axis=0) - np.median(pre[bare(pre)][:, :3], axis=0))
+        # Its outline is thinner than elsewhere on her: one pixel more
+        line = nd.minimum_filter(np.where(pre[..., 3] > 140, pre[..., :3].mean(axis=2), 255), 3)
+        dark = np.clip((150 - line) / 70, 0, 1)[..., None] * (pre[..., :3].mean(axis=2) > 90)[..., None]
+        if name == 'w_up_fore_right':          # but not on the bracelet
+            dark[300:490, 545:690] = 0
+        pre[..., :3] += 0.75 * dark * (np.array([74, 50, 50]) - pre[..., :3])
+    pre[..., :3] = pre[..., :3].clip(0, 255) * pre[..., 3:] / 255
+    px, py = IDLE_LAYERS['torso']['pivot']
+    k, c, d = ZOOM * SIZE, np.cos(LEAN), np.sin(LEAN)
+    way = (k * c, -k * d, ZOOM * (AT[0] - CORNER[0]) - k * (c * px - d * py), k * d, k * c, ZOOM * (AT[1] - CORNER[1]) - k * (d * px + c * py))
+    # Twice as fine as the canvas: soften first, so that lines do not break
+    pre = nd.gaussian_filter(pre, (0.55, 0.55, 0))
+    out = np.dstack([np.array(Image.fromarray(pre[..., i]).transform((W, H), Image.AFFINE, way, Image.BICUBIC)) for i in range(4)])
+    out[..., :3] *= 255 / np.maximum(out[..., 3:], 1)
+    return Image.fromarray(out.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def below(point, way, round_):
@@ -357,27 +394,30 @@ if __name__ == '__main__':
     # The inner side of a sleeve has no outline: it melts into the shirt
     fade = {'left': np.clip((716 - xx) / 24, 0, 1), 'right': 1.0}
     for side in ('left', 'right'):
-        add(f'sit_sleeve_{side}', matched(drawn(f'sit_sleeve_{side}', fade[side])), 8.6 if side == 'left' else 7.7, SHOULDER[side], 'torso', [[START, OPEN]])
+        add(f'sit_sleeve_{side}', matched(drawn(f'sit_sleeve_{side}', fade[side])), 8.6 if side == 'left' else 7.7, SHOULDER[side], 'torso', [[START, RAISE], [LAP[side], OPEN]])
 
-    # 2. Upper arms: short pieces that slide into the sleeve when the elbow points at us
-    SEEN = {'left': [[RAISE, 0.13], [1.07, LAP['left']]], 'right': [[RAISE, 0.13], [1.755, LAP['right']]]}      # else it is inside the sleeve
-    for side, image in (('left', idle_layer('arm_left')), ('right', drawn('sit_upper_right'))):
-        s, e = np.array(SHOULDER[side], float), np.array(ELBOW[side], float)
-        top = s + (e - s) * 0.42
-        keep = below(top, e - s, 40) * below(e, s - e, 41)
-        add(UPPER[side], masked(image, keep), 7.5, SHOULDER[side], 'torso', SEEN[side])
+    # 2. Lifted arms. Of the sleeve, the inside and the lower rim of the cuff lie behind the arm, the rest before it
+    MOUTH = {'left': ((152, 621), (87, 69)), 'right': ((813.5, 550), (50.5, 54))}
+    BEND = {'left': close_up((240, 835)), 'right': close_up((805, 775))}          # the elbows
+    # Below the crease of the elbow forearm and upper arm are one: no line between them
+    MELT = {'left': [(160, 812), (190, 806), (200, 845), (222, 884), (205, 900), (160, 880)], 'right': [(852, 752), (885, 740), (890, 800), (852, 812)]}
+    for side, z in (('left', 8.3), ('right', 8.1)):
+        up = [[RAISE, LAP[side]]]
+        (cx, cy), (rx, ry) = MOUTH[side]
+        inside = np.clip((1 - np.hypot((xx - cx) / rx, (yy - cy) / ry)) * rx / 1.5 + 0.5, 0, 1)
+        back = np.maximum(inside, np.clip((yy - cy) / 1.5 + 0.5, 0, 1))
+        add(f'w_up_sleeve_{side}', lifted(f'w_up_sleeve_{side}', (1 - back) * (1 if side == 'left' else np.clip((xx - 728) / 16, 0, 1))), z + 0.2, SHOULDER[side], 'torso', up)
+        add(f'w_up_inner_{side}', lifted(f'w_up_sleeve_{side}', back), z, SHOULDER[side], f'w_up_sleeve_{side}', up)
+        add(f'w_up_upper_{side}', lifted(f'w_up_upper_{side}', np.clip((yy - {'left': 505, 'right': 476 + 0.6 * np.clip(xx - 805, 0, None)}[side]) / 4, 0, 1)), z + 0.1, SHOULDER[side], 'torso', up)
+        add(f'w_up_fore_{side}', lifted(f'w_up_fore_{side}', 1 - region(MELT[side], 2.5)), 28.0, BEND[side].tolist(), f'w_up_upper_{side}',
+            up if side == 'left' else [[RAISE, WIPE], [WIPED, LAP[side]]])
 
-    # 3. Forearms, elbow on elbow
-    def forearm(name, elbow, side, keep, when, z=28.0):
-        add(name, drawn(name, keep, (ELBOW[side][0] - elbow[0], ELBOW[side][1] - elbow[1])), z, ELBOW[side], UPPER[side], when)
-
+    # 3. The forearm that wipes the eye, elbow on elbow
     def no_shirt(but):
         return lambda col: 1 - nd.gaussian_filter(((col.min(axis=2) > 120) & (col[..., 0] - col[..., 2] < 16) & (but < 0.5)).astype(np.float32), 0.6)
 
-    stub = 1 - region([(500, 1780), (566, 1780), (566, 1803), (552, 1825), (541, 1850), (536, 1868), (500, 1868)], 0.6)
-    forearm('sit_fore_left', (572, 1853), 'left', lambda col: no_shirt(np.zeros((H, W)))(col) * stub, [[RAISE, LAP['left']]])
-    forearm('sit_fore_right', (972, 1834), 'right', None, [[RAISE, WIPE], [WIPED, LAP['right']]])
-    forearm('sit_fore_wipe', (1044, 1806), 'right', no_shirt(region([(895, 1540), (985, 1540), (985, 1660), (895, 1660)], 0)), [[WIPE, WIPED]])
+    add('sit_fore_wipe', drawn('sit_fore_wipe', no_shirt(region([(895, 1540), (985, 1540), (985, 1660), (895, 1660)], 0)),
+        tuple(int(round(BEND['right'][i] - (1044, 1806)[i])) for i in (0, 1))), 28.0, BEND['right'].tolist(), 'w_up_upper_right', [[WIPE, WIPED]])
 
     # 4. Resting arms, one picture parted at the elbow
     for side, elbow, way in (('left', (566, 1962), (0.3, 1)), ('right', (987, 1935), (0.12, 1))):
@@ -444,30 +484,34 @@ if __name__ == '__main__':
         (px, py), sx = IDLE_LAYERS[name]['pivot'], {'left': 700, 'right': 962}[name[4:]]
         move(name, 'y', lambda t, r=turn, px=px, py=py, sx=sx: FLOOR - py - np.sin(np.radians(r(t))) * (sx - px) - np.cos(np.radians(r(t))) * (FLOOR - py))
 
-    # 7. Arms. Seen from the front, + turns the left elbow outwards and the right one inwards. `slide` shortens the upper arm
-    def arm(side, turn, slide, bend, others):
-        way = np.array(SHOULDER[side], float) - ELBOW[side]
-        way /= np.hypot(*way)
-        name, stop = UPPER[side], LAP[side]
-        value = lambda t: turn(t) - 0
-        along = lambda t: (lambda a: (way[0] * np.cos(a) - way[1] * np.sin(a), way[0] * np.sin(a) + way[1] * np.cos(a)))(np.radians(turn(t)))
-        move(name, 'rotate', value, RAISE, stop, 0.1)
-        move(name, 'x', lambda t: along(t)[0] * slide(t), RAISE, stop)
-        move(name, 'y', lambda t: along(t)[1] * slide(t), RAISE, stop)
-        for fore, off in others:
-            move(fore, 'rotate', lambda t, o=off: bend(t) - turn(t) + o, RAISE, stop, 0.15)
+    # 7. Arms. The lifted ones are drawn as they cover the mouth. `turn` swings the upper arm out at the shoulder, `reach` brings the elbow where it belongs
+    def arm(side, turn, reach, bend, fores):
+        s, e, stop = np.array(SHOULDER[side], float), BEND[side], LAP[side]
 
-    # The turn that lays the elbow of the key picture under the shoulder, and the breath of a shy, trembling cover
+        def shift(t):
+            a, (dx, dy) = np.radians(turn(t)), e - s
+            return reach(t) * (WIPING - s - (dx * np.cos(a) - dy * np.sin(a), dx * np.sin(a) + dy * np.cos(a)))
+        name = f'w_up_upper_{side}'
+        move(name, 'rotate', turn, RAISE, stop, 0.1)
+        move(name, 'x', lambda t: shift(t)[0], RAISE, stop)
+        move(name, 'y', lambda t: shift(t)[1], RAISE, stop)
+        move(f'w_up_sleeve_{side}', 'rotate', turn, RAISE, stop, 0.08)
+        for i, axis in enumerate('xy'):
+            move(f'w_up_sleeve_{side}', axis, lambda t, i=i: 0.6 * shift(t)[i], RAISE, stop)
+        for fore in fores:
+            move(fore, 'rotate', lambda t: bend(t) - turn(t), RAISE, stop, 0.15)
+
+    # The breath of a shy, trembling cover, and the rub at the eye
     shake = lambda t: 0.9 * np.sin(2 * np.pi * (t - 0.5) / 0.42) * np.clip((t - 0.45) / 0.15, 0, 1) * np.clip((1.05 - t) / 0.1, 0, 1)
-    arm('left', curve((RAISE, -5), (0.15, -7), (0.34, -11), (0.4, -5), (0.5, -8.5), (1.0, -8), (LAP['left'], -5)),
-        curve((RAISE, 93), (0.14, 178), (0.4, 184), (1.0, 182), (1.07, 160), (LAP['left'], 93)),
-        lambda t: curve((RAISE, 72), (0.15, 4), (0.19, -3), (0.34, -5), (0.41, 5), (0.5, -1), (0.6, 0), (1.0, 0), (1.06, 18), (LAP['left'], 76))(t) + shake(t),
-        [('sit_fore_left', 0)])
+    WIPING = np.array([1122.0, 640.0])          # the elbow while the hand is at the eye
     eye = lambda t: 2.4 * np.sin(2 * np.pi * (t - 1.2) / 0.25) * np.clip((t - 1.18) / 0.08, 0, 1) * np.clip((1.7 - t) / 0.06, 0, 1)
-    arm('right', curve((RAISE, -6), (0.14, 3), (0.34, 9), (0.4, 3), (0.5, 6), (1.0, 5.5), (WIPE, -22), (1.2, -36), (1.68, -36), (WIPED, -22), (LAP['right'], -6)),
-        curve((RAISE, 122), (0.14, 186), (0.4, 192), (1.0, 190), (WIPE, 188), (1.2, 186), (1.68, 186), (WIPED, 170), (LAP['right'], 122)),
-        lambda t: curve((RAISE, -84), (0.14, -8), (0.18, 2), (0.34, 5), (0.41, -5), (0.5, 1), (0.6, 0), (1.0, 0), (WIPE, 12), (1.2, 0), (1.68, 0), (WIPED, -14), (LAP['right'], -99))(t) - shake(t) + eye(t),
-        [('sit_fore_right', 0), ('sit_fore_wipe', 0)])
+    arm('left', curve((RAISE, 4), (0.15, 0), (0.34, -2), (0.4, 1.5), (0.5, 0), (1.0, 0), (LAP['left'], 4)), lambda t: 0.0,
+        lambda t: curve((RAISE, 72), (0.15, 4), (0.19, -3), (0.34, -3), (0.41, 3), (0.5, -1), (0.6, 0), (1.0, 0), (1.06, 18), (LAP['left'], 76))(t) + shake(t),
+        ['w_up_fore_left'])
+    arm('right', curve((RAISE, -4), (0.14, 0), (0.34, 2), (0.4, -1.5), (0.5, 0), (1.0, 0), (WIPE, -26), (1.2, -41), (1.68, -41), (WIPED, -26), (LAP['right'], -4)),
+        curve((RAISE, 0), (1.0, 0), (WIPE, 0.6), (1.2, 1), (1.68, 1), (WIPED, 0.6), (LAP['right'], 0)),
+        lambda t: curve((RAISE, -72), (0.14, -8), (0.18, 2), (0.34, 3), (0.41, -3), (0.5, 1), (0.6, 0), (1.0, 0), (WIPE, 12), (1.2, 0), (1.68, 0), (WIPED, -14), (LAP['right'], -76))(t) - shake(t) + eye(t),
+        ['w_up_fore_right', 'sit_fore_wipe'])
     for side, sign in (('left', 1), ('right', -1)):
         a = LAP[side]
         rest = curve((a, 58), (a + 0.05, 14), (a + 0.09, -5), (a + 0.17, 1.5), (a + 0.27, 0), (UP, 0))         # how far the forearm is still up
@@ -477,10 +521,7 @@ if __name__ == '__main__':
         up = curve((START, 8), (0.068, 30), (RAISE, 72))
         move(f'sit_lap_{side}', 'rotate', lambda t, f=rest, u=up, s=sign: -s * (u(t) if t < a else f(t) if t < UP else gather(t)), START, OPEN, 0.1)
         move(f'fall_lap_upper_{side}', 'rotate', lambda t, f=rest, s=sign: s * (0 if t < a else 0.05 * f(t) if t < UP else elbow(t)), START, OPEN, 0.06)
-        tilt = tracks[f'{UPPER[side]}.rotate']
-        inner = lambda t, k=tilt: float(np.interp(t, [p[0] for p in k], [p[1] for p in k]))
-        # The sleeve goes part of the way with the arm, a little later
-        move(f'sit_sleeve_{side}', 'rotate', lambda t, s=sign, f=inner, a=a: 0.75 * f(max(RAISE, t - 0.02)) + (s * 1.5 if t > a else 0), START, OPEN, 0.08)
+        move(f'sit_sleeve_{side}', 'rotate', lambda t, s=sign, a=a: s * 1.5 if t > a else 0, START, OPEN, 0.08)
 
     # 8. Faces
     for name, lasts in (('round', [[0.0, SAD]]), ('cry', [[SAD, SMILE]]), ('smile', [[SMILE, CALM]])):

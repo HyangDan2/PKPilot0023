@@ -443,23 +443,17 @@
     },
     {
       "file": "gemini-fall/sit/sit_fore_left.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_fore_left"
-      ],
-      "note": "입을 가리는 왼쪽 팔뚝과 손 (팔꿈치까지 여유). 키 그림에 다 보여서 그대로 잘라 냈다. muse.ai"
+      "layers": [],
+      "note": "v12까지 든 팔에 쓰던 그림. 소매, 위팔과 이어지지 않아 엔진에서 뺐다. 입을 가리는 왼쪽 팔뚝과 손 (팔꿈치까지 여유). 키 그림에 다 보여서 그대로 잘라 냈다. muse.ai"
     },
     {
       "file": "gemini-fall/sit/sit_fore_right.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_fore_right"
-      ],
-      "note": "입을 가리는 오른쪽 팔뚝과 손, 팔찌 (팔꿈치까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "v12까지 든 팔에 쓰던 그림. 소매, 위팔과 이어지지 않아 엔진에서 뺐다. 입을 가리는 오른쪽 팔뚝과 손, 팔찌 (팔꿈치까지 여유). 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
     },
     {
       "file": "gemini-fall/sit/sit_fore_wipe.png",
@@ -544,13 +538,10 @@
     },
     {
       "file": "gemini-fall/sit/sit_upper_right.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/sit",
-      "layers": [
-        "sit_upper_right"
-      ],
-      "note": "오른쪽 위팔. 어깨와 팔꿈치 끝을 둥글게. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
+      "layers": [],
+      "note": "v12까지 든 팔에 쓰던 그림. 소매, 위팔과 이어지지 않아 엔진에서 뺐다. 오른쪽 위팔. 어깨와 팔꿈치 끝을 둥글게. 키 그림에서 이 부품만 남기고, 가려진 곳과 여유를 분홍으로 칠해 보내 채워 받았다. muse.ai"
     },
     {
       "file": "gemini-fall/w/w_key_sit.png",
@@ -746,6 +737,73 @@
       "set": "fall",
       "layers": [],
       "note": "v11까지 앉은 치마 뒤판. PO 의견으로 엔진에서 뺐다. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_key_cover.png",
+      "use": "reference",
+      "layers": [],
+      "note": "두 손으로 입을 가린 상체 기준 그림. 든 팔의 위팔 원근, 소매 주름, 팔꿈치를 맞추는 참고용. muse.ai",
+      "set": "fall"
+    },
+    {
+      "file": "gemini-fall/w/w_up_sleeve_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_sleeve_left"
+      ],
+      "note": "왼쪽 든 팔의 소매. 어깨 안쪽과 소매 속까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_up_upper_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_upper_left"
+      ],
+      "note": "왼쪽 든 위팔. 소매 속과 아래팔 뒤까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_up_fore_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_fore_left"
+      ],
+      "note": "왼쪽 입을 가린 아래팔과 손. 팔꿈치 둥근 끝까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_up_sleeve_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_sleeve_right"
+      ],
+      "note": "오른쪽 든 팔의 소매. 어깨 안쪽과 소매 속까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_up_upper_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_upper_right"
+      ],
+      "note": "오른쪽 든 위팔. 소매 속과 아래팔 뒤까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_up_fore_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_up_fore_right"
+      ],
+      "note": "오른쪽 입을 가린 아래팔과 손. 팔꿈치 둥근 끝까지 온전히. 쓰는 부분은 전체. muse.ai"
     }
   ],
   "pending": []

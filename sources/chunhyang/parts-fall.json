@@ -25,18 +25,6 @@
           "body": "upper",
           "draws": "블라우스 몸판 (소매 없음, 허리 아래와 어깨까지 여유)"
         },
-        "sit_upper_right": {
-          "body": "arm_right",
-          "draws": "오른쪽 위팔 (둥근 어깨와 팔꿈치까지)"
-        },
-        "sit_fore_left": {
-          "body": "arm_left",
-          "draws": "입을 가리는 왼쪽 팔뚝과 손 (팔꿈치까지 여유)"
-        },
-        "sit_fore_right": {
-          "body": "arm_right",
-          "draws": "입을 가리는 오른쪽 팔뚝과 손, 팔찌 (팔꿈치까지 여유)"
-        },
         "sit_fore_wipe": {
           "body": "arm_right",
           "draws": "눈물 닦는 오른쪽 팔뚝과 손, 팔찌 (팔꿈치까지 여유)"
@@ -111,6 +99,30 @@
         "w_wrap_leg_right": {
           "body": "leg_right",
           "draws": "엉덩이를 바닥에 붙이고 앉은 화면 오른쪽 다리, 스타킹 밴드 (치마 속까지 여유)"
+        },
+        "w_up_sleeve_left": {
+          "body": "upper",
+          "draws": "든 화면 왼쪽 소매. 위팔을 감싸고 속이 보인다 (어깨 안쪽까지 여유)"
+        },
+        "w_up_upper_left": {
+          "body": "arm_left",
+          "draws": "든 화면 왼쪽 위팔 (소매 속과 아래팔 뒤까지 여유)"
+        },
+        "w_up_fore_left": {
+          "body": "arm_left",
+          "draws": "든 화면 왼쪽 아래팔과 손, 입 가림 (팔꿈치까지 여유)"
+        },
+        "w_up_sleeve_right": {
+          "body": "upper",
+          "draws": "든 화면 오른쪽 소매. 위팔을 감싸고 속이 보인다 (어깨 안쪽까지 여유)"
+        },
+        "w_up_upper_right": {
+          "body": "arm_right",
+          "draws": "든 화면 오른쪽 위팔 (소매 속과 아래팔 뒤까지 여유)"
+        },
+        "w_up_fore_right": {
+          "body": "arm_right",
+          "draws": "든 화면 오른쪽 아래팔과 손, 입 가림 (팔꿈치까지 여유)"
         }
       }
     }
