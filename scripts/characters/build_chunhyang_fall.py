@@ -215,6 +215,27 @@ def slimmed(img, inner, outer, by):
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
+# Calves drawn too short next to their shoes: knee, direction towards the ankle, from and to where along it, and how much longer
+CALF = {
+    'w_wrap_leg_left': ((760, 2370), (-0.9, 0.44), 50, 260, 90), 'w_wrap_leg_right': ((945, 2370), (0.9, 0.44), 50, 260, 90),
+    'w_deep_leg_left': ((740, 2150), (-0.84, 0.54), 15, 205, 60), 'w_deep_leg_right': ((910, 2150), (0.84, 0.54), 15, 205, 60),
+}
+
+
+def longer(img, knee, way, first, last, by):
+    """The calf grows sideways between knee and ankle; thigh and shoe keep their size, the shoe its height."""
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    s = np.linspace(-1500, 1500, 6001)
+    e = np.clip((s - first) / (last - first), 0, 1)
+    grown = s + abs(way[0]) * by * (0.75 * e + 0.25 * e * e * (3 - 2 * e))       # where a point at s ends up
+    here = (xx - knee[0]) * way[0] + (yy - knee[1]) * way[1]
+    back = (here - np.interp(here, grown, s)) / abs(way[0])
+    a = np.dstack([nd.map_coordinates(a[..., i], [yy, xx - np.sign(way[0]) * back], order=1) for i in range(4)])
+    a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
 def w_part(name):
     pose = name.split('_')[1]
     size, (mx, my) = W_FIT[name]
@@ -517,6 +538,8 @@ if __name__ == '__main__':
             leg = w_part(name)
             if name in SLIM:
                 leg = slimmed(leg, *SLIM[name])
+            if name in CALF:
+                leg = longer(leg, *CALF[name])
             if pose == 'wrap':          # the tight skirt presses the thigh in: nothing of it shows beside the cloth
                 cloth = np.array(skirts['w_wrap_front'][0])[..., 3] > 128
                 edge = [np.where(row)[0][[0, -1]] if row.any() else (0, W) for row in cloth]
@@ -614,7 +637,7 @@ if __name__ == '__main__':
     settle = curve((DEEP, -1), (SEAT, 2), (0.36, -1.5), (0.46, 1), (0.58, -0.4), (0.7, 0), (UP, 0), (LIFT, 1), (KNEES, 1))
     move('w_low_hair', 'rotate', settle, DEEP, KNEES, 0.08)
     # The shadow lies under both shoes, however far apart they are
-    wide = curve((0, 1), (0.1, 1.05), (BENT, 1.38), (DEEP, 1.5), (SEAT, 2.1), (LIFT, 2.1), (KNEES, 1.5), (2.51, 1.38), (STAND, 1.36), (2.68, 1.02), (END, 1))
+    wide = curve((0, 1), (0.1, 1.05), (BENT, 1.38), (DEEP, 1.72), (SEAT, 2.45), (LIFT, 2.45), (KNEES, 1.65), (2.51, 1.38), (STAND, 1.36), (2.68, 1.02), (END, 1))
     move('shadow', 'scale', wide, tolerance=0.005)
     move('shadow', 'x', lambda t: 0.5 * (body(t)[0] - WAIST[0]) if body(t)[1] < 1000 else 3.0, tolerance=0.6)
 
