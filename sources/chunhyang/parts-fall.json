@@ -100,21 +100,25 @@
           "body": "leg_right",
           "draws": "무릎을 모아 반쯤 굽힌 자세의 화면 오른쪽 다리 (치마 속까지 여유)"
         },
-        "w_low_skirt": {
-          "body": "skirt",
-          "draws": "엉덩이를 바닥에 붙이고 앉은 치마 (허리 위까지 여유)"
-        },
-        "w_low_leg_left": {
-          "body": "leg_left",
-          "draws": "엉덩이를 바닥에 붙이고 앉은 화면 왼쪽 다리 (치마 속까지 여유)"
-        },
-        "w_low_leg_right": {
-          "body": "leg_right",
-          "draws": "엉덩이를 바닥에 붙이고 앉은 화면 오른쪽 다리 (치마 속까지 여유)"
-        },
         "w_low_hair": {
           "body": "hair",
           "draws": "앉아 있을 때 등 뒤로 떨어지는 뒷머리 (머리와 몸 뒤까지 여유)"
+        },
+        "w_wrap_front": {
+          "body": "skirt",
+          "draws": "앉은 치마 앞판, 허벅지마다 완만하게 넘어가는 단 (허리까지)"
+        },
+        "w_wrap_back": {
+          "body": "skirt",
+          "draws": "앉은 치마 뒤판, 엉덩이 아래까지 감싼다 (앞판과 다리 뒤까지 여유)"
+        },
+        "w_wrap_leg_left": {
+          "body": "leg_left",
+          "draws": "엉덩이를 바닥에 붙이고 앉은 화면 왼쪽 다리, 스타킹 밴드 (치마 속까지 여유)"
+        },
+        "w_wrap_leg_right": {
+          "body": "leg_right",
+          "draws": "엉덩이를 바닥에 붙이고 앉은 화면 오른쪽 다리, 스타킹 밴드 (치마 속까지 여유)"
         }
       }
     }

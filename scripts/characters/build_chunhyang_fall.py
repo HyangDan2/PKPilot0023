@@ -24,9 +24,10 @@ ART = {item['layers'][0]: item for item in json.loads((SRC / 'art.json').read_te
 
 FLOOR = 2430
 T1, UP, LIFT, KNEES, STAND, OPEN, END = 0.42, 2.4, 2.435, 2.475, 2.615, 2.86, 3.14      # off the floor, deep bend, bent knees, upright, hands open
-FAST = 1.4                                                  # speed of the falling and the rising part
+FAST = 2.1                                                  # speed of the falling and the rising part
 START = 0.05                                                # the idle layers hand over to the parts
 PIVOT, WAIST = (815, 425), (866, 826)                       # of the head, and the middle of the waistband of the idle body
+CROWN = (775, 95)                                           # where the long back hair hangs from: it turns there, so it never leaves the head
 SHOULDER = {'left': (655, 520), 'right': (1010, 525)}
 UPPER = {'left': 'fall_upper_left', 'right': 'sit_upper_right'}     # the left one is the idle arm, cut at the elbow
 ELBOW = {'left': (607, 868), 'right': (1060, 868)}
@@ -35,9 +36,9 @@ LABELS = {
     'sit_shirt': '셔츠 몸통', 'sit_sleeve_left': '왼쪽 소매', 'sit_sleeve_right': '오른쪽 소매', 'fall_upper_left': '왼쪽 위팔', 'sit_upper_right': '오른쪽 위팔',
     'sit_fore_left': '왼쪽 아래팔, 입 가림', 'sit_fore_right': '오른쪽 아래팔, 입 가림', 'sit_fore_wipe': '오른쪽 아래팔, 눈물 닦기',
     'fall_lap_upper_left': '왼쪽 위팔, 무릎', 'sit_lap_left': '왼쪽 아래팔, 무릎', 'fall_lap_upper_right': '오른쪽 위팔, 무릎', 'sit_lap_right': '오른쪽 아래팔, 무릎',
-    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_low_skirt': '앉은 치마', 'w_low_hair': '앉은 뒷머리',
+    'fall_skirt': '선 치마', 'w_bent_skirt': '굽힌 치마', 'w_deep_skirt': '깊게 굽힌 치마', 'w_wrap_front': '앉은 치마 앞판', 'w_wrap_back': '앉은 치마 뒤판', 'w_low_hair': '앉은 뒷머리',
     'w_bent_leg_left': '굽힌 왼다리', 'w_bent_leg_right': '굽힌 오른다리', 'w_deep_leg_left': '깊게 굽힌 왼다리', 'w_deep_leg_right': '깊게 굽힌 오른다리',
-    'w_low_leg_left': '앉은 왼다리', 'w_low_leg_right': '앉은 오른다리',
+    'w_wrap_leg_left': '앉은 왼다리', 'w_wrap_leg_right': '앉은 오른다리',
     'fall_round_eyes': '놀란 눈', 'fall_round_mouth': '놀란 입', 'fall_cry_eyes': '우는 눈', 'fall_cry_mouth': '우는 입',
     'fall_smile_eyes': '웃는 눈', 'fall_smile_mouth': '웃는 입',
 }
@@ -61,7 +62,7 @@ def drawn(name, keep=None, move=(0, 0), size=1.0, about=(0, 0), tall=1.0):
     item = ART[name]
     if item['use'] != 'part':
         raise SystemExit(f"{item['file']} is marked {item['use']} in art.json, so it cannot become an engine layer")
-    col, alp = skin(key(np.array(Image.open(SRC / item['file']).convert('RGB'), dtype=np.float32), not name.startswith('w_low')))          # her shoe is where others have the mark
+    col, alp = skin(key(np.array(Image.open(SRC / item['file']).convert('RGB'), dtype=np.float32), not name.startswith(('w_low', 'w_wrap'))))          # her shoe is where others have the mark
     col[..., 1] = np.minimum(col[..., 1], 0.5 * col[..., 0] + 0.5 * col[..., 2] + 1)          # no green cast
     if name.startswith('sit_fore'):
         col[..., 2] = np.minimum(col[..., 2], col[..., 0])          # nor the blue of the head they were drawn over
@@ -88,19 +89,19 @@ def shifted(img, move, size=1.0, about=(0, 0), tall=1.0):
 
 # The W poses. waist: top edge of the waistband in the key picture, and floor: its lowest point there. size: of the key body against the idle one
 W_POSE = {
-    'low': dict(waist=[(672, 1942), (723, 1950), (799, 1952), (861, 1947), (924, 1930)], floor=2432, on=2432, size=1.0),      # already in canvas place
+    'wrap': dict(waist=[(672, 1942), (723, 1950), (799, 1952), (861, 1947), (924, 1930)], floor=2432, on=2432, size=1.0),      # already in canvas place
     'deep': dict(waist=[(731, 1704), (800, 1725), (876, 1734), (965, 1721)], floor=2468, on=2432, size=1.06),
     'bent': dict(waist=[(735, 1458), (793, 1473), (869, 1477), (955, 1463)], floor=2468, on=2432, size=1.10),
 }
 # Size and place that lay each received picture on its key picture
 W_FIT = {
-    'w_low_leg_left': (0.9975, (-7.5, 1.7)), 'w_low_leg_right': (0.9737, (7.1, 60.0)),
+    'w_wrap_leg_left': (0.988, (-1.5, 24.8)), 'w_wrap_leg_right': (1.0115, (-21.9, -31.9)),
     'w_deep_leg_left': (0.9767, (-0.7, 46.2)), 'w_deep_leg_right': (0.987, (0.6, 32.9)),
     'w_bent_leg_left': (0.9902, (-1.7, 19.5)), 'w_bent_leg_right': (1.0149, (-22.5, -36.0)),
 }
 
 # The skirts are drawn in canvas place: size and place against the thighs, and the hem as received (x, y) where it has to be brought level
-SKIRT = {'low': (0.9785, (9.5, 64.0), None), 'bent': (0.8807, (90.4, 188.5), None),
+SKIRT = {'wrap': (0.9697, (14.4, 62.9), None), 'bent': (0.8807, (90.4, 188.5), None),
          'deep': (0.8835, (92.0, 229.0), [(606, 2015), (640, 2030), (700, 2036), (800, 2015), (900, 1992), (960, 1985), (1060, 1988)])}
 
 
@@ -125,7 +126,7 @@ def nylon(a):
 def w_skirt(pose, band):
     """The tight skirt of a pose, up to the top of the waistband, which is `band` wide."""
     size, move, hem = SKIRT[pose]
-    img = drawn(f'w_{pose}_skirt', None, (0, 0))
+    img = drawn('w_wrap_front' if pose == 'wrap' else f'w_{pose}_skirt', None, (0, 0))
     if hem:          # from the waist seam down, every column ends at the same height
         seam, level = 1660, 2005
         end = np.interp(xx[0], *zip(*hem))[None]
@@ -160,7 +161,7 @@ def w_part(name):
     img = drawn(name, None, (ox + f * mx, oy + f * my), size * f)
     # The stocking takes the colours it has in the key picture
     a = np.array(img).astype(np.float32)
-    k = a if pose == 'low' else np.array(shifted(Image.open(SRC / f'gemini-fall/w/w_key_{pose}.png').convert('RGBA'), (ox, oy), f)).astype(np.float32)
+    k = a if pose == 'wrap' else np.array(shifted(Image.open(SRC / f'gemini-fall/w/w_key_{pose}.png').convert('RGBA'), (ox, oy), f)).astype(np.float32)
     here = nylon(a) & (a[..., 3] > 200)
     both = nd.binary_erosion(here, iterations=2) & nylon(k)
     if pose == 'deep':           # the key picture has no band there
@@ -171,7 +172,7 @@ def w_part(name):
     soft = nd.gaussian_filter(here.astype(np.float32), 1.2)[..., None]
     new = a[..., :3].copy()
     for i in range(3):
-        p, r = (np.percentile(a[..., i][here], q), np.percentile(idle[..., i][worn], q)) if pose == 'low' else (np.percentile(a[..., i][both], q), np.percentile(k[..., i][both], q))
+        p, r = (np.percentile(a[..., i][here], q), np.percentile(idle[..., i][worn], q)) if pose == 'wrap' else (np.percentile(a[..., i][both], q), np.percentile(k[..., i][both], q))
         new[..., i] += np.interp(a[..., i], np.concatenate([[0], p]), np.concatenate([[0], r - p]))
     # and on the whole those of the standing legs, so it does not change when the poses do
     new += idle[worn][:, :3].mean(axis=0) - new[here].mean(axis=0)
@@ -205,6 +206,36 @@ def masked(img, keep):
 
 
 yy, xx = np.mgrid[:H, :W].astype(np.float32)
+
+
+def necked(img):
+    """Her neck goes on under the chin, so that no hair shows between head and collar when she turns her head."""
+    head = np.array(idle_layer('head'))
+    solid = 372          # the last row where the neck of the head layer is whole
+    x = np.where(head[solid, 760:870, 3] > 200)[0] + 760
+    a = np.zeros((H, W, 4), np.uint8)
+    a[352:408, x[0]:x[-1] + 1] = head[solid, x[0]:x[-1] + 1]
+    a[352:408, x[0]:x[-1] + 1, 3] = 255
+    out = Image.fromarray(a, 'RGBA')
+    out.alpha_composite(img)
+    return out
+
+
+def crowned(img):
+    """The back hair comes out from under the head: at the crown it stays inside its outline, and leaves it further down."""
+    head = np.maximum(*(np.array(idle_layer(n))[..., 3] for n in ('head', 'hair_front'))) > 128
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    side = lambda m, y: float(np.where(m[y])[0][0])
+    rows = np.arange(75, 340, 5)
+    ease = np.clip((rows - 90) / 150, 0, 1)
+    gap = [(side(head, y) + 7 - side(a[..., 3] > 128, y)) * (1 - e * e * (3 - 2 * e)) for y, e in zip(rows, ease)]
+    push = np.interp(yy[:, 0], rows, gap)[:, None] * np.clip((840 - xx) / 120, 0, 1)
+    a = np.dstack([nd.map_coordinates(a[..., i], [yy, xx - push], order=1) for i in range(4)])
+    a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
+    top = np.where(head.any(axis=0), head.argmax(axis=0), 90)[None]
+    a[..., 3] *= np.clip((yy - top - 6) / 3, 0, 1) * (1 - (yy < 90) * ~head.any(axis=0)[None])
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
 def below(point, way, round_):
@@ -327,7 +358,7 @@ if __name__ == '__main__':
     hem = region([(400, 300), (1300, 300), (1300, 820), (1001, 822), (976, 846), (762, 846), (733, 822), (400, 820)], 0.8)
     # On the right the sleeve comes out from behind the bust, as on the idle body, so the shirt ends at its seam there
     seam = region([(1005, 440), (1005, 552), (1022, 580), (1045, 615), (1047, 668), (1034, 700), (1200, 700), (1200, 440)], 0.8)
-    add('sit_shirt', drawn('sit_shirt', hem * (1 - seam)), 7.9, IDLE_LAYERS['torso']['pivot'], 'torso', [[START, OPEN]])
+    add('sit_shirt', necked(drawn('sit_shirt', hem * (1 - seam))), 7.9, IDLE_LAYERS['torso']['pivot'], 'torso', [[START, OPEN]])
     # The inner side of a sleeve has no outline: it melts into the shirt
     fade = {'left': np.clip((716 - xx) / 24, 0, 1), 'right': 1.0}
     for side in ('left', 'right'):
@@ -370,10 +401,12 @@ if __name__ == '__main__':
         'fall_skirt': (standing, WAIST, [[START, BENT], [STAND, OPEN]]),
         'w_bent_skirt': (w_skirt('bent', band), w_waist('bent'), [[BENT, DEEP], [KNEES, STAND]]),
         'w_deep_skirt': (w_skirt('deep', band), w_waist('deep'), [[DEEP, SEAT], [LIFT, KNEES]]),
-        'w_low_skirt': (w_skirt('low', band), w_waist('low'), [[SEAT, LIFT]]),
+        'w_wrap_front': (w_skirt('wrap', band), w_waist('wrap'), [[SEAT, LIFT]]),
+        # The same skirt goes on round her: behind the thighs, and under her where she sits on it
+        'w_wrap_back': (drawn('w_wrap_back', None, (17, 17.4), 0.972, tall=1.0203), w_waist('wrap'), [[SEAT, LIFT]]),
     }
     for name, (image, pivot, when) in skirts.items():
-        add(name, image, 8.0, pivot, None, when)
+        add(name, image, 2.5 if name == 'w_wrap_back' else 8.0, pivot, None, when)
         move(name, 'x', lambda t, p=pivot: body(t)[0] - p[0], when[0][0], when[-1][1])
         if name == 'fall_skirt':
             move(name, 'y', lambda t, p=pivot: body(t)[1] - p[1], when[0][0], when[-1][1], 0.6)
@@ -383,24 +416,18 @@ if __name__ == '__main__':
     # The skirt follows the body late and swings out
     late = lambda t: body(max(0.0, t - 0.03))[2]
     move('fall_skirt', 'rotate', lambda t: (0.7 if t < BENT else 0.3) * late(t), START, OPEN, 0.06)
-    move('w_low_skirt', 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
+    for panel in ('w_wrap_front', 'w_wrap_back'):
+        move(panel, 'rotate', curve((SEAT, 0), (0.34, 0), (0.4, -1), (0.5, 0.8), (0.62, -0.3), (0.76, 0), (UP, 0)), SEAT, LIFT, 0.05)
 
     # 6. Legs: the shoes stay on the floor, `stretch` brings the hip to the skirt
     def legs(pose, when):
         waist = w_waist(pose)
         for name, depth in ((f'w_{pose}_leg_right', 3), (f'w_{pose}_leg_left', 4)):
             leg = w_part(name)
-            if pose == 'low':          # the tight skirt presses the thigh in: nothing of it shows beside the cloth
-                cloth = np.array(skirts['w_low_skirt'][0])[..., 3] > 128
+            if pose == 'wrap':          # the tight skirt presses the thigh in: nothing of it shows beside the cloth
+                cloth = np.maximum(*(np.array(skirts[k][0])[..., 3] for k in ('w_wrap_front', 'w_wrap_back'))) > 128
                 edge = [np.where(row)[0][[0, -1]] if row.any() else (0, W) for row in cloth]
                 left, right = np.array(edge, float).T[..., None]
-                # Its outer line comes out of the hem inside the cloth and eases back to its own place at the crease
-                a, mid = np.array(leg).astype(np.float32), 830
-                press = (0.075 if name.endswith('right') else 0.05) * (1 - np.clip((yy - 2225) / 85, 0, 1) ** 2 * (3 - 2 * np.clip((yy - 2225) / 85, 0, 1)))
-                a[..., :3] *= a[..., 3:] / 255
-                a = np.dstack([nd.map_coordinates(a[..., i], [yy, mid + (xx - mid) / (1 - press)], order=1) for i in range(4)])
-                a[..., :3] *= 255 / np.maximum(a[..., 3:], 1)
-                leg = Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA')
                 free = np.clip((yy - 2214) / 14, 0, 1)
                 leg = masked(leg, np.maximum(np.clip((xx - left - 5) / 2, 0, 1) * np.clip((right - 5 - xx) / 2, 0, 1), free))
             add(name, leg, depth, waist, None, when)
@@ -410,7 +437,7 @@ if __name__ == '__main__':
 
     legs('bent', [[BENT, DEEP], [KNEES, STAND]])
     legs('deep', [[DEEP, SEAT], [LIFT, KNEES]])
-    legs('low', [[SEAT, LIFT]])
+    legs('wrap', [[SEAT, LIFT]])
     slip = curve((0, 0), (0.05, 2.2), (0.1, 3.6), (BENT, 5.5))
     planted = lambda t: np.degrees(np.arcsin((body(t)[0] - WAIST[0]) / 1170))          # the hip sways over shoes that stay
     for name, first in (('leg_left', 0), ('leg_right', 0.02)):
@@ -489,7 +516,7 @@ if __name__ == '__main__':
     trail = curve((0, 0), (0.1, 3), (0.2, -3), (0.3, 0), (LIFT, 0), (KNEES, 1), (2.57, 1), (2.64, 5), (2.72, 1), (2.79, -0.4), (2.92, 1.6), (END, 0))
     windows['hair_back'] = [[0.0, DEEP], [KNEES, END]]
     move('hair_back', 'rotate', trail, tolerance=0.08)
-    add('w_low_hair', drawn('w_low_hair'), IDLE_LAYERS['hair_back']['z'], PIVOT, 'head', [[DEEP, KNEES]])
+    add('w_low_hair', crowned(drawn('w_low_hair')), IDLE_LAYERS['hair_back']['z'], CROWN, 'head', [[DEEP, KNEES]])
     parts[-1]['flow'] = IDLE_LAYERS['hair_back']['flow']
     settle = curve((DEEP, 4), (SEAT, 7), (0.36, -3), (0.46, 2), (0.58, -0.8), (0.7, 0), (UP, 0), (LIFT, 3), (KNEES, 6))
     move('w_low_hair', 'rotate', lambda t: hang(t) + settle(t), DEEP, KNEES, 0.08)

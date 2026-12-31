@@ -684,33 +684,24 @@
     },
     {
       "file": "gemini-fall/w/w_low_leg_left.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_low_leg_left"
-      ],
-      "note": "낮게 앉은 왼다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+      "layers": [],
+      "note": "옛 앉은 그림, 참고용. 낮게 앉은 왼다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
     },
     {
       "file": "gemini-fall/w/w_low_leg_right.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_low_leg_right"
-      ],
-      "note": "낮게 앉은 오른다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+      "layers": [],
+      "note": "옛 앉은 그림, 참고용. 낮게 앉은 오른다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
     },
     {
       "file": "gemini-fall/w/w_low_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_low_skirt"
-      ],
-      "note": "낮게 앉은 치마. 허리 위까지 여유. 쓰는 부분은 치마 전체. muse.ai"
+      "layers": [],
+      "note": "옛 앉은 그림, 참고용. 낮게 앉은 치마. 허리 위까지 여유. 쓰는 부분은 치마 전체. muse.ai"
     },
     {
       "file": "gemini-fall/w/w_low_hair.png",
@@ -721,6 +712,46 @@
         "w_low_hair"
       ],
       "note": "등 뒤로 떨어지는 뒷머리. 머리와 몸에 가리는 곳까지 온전히. 쓰는 부분은 뒷머리 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_wrap_leg_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_wrap_leg_left"
+      ],
+      "note": "낮게 앉은 왼다리, 스타킹 밴드와 허벅지. 치마 밑까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_wrap_leg_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_wrap_leg_right"
+      ],
+      "note": "낮게 앉은 오른다리, 스타킹 밴드와 허벅지. 치마 밑까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_wrap_front.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_wrap_front"
+      ],
+      "note": "앉은 치마 앞판. 허벅지마다 둥글게 올라가고 사이로 내려온 단. 쓰는 부분은 앞판 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_wrap_back.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_wrap_back"
+      ],
+      "note": "앉은 치마 뒤판. 엉덩이 아래까지 감싼다. 다리 뒤에 놓인다. 쓰는 부분은 뒤판 전체. muse.ai"
     }
   ],
   "pending": []
