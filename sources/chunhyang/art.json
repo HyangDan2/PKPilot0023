@@ -561,23 +561,17 @@
     },
     {
       "file": "gemini-fall/w/w_sit_leg_left.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_sit_leg_left"
-      ],
-      "note": "바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
+      "layers": [],
+      "note": "(v9까지 쓰던 앉은 파츠, 낮게 앉은 새 파츠로 대신함) 바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_sit_leg_right.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_sit_leg_right"
-      ],
-      "note": "바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
+      "layers": [],
+      "note": "(v9까지 쓰던 앉은 파츠, 낮게 앉은 새 파츠로 대신함) 바닥에 W자로 앉은 자세의 다리. 종아리와 신발이 바닥에 닿게 다시 그림 (치마 속까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_key_deep.png",
@@ -635,13 +629,10 @@
     },
     {
       "file": "gemini-fall/w/w_sit_skirt.png",
-      "use": "part",
+      "use": "reference",
       "set": "fall",
-      "group": "fall/w",
-      "layers": [
-        "w_sit_skirt"
-      ],
-      "note": "바닥에 W자로 앉은 자세의 치마. 허벅지에 딱 붙고 선 치마와 같은 옷 (트임, 허리 위까지 여유). muse.ai"
+      "layers": [],
+      "note": "(v9까지 쓰던 앉은 파츠, 낮게 앉은 새 파츠로 대신함) 바닥에 W자로 앉은 자세의 치마. 허벅지에 딱 붙고 선 치마와 같은 옷 (트임, 허리 위까지 여유). muse.ai"
     },
     {
       "file": "gemini-fall/w/w_deep_skirt.png",
@@ -662,6 +653,74 @@
         "w_bent_skirt"
       ],
       "note": "무릎을 모아 반쯤 굽힌 자세의 치마. 허벅지에 딱 붙고 선 치마와 같은 옷 (트임, 허리 위까지 여유). muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_skirt_a.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "앉은 치마 모양 후보 A 무릎 앉음형: 골반에서 접히고 밑단이 두 허벅지를 따라 휜다. PO가 고르면 w_sit_skirt를 대신하는 part가 된다. 쓰는 부분은 치마 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_skirt_b.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "앉은 치마 모양 후보 B 긴 일자형: 허벅지 중간까지 곧게 덮는다. PO가 고르면 w_sit_skirt를 대신하는 part가 된다. 쓰는 부분은 치마 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_sit_skirt_c.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "앉은 치마 모양 후보 C 트임 당김형: 주름이 트임 쪽으로 모인다. PO가 고르면 w_sit_skirt를 대신하는 part가 된다. 쓰는 부분은 치마 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_key_seat_low.png",
+      "use": "reference",
+      "set": "fall",
+      "layers": [],
+      "note": "엉덩이를 바닥에 붙이고 W자로 앉은 전신 기준 그림. 허벅지 원근, 앉은 높이, 치마 접힘, 뒷머리를 맞추는 참고용. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_low_leg_left.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_low_leg_left"
+      ],
+      "note": "낮게 앉은 왼다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_low_leg_right.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_low_leg_right"
+      ],
+      "note": "낮게 앉은 오른다리. 치마 밑 허벅지까지 온전히. 쓰는 부분은 다리 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_low_skirt.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_low_skirt"
+      ],
+      "note": "낮게 앉은 치마. 허리 위까지 여유. 쓰는 부분은 치마 전체. muse.ai"
+    },
+    {
+      "file": "gemini-fall/w/w_low_hair.png",
+      "use": "part",
+      "set": "fall",
+      "group": "fall/w",
+      "layers": [
+        "w_low_hair"
+      ],
+      "note": "등 뒤로 떨어지는 뒷머리. 머리와 몸에 가리는 곳까지 온전히. 쓰는 부분은 뒷머리 전체. muse.ai"
     }
   ],
   "pending": []

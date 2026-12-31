@@ -60,12 +60,13 @@ def load(name):
     return np.array(image).astype(np.float32)
 
 
-def key(rgb):
-    """Green screen to colour and alpha, removing lower-right generator sparkle mark."""
+def key(rgb, sparkle=True):
+    """Green screen to colour and alpha, removing the lower-right generator `sparkle` mark."""
     r, g, b = np.moveaxis(rgb, -1, 0)
     top = np.maximum(r, b)
     alpha = 1 - np.clip((g - top - 14) / 206, 0, 1)
-    alpha[2200:, 1350:] = 0
+    if sparkle:
+        alpha[2200:, 1350:] = 0
     alpha[alpha < 0.06] = 0
     colour = rgb.copy()
     colour[..., 1] = np.minimum(g, top)
