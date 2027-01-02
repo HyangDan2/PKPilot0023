@@ -1,0 +1,375 @@
+{
+  "format": "pkp-parts/1",
+  "character": "chunhyang",
+  "action": "pistol",
+  "keyImage": "key_pistol_harness.png",
+  "rule": "하네스 모양만 key_pistol_harness.png를 따르고 얼굴, 머리, 몸, 옷은 idle을 따른다 (PO 지시 2027-01-01). idle 하네스 레이어를 먼저 만들고, 그것으로 엄폐 자세를 만든다. 나머지 파츠는 idle 것을 그대로 쓴다.",
+  "bodies": [
+    "counter",
+    "body",
+    "leg_right",
+    "leg_left",
+    "skirt",
+    "waist",
+    "torso",
+    "hair_back",
+    "head",
+    "arm_right",
+    "hand_left",
+    "pistol",
+    "eyes",
+    "arms"
+  ],
+  "groups": {
+    "idle": {
+      "label": "하네스 장착 대기",
+      "state": "T0",
+      "time": "내내",
+      "parts": {
+        "idle_torso": {
+          "body": "body",
+          "draws": "idle torso와 같은 자리의 셔츠와 치마에 하네스, 총집과 권총, 탄창 주머니"
+        }
+      }
+    },
+    "fire": {
+      "label": "정면 사격",
+      "state": "T2",
+      "time": "사격 내내",
+      "parts": {
+        "fire_leg_right": {
+          "body": "leg_right",
+          "draws": "화면 오른쪽, 곧게 편 오른다리와 구두, 치마 속 허벅지까지"
+        },
+        "fire_leg_left": {
+          "body": "leg_left",
+          "draws": "화면 왼쪽, 앞에 둔 왼다리와 구두, 치마 속 허벅지까지"
+        },
+        "fire_skirt": {
+          "body": "skirt",
+          "draws": "치마와 체인, 허리 가죽 밑까지"
+        },
+        "fire_waist": {
+          "body": "waist",
+          "draws": "넓은 허리 가죽과 끈, 왼쪽 총집, 오른쪽 탄창 주머니"
+        },
+        "fire_torso": {
+          "body": "torso",
+          "draws": "셔츠 등판, 두 소매, 하네스. 머리카락에 가린 곳까지"
+        },
+        "fire_hair_back": {
+          "body": "hair_back",
+          "draws": "등에 늘어진 긴 뒷머리, 머리 속까지"
+        },
+        "fire_head": {
+          "body": "head",
+          "draws": "뒤에서 본 머리, 귀, 귀걸이, 옆머리, 목. 늘어진 뒷머리 없이"
+        },
+        "fire_arm_right": {
+          "body": "arm_right",
+          "draws": "오른팔 전체와 손, 소매 속 위팔까지"
+        },
+        "fire_hand_left": {
+          "body": "hand_left",
+          "draws": "받치는 왼손과 손목, 팔찌, 아래팔 일부"
+        },
+        "fire_pistol": {
+          "body": "pistol",
+          "draws": "뒤에서 본 권총, 손에 가린 손잡이까지"
+        },
+        "fire_counter": {
+          "body": "counter",
+          "draws": "인물 뒤에 놓는 탁자, 인물이 가린 곳까지"
+        }
+      }
+    },
+    "cover": {
+      "label": "엄폐",
+      "state": "T0",
+      "time": "엄폐 내내",
+      "parts": {
+        "cover_hair_back": {
+          "body": "hair_back",
+          "draws": "바닥까지 늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지"
+        },
+        "cover_torso": {
+          "body": "torso",
+          "draws": "목 밑 살, 셔츠, 두 소매, 하네스, 허리 가죽, 탄창 주머니. 머리와 팔에 가린 곳까지"
+        },
+        "cover_head": {
+          "body": "head",
+          "draws": "얼굴, 앞머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이"
+        },
+        "cover_arm_left": {
+          "body": "hand_left",
+          "draws": "화면 오른쪽 왼팔과 손목, 팔찌, 소매 속 위팔까지"
+        },
+        "cover_arm_right": {
+          "body": "arm_right",
+          "draws": "화면 왼쪽 오른팔 전체와 권총을 쥔 손, 소매 속 위팔까지"
+        },
+        "cover_eyes_white": {
+          "body": "eyes",
+          "draws": "눈동자 없는 눈: 흰자와 속눈썹"
+        },
+        "cover_eyes_closed": {
+          "body": "eyes",
+          "draws": "감은 눈꺼풀과 속눈썹"
+        },
+        "cover_lower": {
+          "body": "skirt",
+          "draws": "앉은 하체: 치마, 체인, 두 다리, 구두. 손과 총에 가린 치마까지. 앉아서 움직이지 않으므로 한 장"
+        },
+        "cover_eyes_half": {
+          "body": "eyes",
+          "draws": "반쯤 감은 눈"
+        }
+      }
+    },
+    "rise1": {
+      "label": "일어서기 컷 1: 무릎으로 일어섬",
+      "state": "T1",
+      "time": "0.04초",
+      "parts": {
+        "rise1_hair_back": {
+          "body": "hair_back",
+          "draws": "늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지"
+        },
+        "rise1_head": {
+          "body": "head",
+          "draws": "머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이"
+        },
+        "rise1_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지"
+        },
+        "rise1_skirt": {
+          "body": "skirt",
+          "draws": "치마와 체인, 허리 가죽 밑까지"
+        },
+        "rise1_leg_right": {
+          "body": "leg_right",
+          "draws": "오른다리와 구두, 치마 속 허벅지까지"
+        },
+        "rise1_leg_left": {
+          "body": "leg_left",
+          "draws": "왼다리와 구두, 치마와 오른다리에 가린 곳까지"
+        },
+        "rise1_arms": {
+          "body": "arm_right",
+          "draws": "권총 하나를 함께 쥔 두 팔, 소매 속 위팔까지. 두 손이 맞물려 따로 움직이지 않으므로 한 장"
+        }
+      }
+    },
+    "rise2": {
+      "label": "일어서기 컷 2: 돌며 상판을 짚음",
+      "state": "T1",
+      "time": "0.04초",
+      "parts": {
+        "rise2_hair_back": {
+          "body": "hair_back",
+          "draws": "늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지"
+        },
+        "rise2_head": {
+          "body": "head",
+          "draws": "머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이"
+        },
+        "rise2_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지"
+        },
+        "rise2_skirt": {
+          "body": "skirt",
+          "draws": "치마와 체인, 허리 가죽 밑까지"
+        },
+        "rise2_leg_right": {
+          "body": "leg_right",
+          "draws": "오른다리와 구두, 치마 속 허벅지까지"
+        },
+        "rise2_leg_left": {
+          "body": "leg_left",
+          "draws": "왼다리와 구두, 치마와 오른다리에 가린 곳까지"
+        },
+        "rise2_arm_right": {
+          "body": "arm_right",
+          "draws": "권총을 쥔 오른팔 전체, 소매 속 위팔까지"
+        },
+        "rise2_arm_left": {
+          "body": "hand_left",
+          "draws": "상판을 짚은 왼팔 전체, 소매 속 위팔까지"
+        }
+      }
+    },
+    "rise3": {
+      "label": "일어서기 컷 3: 무릎을 펴며 총을 올림",
+      "state": "T1",
+      "time": "0.04초",
+      "parts": {
+        "rise3_hair_back": {
+          "body": "hair_back",
+          "draws": "늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지"
+        },
+        "rise3_head": {
+          "body": "head",
+          "draws": "머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이"
+        },
+        "rise3_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지"
+        },
+        "rise3_skirt": {
+          "body": "skirt",
+          "draws": "치마와 체인, 허리 가죽 밑까지"
+        },
+        "rise3_leg_right": {
+          "body": "leg_right",
+          "draws": "오른다리와 구두, 치마 속 허벅지까지"
+        },
+        "rise3_leg_left": {
+          "body": "leg_left",
+          "draws": "왼다리와 구두, 치마와 오른다리에 가린 곳까지"
+        },
+        "rise3_arms": {
+          "body": "arm_right",
+          "draws": "권총 하나를 함께 쥔 두 팔, 소매 속 위팔까지. 두 손이 맞물려 따로 움직이지 않으므로 한 장"
+        }
+      }
+    },
+    "left_20": {
+      "label": "왼쪽 20도 조준",
+      "state": "T2",
+      "time": "그 방향을 겨누는 동안",
+      "keyImage": "key_pistol_left_20_turn.png",
+      "parts": {
+        "left_20_leg_left": {
+          "body": "leg_left",
+          "draws": "화면 왼쪽 왼다리와 구두, 치마 속 허벅지까지"
+        },
+        "left_20_leg_right": {
+          "body": "leg_right",
+          "draws": "화면 오른쪽 오른다리와 구두, 치마 속 허벅지까지"
+        }
+      },
+      "note": "3차에서는 다리 두 장만 쓴다. 치마부터 위는 lean_20"
+    },
+    "right_20": {
+      "label": "오른쪽 20도 조준",
+      "state": "T2",
+      "time": "그 방향을 겨누는 동안",
+      "keyImage": "key_pistol_right_20.png",
+      "parts": {
+        "right_20_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지"
+        },
+        "right_20_hair_back": {
+          "body": "hair_back",
+          "draws": "늘어진 긴 뒷머리, 한 덩어리"
+        },
+        "right_20_head": {
+          "body": "head",
+          "draws": "머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이"
+        },
+        "right_20_arms": {
+          "body": "arms",
+          "draws": "두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지. 권총은 조립할 때 따로 도는 레이어로 나눈다"
+        }
+      },
+      "note": "두 팔과 권총은 제미나이가 따로 그려 주지 않아, 승인된 키 이미지에서 보이는 그대로 떼어 쓴다 (art.json)"
+    },
+    "right_40": {
+      "label": "오른쪽 깊이 40도 조준",
+      "state": "T2",
+      "time": "그 방향을 겨누는 동안",
+      "keyImage": "key_pistol_right_40.png",
+      "parts": {
+        "right_40_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지"
+        },
+        "right_40_arms": {
+          "body": "arms",
+          "draws": "두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매와 몸에 가린 곳까지. 권총은 조립할 때 손 뒤의 따로 도는 레이어로 나눈다 (PO 2027-01-02)"
+        },
+        "right_40_hair_back": {
+          "body": "hair_back",
+          "draws": "늘어진 긴 뒷머리, 한 덩어리"
+        },
+        "right_40_head": {
+          "body": "head",
+          "draws": "머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이"
+        }
+      }
+    },
+    "lean_40": {
+      "label": "왼쪽 깊이 40도 조준",
+      "state": "T2",
+      "time": "그 방향을 겨누는 동안",
+      "keyImage": "key_pistol_left_40_lean.png",
+      "parts": {
+        "lean_40_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지"
+        },
+        "lean_40_arms": {
+          "body": "arms",
+          "draws": "두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지. 권총은 조립할 때 따로 도는 레이어로 나눈다"
+        }
+      },
+      "note": "머리와 뒷머리는 오른쪽 같은 각도의 파츠를 뒤집어 쓰고, 두 팔과 권총은 키 이미지에서 떼어 쓴다 (art.json)"
+    },
+    "lean_20": {
+      "label": "왼쪽 20도 조준",
+      "state": "T2",
+      "time": "그 방향을 겨누는 동안",
+      "keyImage": "key_pistol_left_20_lean.png",
+      "parts": {
+        "lean_20_torso": {
+          "body": "torso",
+          "draws": "셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지"
+        },
+        "lean_20_arms": {
+          "body": "arms",
+          "draws": "두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지. 권총은 조립할 때 따로 도는 레이어로 나눈다"
+        }
+      },
+      "note": "머리와 뒷머리는 오른쪽 같은 각도의 파츠를 뒤집어 쓰고, 두 팔과 권총은 키 이미지에서 떼어 쓴다 (art.json)"
+    },
+    "load": {
+      "label": "재장전",
+      "state": "LOAD",
+      "time": "1.35초",
+      "parts": {
+        "load_arm_right": {
+          "body": "arm_right",
+          "draws": "팔꿈치를 굽힌 오른팔과 손 전체, 총 없이. 손은 엄폐에도 쓴다"
+        },
+        "load_arm_left_pouch": {
+          "body": "hand_left",
+          "draws": "주머니에서 탄창을 꺼내는 왼팔 전체, 탄창 없이"
+        },
+        "load_arm_left_mag": {
+          "body": "hand_left",
+          "draws": "탄창을 밑에서 받친 왼팔 전체, 탄창 없이"
+        },
+        "load_arm_left_rack": {
+          "body": "hand_left",
+          "draws": "슬라이드를 위에서 잡은 왼팔 전체, 총 없이"
+        }
+      },
+      "note": "권총은 손과 늘 따로다: load_gun.png 한 장에 몸통, 슬라이드, 탄창을 떼어 받아 세 레이어로 쓴다"
+    }
+  },
+  "plan": {
+    "cover_eyes": "엄폐 중 눈 깜빡임과 좌우로 살피는 시선 (PO 지시 2027-01-01). 흰자, 눈동자, 눈꺼풀을 따로 받는다",
+    "fire": {
+      "note": "키 이미지는 key_pistol_fire_final (PO 승인 자세 5차). 왼팔은 몸에 가려 손만 있다. 탁자는 스튜디오용 레이어이고 게임에서는 게임 것을 쓴다"
+    },
+    "cover": {
+      "note": "키 이미지는 key_pistol_cover2 (PO 승인 2027-01-01). 권총은 제미나이 오류로 못 받아 키 이미지에서 잘라 쓴다. 손과 함께만 움직인다. 눈동자는 cover_head에서 떼어 쓴다"
+    },
+    "rise": {
+      "note": "키 이미지는 key_pistol_rise1, 2, 3 (2차). 길이는 idle에서 잰 값. 컷 2의 머리카락은 컷 1과 3 사이 길이로 받고, 왼손은 상판에 손바닥을 눕힌다"
+    }
+  }
+}

@@ -1,0 +1,442 @@
+{
+ "schemaVersion": 1,
+ "characterId": "chunhyang",
+ "capabilities": [
+  "breath",
+  "blink",
+  "hair",
+  "puppet"
+ ],
+ "stage": {
+  "w": 1664,
+  "h": 2496
+ },
+ "crownY": 140,
+ "pivots": {},
+ "eyeStates": {
+  "open": "images/shadow.png",
+  "half": "images/shadow.png",
+  "closed": "images/shadow.png"
+ },
+ "reference": "images/shadow.png",
+ "motion": "motion.json",
+ "layers": [
+  {
+   "name": "aim_left40_counter",
+   "src": "images/aim_left40_counter.png",
+   "rect": [
+    0,
+    625,
+    1664,
+    1472
+   ],
+   "z": 0,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    1014,
+    1235
+   ]
+  },
+  {
+   "name": "shadow",
+   "src": "images/shadow.png",
+   "rect": [
+    659,
+    2203,
+    744,
+    268
+   ],
+   "z": 1,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    1014,
+    1235
+   ],
+   "states": {
+    "open": "images/shadow.png",
+    "half": "images/shadow.png",
+    "closed": "images/shadow.png"
+   }
+  },
+  {
+   "name": "aim_left40_contact",
+   "src": "images/aim_left40_contact.png",
+   "rect": [
+    160,
+    706,
+    754,
+    179
+   ],
+   "z": 2,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    1014,
+    1235
+   ]
+  },
+  {
+   "name": "aim_left40_leg_left",
+   "src": "images/aim_left40_leg_left.png",
+   "rect": [
+    753,
+    1104,
+    255,
+    1346
+   ],
+   "z": 3,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    826.9611901681759,
+    2446.0
+   ]
+  },
+  {
+   "name": "aim_left40_leg_right",
+   "src": "images/aim_left40_leg_right.png",
+   "rect": [
+    1048,
+    1104,
+    277,
+    1156
+   ],
+   "z": 4,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    1226.4250207125103,
+    2256.0
+   ]
+  },
+  {
+   "name": "aim_left40_arms",
+   "src": "images/aim_left40_arms.png",
+   "rect": [
+    157,
+    457,
+    717,
+    328
+   ],
+   "z": 6,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    300,
+    778
+   ]
+  },
+  {
+   "name": "aim_left40_pistol",
+   "src": "images/aim_left40_pistol.png",
+   "rect": [
+    110,
+    314,
+    175,
+    183
+   ],
+   "z": 5,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    225,
+    475
+   ],
+   "parent": "aim_left40_arms"
+  },
+  {
+   "name": "aim_left40_skirt",
+   "src": "images/aim_left40_skirt.png",
+   "rect": [
+    777,
+    705,
+    544,
+    542
+   ],
+   "z": 7,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    1014,
+    1235
+   ]
+  },
+  {
+   "name": "aim_left40_torso",
+   "src": "images/aim_left40_torso.png",
+   "rect": [
+    422,
+    426,
+    886,
+    582
+   ],
+   "z": 10,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    944,
+    880
+   ],
+   "parent": "aim_left40_skirt"
+  },
+  {
+   "name": "aim_left40_head",
+   "src": "images/aim_left40_head.png",
+   "rect": [
+    432,
+    186,
+    302,
+    411
+   ],
+   "z": 8,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    683,
+    480
+   ],
+   "parent": "aim_left40_torso"
+  },
+  {
+   "name": "aim_left40_earring",
+   "src": "images/aim_left40_earring.png",
+   "rect": [
+    502,
+    427,
+    17,
+    63
+   ],
+   "z": 9,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    510,
+    434
+   ],
+   "parent": "aim_left40_head"
+  },
+  {
+   "name": "aim_left40_lacing",
+   "src": "images/aim_left40_lacing.png",
+   "rect": [
+    989,
+    762,
+    206,
+    112
+   ],
+   "z": 11,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    944,
+    880
+   ],
+   "parent": "aim_left40_torso"
+  },
+  {
+   "name": "aim_left40_hair_back",
+   "src": "images/aim_left40_hair_back.png",
+   "rect": [
+    432,
+    186,
+    602,
+    588
+   ],
+   "z": 12,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    683,
+    480
+   ],
+   "parent": "aim_left40_head",
+   "flow": {
+    "y": [
+     430,
+     790
+    ],
+    "amplitude": 4,
+    "period": 4.6,
+    "phase": 0.4,
+    "ripple": [
+     0.002,
+     0.004
+    ],
+    "lag": 9,
+    "delay": 0.28
+   }
+  }
+ ],
+ "rig": {
+  "breath": {
+   "originY": 140,
+   "span": 720,
+   "anchor": [
+    560,
+    860
+   ],
+   "centerX": 884,
+   "chestWidth": 0.004,
+   "chestLift": 2.6,
+   "headLift": 3,
+   "period": 3.6
+  },
+  "hair": {
+   "span": 900,
+   "amplitude": 0,
+   "phasePerPixel": 0.004
+  },
+  "blink": {
+   "start": 60,
+   "durations": [
+    0.06,
+    0.075,
+    0.055
+   ],
+   "doubleChance": 0,
+   "doubleInterval": [
+    0.15,
+    0.06
+   ],
+   "interval": [
+    60,
+    1
+   ],
+   "longChance": 0,
+   "longDelay": 0
+  },
+  "puppet": {
+   "joints": {}
+  }
+ },
+ "inspector": {
+  "w": 2400,
+  "h": 1600,
+  "scale": 0.5,
+  "center": [
+   1200,
+   800
+  ],
+  "slots": {
+   "aim_left40_counter": [
+    1200,
+    800
+   ],
+   "shadow": [
+    1200,
+    800
+   ],
+   "aim_left40_contact": [
+    1200,
+    800
+   ],
+   "aim_left40_leg_left": [
+    1200,
+    800
+   ],
+   "aim_left40_leg_right": [
+    1200,
+    800
+   ],
+   "aim_left40_arms": [
+    1200,
+    800
+   ],
+   "aim_left40_pistol": [
+    1200,
+    800
+   ],
+   "aim_left40_skirt": [
+    1200,
+    800
+   ],
+   "aim_left40_torso": [
+    1200,
+    800
+   ],
+   "aim_left40_head": [
+    1200,
+    800
+   ],
+   "aim_left40_earring": [
+    1200,
+    800
+   ],
+   "aim_left40_lacing": [
+    1200,
+    800
+   ],
+   "aim_left40_hair_back": [
+    1200,
+    800
+   ]
+  }
+ }
+}

@@ -804,6 +804,1003 @@
         "w_up_fore_right"
       ],
       "note": "오른쪽 입을 가린 아래팔과 손. 팔꿈치 둥근 끝까지 온전히. 쓰는 부분은 전체. muse.ai"
+    },
+    {
+      "file": "key_pistol_harness.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "하네스와 권총 디자인 기준 그림. 얼굴·머리·몸은 idle을 따른다. 하네스와 눌린 셔츠 부분은 gemini-pistol/idle/idle_torso.png로 잘라 쓴다. muse.ai"
+    },
+    {
+      "file": "gemini-pistol/idle/idle_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/idle",
+      "layers": [
+        "idle_torso"
+      ],
+      "note": "idle torso와 같은 자리의 셔츠와 치마에 하네스, 총집과 권총, 탄창 주머니. 하네스는 key_pistol_harness.png에서 잘라 idle에 맞췄다. 쓰는 부분은 전체"
+    },
+    {
+      "file": "key_pistol_cover.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "엄폐 A(두 무릎 모아 옆으로 앉기) 기준 그림. 권총은 양손으로 우하단에 내리고 시선도 우하단. 스타킹 밴드와 맨살 띠는 idle을 따른다. 엔진에 들어가지 않는다. muse.ai, 눈동자는 직접 옮김"
+    },
+    {
+      "file": "key_pistol_cover2.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "엄폐 키 이미지 2차. 권총을 쥔 손가락만 교정(제미나이), 나머지는 1차 그대로 (work/pistol/cover2.py). PO 승인 2027-01-01. 1차를 대신한다. 엄폐 파츠 분리의 기준. 총은 손과 따로 받은 재장전 그림으로 바꿨다 (2027-01-02)"
+    },
+    {
+      "file": "key_pistol_shoot.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "권총 사격 첫 안(무릎 꿇은 옆모습). HD2Cops 정면 사격은 key_pistol_front로 대신함(PO 2027-01-01)"
+    },
+    {
+      "file": "key_pistol_front.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 기준 그림. 향단이 key_stand_front처럼 서서 뒷모습으로 화면 안쪽을 겨눈다. 전신은 위치, 옷, 색을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 받음 2027-01-01, PO 확인 전. 파츠에서 고칠 것: 허리 체인 없음, 팔찌가 양손(왼손만), 등 끈이 치마까지 내려옴. 전신의 치마와 다리 기준으로 쓴다"
+    },
+    {
+      "file": "key_pistol_counter_a.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 기준 그림, A 팔꿈치를 카운터에 받침. 허리 위만. 위치, 옷, 색을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 받음 2027-01-01, PO 확인 전. 뒷머리 왼쪽 끝이 잘려 파츠에서 온전히 받는다"
+    },
+    {
+      "file": "key_pistol_counter_b.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 기준 그림, B 가슴과 아래팔까지 카운터에 붙임. 허리 위만. 위치, 옷, 색을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 받음 2027-01-01, PO 확인 전. 뒷머리 왼쪽 끝이 잘려 파츠에서 온전히 받는다"
+    },
+    {
+      "file": "key_pistol_lunge.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 기준 그림. 카운터 쪽으로 한 발 내디딘 런지, 뒷모습. 모션 스튜디오 전신의 치마와 다리 위치를 맞추는 참고용. 받음 2027-01-01, PO 확인 전. 상체는 key_pistol_counter_a, b를 쓰고 권총은 뒷면만 보이게 한다. 이 방향 그대로 key_pistol_fire의 하체로 씀. 3차부터 하체로 쓰지 않는다"
+    },
+    {
+      "file": "key_pistol_fire.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 시안 (이어 붙인 것). 비율 때문에 PO 반려 2027-01-01, 쓰지 않는다. key_pistol_fire_upper를 승인받은 뒤 전신을 새로 만들어 바꾼다"
+    },
+    {
+      "file": "gemini-pistol/fire/v3_leg_right.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "화면 왼쪽 뒤로 뻗어 지지하는 오른다리와 구두, 치마 속 허벅지까지. 쓰는 부분은 전체. muse.ai. 받음 2027-01-01, 밴드를 아래로 옮겨 쓴다. PO 확인 전. 3차 자세가 반려되어 색과 질감 참고로만 두고 새로 받는다"
+    },
+    {
+      "file": "gemini-pistol/fire/v3_leg_left.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "화면 오른쪽 앞으로 내딛는 왼다리와 구두, 치마 속 허벅지까지. 쓰는 부분은 전체. muse.ai. 받음 2027-01-01, 밴드를 아래로 옮겨 쓴다. PO 확인 전. 3차 자세가 반려되어 색과 질감 참고로만 두고 새로 받는다"
+    },
+    {
+      "file": "gemini-pistol/fire/v3_skirt.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "치마와 체인, 허리 가죽 밑까지. 쓰는 부분은 전체. muse.ai. 받음 2027-01-01, 오른쪽 밑단 트임은 메워 쓴다. 체인은 지금 키 이미지 것으로 덮었다. PO 확인 전. 3차 자세가 반려되어 색과 질감 참고로만 두고 새로 받는다"
+    },
+    {
+      "file": "key_pistol_fire_upper.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 키 이미지, 허리 위 (PO 2027-01-01: 배를 테이블에 올리고 엎드림, 조금 더 정면으로). muse.ai가 한 장으로 새로 그린 두 번째 그림. 자세와 비율을 맞추는 참고용, PO 승인 2027-01-01. 허리 가죽이 얇고 탄창 주머니가 두 벌이라 승인된 의상대로 고쳐야 한다. PO 2027-01-01 추가: 왼팔꿈치는 오른쪽에 붙여 보이지 않게 한다"
+    },
+    {
+      "file": "key_pistol_fire_full.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 시안. 승인된 상체에 따로 그린 두 다리와 치마를 끼워 맞춘 것. 다리가 골반과 이어지지 않아 PO 반려 2027-01-01, 쓰지 않는다"
+    },
+    {
+      "file": "gemini-pistol/fire/v4_leg_right.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "옛 시안의 파츠 (다리 반려 2027-01-01). 쓰지 않는다"
+    },
+    {
+      "file": "gemini-pistol/fire/v4_leg_left.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "옛 시안의 파츠 (다리 반려 2027-01-01). 쓰지 않는다"
+    },
+    {
+      "file": "gemini-pistol/fire/v4_skirt.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "옛 시안의 파츠 (다리 반려 2027-01-01). 쓰지 않는다"
+    },
+    {
+      "file": "key_pistol_fire_full2.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 키 이미지, 한 장으로 새로 그림. 왼팔꿈치는 몸 뒤에 가려 안 보이고 다리는 골반에서 자연스럽게 이어진다. 자세와 비율을 맞추는 참고용 (제미나이). 받음 2027-01-01, PO 반려 2027-01-01 (다리가 짧고 굵음, 오른다리가 굽음). 허리 가죽이 얇고 탄창 주머니가 두 벌인 것은 파츠에서 고친다"
+    },
+    {
+      "file": "key_pistol_fire_full3.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 키 이미지 3차. 다리를 더 길고 가늘게, 오른다리는 곧게 편다 (PO 2027-01-01). 자세와 비율을 맞추는 참고용 (제미나이). 받음 2027-01-01, PO 반려 2027-01-01 (오른다리는 골반에서 곧게 아래로, 빨간 선) (왼팔꿈치 가림은 PO ok). 허리 가죽과 탄창 주머니는 파츠에서 고친다"
+    },
+    {
+      "file": "key_pistol_fire_full4.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 키 이미지 4차. 오른다리를 PO가 그은 빨간 선대로 골반에서 곧게 아래로 뻗음 (2027-01-01). 자세와 비율을 맞추는 참고용 (제미나이). 받음 2027-01-01, PO 2027-01-01: 오른다리를 조금 더 길게 (5차로 고침). 다리와 전신 비율의 기준. 여러 번 다시 그려 귀걸이, 체인 보석, 끈 장식이 뭉개졌으니 상체 세부는 key_pistol_fire_upper와 승인된 의상을 따른다"
+    },
+    {
+      "file": "key_pistol_fire_full5.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "HD2Cops 정면 사격 전신 키 이미지 5차. 4차에서 오른다리를 약 8% 길게 해 발을 더 아래에 둠 (work/pistol/full5.py). PO 승인 2027-01-01. 자세와 비율의 기준이고, 상체 세부는 key_pistol_fire_upper와 승인된 의상을 따른다"
+    },
+    {
+      "file": "key_pistol_fire_final.png",
+      "use": "both",
+      "set": "pistol",
+      "layers": [
+        "fire_ear",
+        "fire_gun",
+        "fire_lacing",
+        "aim_earring"
+      ],
+      "note": "HD2Cops 정면 사격 전신 키 이미지 마무리. 승인된 5차 자세와 비율 그대로, 허리 가죽과 탄창 주머니를 승인된 의상으로 고침 (제미나이). 파츠 분리의 기준. 받음 2027-01-01. idle과 크기 비교함 (머리 폭 1.07, 무릎에서 뒤꿈치 1.02). 귀와 귀걸이와 옆머리, 권총 윗부분, 허리 끈은 이 그림에서 그대로 씀. 좌우 조준의 귀걸이도 이 그림의 것을 똑같이 씀",
+      "region": {
+        "fire_ear": [
+          630,
+          212,
+          72,
+          90
+        ],
+        "fire_gun": [
+          728,
+          213,
+          32,
+          56
+        ],
+        "fire_lacing": [
+          382,
+          513,
+          70,
+          66
+        ],
+        "aim_earring": [
+          652,
+          258,
+          8,
+          40
+        ]
+      }
+    },
+    {
+      "file": "gemini-pistol/fire/fire_leg_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_leg_right"
+      ],
+      "note": "정면 사격: 화면 오른쪽, 곧게 편 오른다리와 구두, 치마 속 허벅지까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_leg_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_leg_left"
+      ],
+      "note": "정면 사격: 화면 왼쪽, 앞에 둔 왼다리와 구두, 치마 속 허벅지까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_skirt.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_skirt"
+      ],
+      "note": "정면 사격: 치마와 체인, 허리 가죽 밑까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_waist.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_waist"
+      ],
+      "note": "정면 사격: 넓은 허리 가죽과 끈, 왼쪽 총집, 오른쪽 탄창 주머니 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_torso"
+      ],
+      "note": "정면 사격: 셔츠 등판, 두 소매, 하네스. 머리카락에 가린 곳까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_hair_back"
+      ],
+      "note": "정면 사격: 등에 늘어진 긴 뒷머리, 머리 속까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_head"
+      ],
+      "note": "정면 사격: 뒤에서 본 머리, 귀, 귀걸이, 옆머리, 목. 늘어진 뒷머리 없이 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_arm_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_arm_right"
+      ],
+      "note": "정면 사격: 오른팔 전체와 손, 소매 속 위팔까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_hand_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_hand_left"
+      ],
+      "note": "정면 사격: 받치는 왼손과 손목, 팔찌, 아래팔 일부 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_pistol.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_pistol"
+      ],
+      "note": "정면 사격: 뒤에서 본 권총, 손에 가린 손잡이까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/fire/fire_counter.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/fire",
+      "layers": [
+        "fire_counter"
+      ],
+      "note": "정면 사격: 인물 뒤에 놓는 탁자. 인물이 가린 곳까지 (제미나이). 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_hair_back"
+      ],
+      "note": "엄폐: 바닥까지 늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_torso"
+      ],
+      "note": "엄폐: 목 밑 살, 셔츠, 두 소매, 하네스, 허리 가죽, 탄창 주머니. 머리와 팔에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_head"
+      ],
+      "note": "엄폐: 얼굴, 앞머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_arm_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_arm_left"
+      ],
+      "note": "엄폐: 화면 오른쪽 왼팔과 손목, 팔찌, 소매 속 위팔까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_arm_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_arm_right"
+      ],
+      "note": "엄폐: 화면 왼쪽 오른팔 전체와 권총을 쥔 손, 소매 속 위팔까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_eyes_white.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_eyes_white"
+      ],
+      "note": "엄폐: 눈동자 없는 눈: 흰자와 속눈썹 (제미나이). 쓰는 부분은 눈 주위만. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_eyes_closed.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_eyes_closed"
+      ],
+      "note": "엄폐: 감은 눈꺼풀과 속눈썹 (제미나이). 쓰는 부분은 눈 주위만. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_lower.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_lower"
+      ],
+      "note": "엄폐: 앉은 하체: 치마, 체인, 두 다리, 구두. 손과 총에 가린 치마까지. 앉아서 움직이지 않으므로 한 장 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_eyes_half.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/cover",
+      "layers": [
+        "cover_eyes_half"
+      ],
+      "note": "엄폐: 반쯤 감은 눈 (제미나이). 쓰는 부분은 눈 주위만. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/cover/cover_iris.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "엄폐: 온전한 눈동자 두 개 (제미나이). 모양이 승인된 얼굴과 달라 쓰지 않는다. 받음 2027-01-01"
+    },
+    {
+      "file": "key_pistol_rise1.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "일어서기 컷 1 키 이미지 2차. 무릎으로 일어서며 권총을 가슴 앞으로, 시선은 오른쪽. PO 2027-01-01: 1차는 다리와 머리카락 길이가 컷마다 달라 반려, idle에서 잰 길이(허벅지 480, 종아리 560, 위팔 377, 아래팔 313, 머리카락 930)로 뼈대를 다시 잡아 새로 그림. 자세와 비율을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 캔버스 [210, 740, 1160, 1740]을 832x1248로 줄인 것 (제미나이). 받음 2027-01-01, 관절이 뼈대와 맞는지 겹쳐 확인함, PO 확인 전"
+    },
+    {
+      "file": "key_pistol_rise2.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "일어서기 컷 2 키 이미지 2차. 몸을 돌리며 왼손으로 상판을 짚고 일어남, 뒷모습. PO 2027-01-01: 1차는 다리와 머리카락 길이가 컷마다 달라 반려, idle에서 잰 길이(허벅지 480, 종아리 560, 위팔 377, 아래팔 313, 머리카락 930)로 뼈대를 다시 잡아 새로 그림. 자세와 비율을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 캔버스 [130, 420, 1360, 2040]을 832x1248로 줄인 것 (제미나이). 받음 2027-01-01, 관절이 뼈대와 맞는지 겹쳐 확인함, PO 확인 전"
+    },
+    {
+      "file": "key_pistol_rise3.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "일어서기 컷 3 키 이미지 2차. 무릎을 펴며 상판에 기대고 총을 올림, 뒷모습. PO 2027-01-01: 1차는 다리와 머리카락 길이가 컷마다 달라 반려, idle에서 잰 길이(허벅지 480, 종아리 560, 위팔 377, 아래팔 313, 머리카락 930)로 뼈대를 다시 잡아 새로 그림. 자세와 비율을 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 캔버스 [40, 190, 1520, 2280]을 832x1248로 줄인 것 (제미나이). 받음 2027-01-01, 관절이 뼈대와 맞는지 겹쳐 확인함, PO 확인 전"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_torso"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_skirt.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_skirt"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 치마와 체인, 허리 가죽 밑까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_leg_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_leg_right"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 오른다리와 구두, 치마 속 허벅지까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_leg_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_leg_left"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 왼다리와 구두, 치마와 오른다리에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 1차는 앞다리를 다시 그려 버림 (2027-01-01), 다시 요청. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_arms"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 권총 하나를 함께 쥔 두 팔, 소매 속 위팔까지. 두 손이 맞물려 따로 움직이지 않으므로 한 장 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_head"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise1/rise1_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise1",
+      "layers": [
+        "rise1_hair_back"
+      ],
+      "note": "일어서기 컷 1: 무릎으로 일어섬. 늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_torso"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_skirt.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_skirt"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 치마와 체인, 허리 가죽 밑까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_leg_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_leg_right"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 오른다리와 구두, 치마 속 허벅지까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_leg_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_leg_left"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 왼다리와 구두, 치마와 오른다리에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_arm_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_arm_right"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 권총을 쥔 오른팔 전체, 소매 속 위팔까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_arm_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_arm_left"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 상판을 짚은 왼팔 전체, 소매 속 위팔까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_hair_back"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise2/rise2_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise2",
+      "layers": [
+        "rise2_head"
+      ],
+      "note": "일어서기 컷 2: 돌며 상판을 짚음. 머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_torso"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 셔츠, 두 소매, 하네스, 허리 가죽, 주머니. 머리카락과 팔에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_skirt.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_skirt"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 치마와 체인, 허리 가죽 밑까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_leg_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_leg_right"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 오른다리와 구두, 치마 속 허벅지까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_leg_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_leg_left"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 왼다리와 구두, 치마와 오른다리에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_arms"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 권총 하나를 함께 쥔 두 팔, 소매 속 위팔까지. 두 손이 맞물려 따로 움직이지 않으므로 한 장 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_head"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 머리, 옆머리, 귀, 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "gemini-pistol/rise3/rise3_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/rise3",
+      "layers": [
+        "rise3_hair_back"
+      ],
+      "note": "일어서기 컷 3: 무릎을 펴며 총을 올림. 늘어진 긴 뒷머리, 머리와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-01"
+    },
+    {
+      "file": "key_pistol_left_40.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준 키 이미지. 하체와 발은 key_pistol_fire_final 그대로, 상체와 팔만 돌린다. 뒷모습이라 치마 트임은 없다 (PO 2027-01-02). 자세를 맞추는 참고용이고 엔진 파츠는 상체만 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, 뼈대와 겹쳐 확인함, PO 확인 전. PO 2027-01-02: 하체도 돌아가야 해서 key_pistol_left_40_turn으로 대신함"
+    },
+    {
+      "file": "key_pistol_left_20.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준 키 이미지. 하체와 발은 key_pistol_fire_final 그대로, 상체와 팔만 돌린다. 뒷모습이라 치마 트임은 없다 (PO 2027-01-02). 자세를 맞추는 참고용이고 엔진 파츠는 상체만 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, 뼈대와 겹쳐 확인함, PO 확인 전. 팔찌는 체인, 귀걸이는 은색 막대로 파츠에서 바로잡는다. PO 2027-01-02: 하체도 돌아가야 해서 key_pistol_left_20_turn으로 대신함"
+    },
+    {
+      "file": "key_pistol_right_20.png",
+      "use": "both",
+      "set": "pistol",
+      "layers": [
+        "aim_right20_lacing"
+      ],
+      "note": "오른쪽 20도 조준 키 이미지. 하체와 발은 key_pistol_fire_final 그대로, 상체와 팔만 돌린다. 뒷모습이라 치마 트임은 없다 (PO 2027-01-02). 자세를 맞추는 참고용이고 엔진 파츠는 상체만 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, 뼈대와 겹쳐 확인함, PO 승인 2027-01-02. 두 팔과 권총은 2027-01-02에 따로 새로 받았다. 허리 가죽 아래로 늘어진 끈도 이 그림의 것을 씀",
+      "region": {
+        "aim_right20_lacing": [
+          552,
+          767,
+          117,
+          104
+        ]
+      }
+    },
+    {
+      "file": "key_pistol_right_40.png",
+      "use": "both",
+      "set": "pistol",
+      "layers": [
+        "aim_right40_lacing"
+      ],
+      "note": "오른쪽 깊이 40도 조준 키 이미지. 하체와 발은 key_pistol_fire_final 그대로, 상체와 팔만 돌린다. 뒷모습이라 치마 트임은 없다 (PO 2027-01-02). 자세를 맞추는 참고용이고 엔진 파츠는 상체만 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, 뼈대와 겹쳐 확인함, PO 승인 2027-01-02. 허리 가죽 아래로 늘어진 끈도 이 그림의 것을 씀",
+      "region": {
+        "aim_right40_lacing": [
+          552,
+          767,
+          117,
+          104
+        ]
+      }
+    },
+    {
+      "file": "key_pistol_left_20_turn.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준 키 이미지 2차. PO 2027-01-02: 왼쪽을 겨눌 때는 하체도 돌아간다. 1차의 상체를 두고 골반, 치마, 다리, 발을 왼쪽으로 돌린다. 자세를 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, PO 승인 2027-01-02. 귀걸이(은색 막대 하나)와 팔찌(체인 한 줄)는 파츠에서 바로잡는다. 두 팔과 권총은 제미나이가 따로 그려 주지 않아, 승인된 이 그림에서 보이는 그대로 떼어 쓴다. 허리 가죽 아래로 늘어진 끈도 이 그림의 것을 씀. PO 2027-01-02: 상체가 짧아 보여 3차(_lean)로 대신함"
+    },
+    {
+      "file": "key_pistol_left_40_turn.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준 키 이미지 2차. PO 2027-01-02: 왼쪽을 겨눌 때는 하체도 돌아간다. 1차의 상체를 두고 골반, 치마, 다리, 발을 왼쪽으로 돌린다. 자세를 맞추는 참고용이고 엔진 파츠는 따로 나눠 받는다. 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, PO 승인 2027-01-02. 허리 가죽 아래로 늘어진 끈도 이 그림의 것을 씀. PO 2027-01-02: 상체가 짧아 보여 3차(_lean)로 대신함"
+    },
+    {
+      "file": "gemini-pistol/left_40/left_40_torso.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준: 셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_40/left_40_arms.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준: 두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_40/left_40_hair_back.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준: 늘어진 긴 뒷머리, 한 덩어리 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_40/left_40_head.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 조준: 머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/right_40/right_40_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_40",
+      "layers": [
+        "right_40_torso"
+      ],
+      "note": "오른쪽 깊이 40도 조준: 셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/right_40/right_40_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_40",
+      "layers": [
+        "right_40_arms"
+      ],
+      "note": "오른쪽 깊이 40도 조준: 두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매와 몸에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. 왼쪽 조준의 팔찌 체인도 이 그림의 것을 씀"
+    },
+    {
+      "file": "gemini-pistol/right_40/right_40_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_40",
+      "layers": [
+        "right_40_hair_back"
+      ],
+      "note": "오른쪽 깊이 40도 조준: 늘어진 긴 뒷머리, 한 덩어리 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/right_40/right_40_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_40",
+      "layers": [
+        "right_40_head"
+      ],
+      "note": "오른쪽 깊이 40도 조준: 머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/right_20/right_20_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_20",
+      "layers": [
+        "right_20_torso"
+      ],
+      "note": "오른쪽 20도 조준: 셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/right_20/right_20_hair_back.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_20",
+      "layers": [
+        "right_20_hair_back"
+      ],
+      "note": "오른쪽 20도 조준: 늘어진 긴 뒷머리, 한 덩어리 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/right_20/right_20_head.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_20",
+      "layers": [
+        "right_20_head"
+      ],
+      "note": "오른쪽 20도 조준: 머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_torso.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준: 셔츠, 두 소매, 하네스, 허리 가죽, 홀스터와 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_hair_back.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준: 늘어진 긴 뒷머리, 한 덩어리 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_head.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준: 머리, 옆머리, 귀, 은색 막대 귀걸이, 목. 늘어진 뒷머리 없이 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_skirt.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 20도 조준: 치마와 체인, 허리 가죽 밑까지. 트임 없음 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02. PO 2027-01-02: 상체가 짧아 보여 3차로 다시 그림, 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_leg_left.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/left_20",
+      "layers": [
+        "left_20_leg_left"
+      ],
+      "note": "왼쪽 20도 조준: 화면 왼쪽 왼다리와 구두, 치마 속 허벅지까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/left_20/left_20_leg_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/left_20",
+      "layers": [
+        "left_20_leg_right"
+      ],
+      "note": "왼쪽 20도 조준: 화면 오른쪽 오른다리와 구두, 치마 속 허벅지까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02"
+    },
+    {
+      "file": "key_pistol_left_40_lean.png",
+      "use": "both",
+      "set": "pistol",
+      "layers": [
+        "aim_left40_lacing"
+      ],
+      "note": "왼쪽 깊이 40도 조준 키 이미지 3차. PO 2027-01-02: 2차는 상체가 짧아 보여, 다리만 두고 치마부터 위를 새로 그린다. 상체를 겨누는 쪽으로 숙이고 길이는 오른쪽 40도에 맞춘다. 총이 화면 밖으로 나가지 않게 몸을 캔버스 오른쪽으로 옮겼다. 자세를 맞추는 참고용, 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, PO 승인 2027-01-02. 오른쪽 손목에 생긴 팔찌는 두 번째 그림으로 그 자리만 바꿔 지움. 허리 끈, 탄창 주머니 끈, 치마 체인의 끝은 이 그림의 것을 씀",
+      "region": {
+        "aim_left40_lacing": [
+          994,
+          767,
+          196,
+          101
+        ]
+      }
+    },
+    {
+      "file": "key_pistol_left_20_lean.png",
+      "use": "both",
+      "set": "pistol",
+      "layers": [
+        "aim_left20_lacing"
+      ],
+      "note": "왼쪽 20도 조준 키 이미지 3차. PO 2027-01-02: 2차는 상체가 짧아 보여, 다리만 두고 치마부터 위를 새로 그린다. 상체를 겨누는 쪽으로 숙이고 길이는 오른쪽 20도에 맞춘다. 총이 화면 밖으로 나가지 않게 몸을 캔버스 오른쪽으로 옮겼다. 자세를 맞추는 참고용, 전신으로 받는 이유는 위치 맞추기 (제미나이). 받음 2027-01-02, PO 승인 2027-01-02. 권총집 모양은 파츠에서 왼쪽 40도에 맞춘다. 두 팔과 권총은 2027-01-02에 따로 새로 받았다",
+      "region": {
+        "aim_left20_lacing": [
+          994,
+          767,
+          117,
+          101
+        ]
+      }
+    },
+    {
+      "file": "gemini-pistol/lean_40/lean_40_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "layers": [
+        "lean_40_torso"
+      ],
+      "note": "왼쪽 깊이 40도(3차): 셔츠, 두 소매, 하네스, 허리 가죽, 왼 허리 권총집과 오른 허리 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02",
+      "group": "pistol/lean_40"
+    },
+    {
+      "file": "gemini-pistol/lean_20/lean_20_torso.png",
+      "use": "part",
+      "set": "pistol",
+      "layers": [
+        "lean_20_torso"
+      ],
+      "note": "왼쪽 20도(3차): 셔츠, 두 소매, 하네스, 허리 가죽, 왼 허리 권총집과 오른 허리 탄창 주머니. 머리카락에 가린 곳까지 (제미나이). 쓰는 부분은 전체. 받음 2027-01-02",
+      "group": "pistol/lean_20"
+    },
+    {
+      "file": "key_pistol_left_40_bare.png",
+      "use": "reference",
+      "set": "pistol",
+      "layers": [],
+      "note": "왼쪽 깊이 40도 키 이미지 3차에서 팔찌만 없는 그림 (제미나이). 두 팔을 2027-01-02에 따로 받아 더는 쓰지 않음"
+    },
+    {
+      "file": "gemini-pistol/right_20/right_20_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/right_20",
+      "layers": [
+        "right_20_arms"
+      ],
+      "note": "오른쪽 20도 조준: 두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지 온전히. 쓰는 부분은 전체. PO 2027-01-02: 키 이미지에서 떼어 쓴 팔 대신 새로 그린다 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/lean_20/lean_20_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/lean_20",
+      "layers": [
+        "lean_20_arms"
+      ],
+      "note": "왼쪽 20도 조준: 두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지 온전히. 쓰는 부분은 전체. PO 2027-01-02: 키 이미지에서 떼어 쓴 팔 대신 새로 그린다 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/lean_40/lean_40_arms.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/lean_40",
+      "layers": [
+        "lean_40_arms"
+      ],
+      "note": "왼쪽 깊이 40도 조준: 두 팔과 권총을 쥔 두 손, 왼 손목 체인 팔찌. 소매 속 어깨까지 온전히. 쓰는 부분은 전체. PO 2027-01-02: 키 이미지에서 떼어 쓴 팔 대신 새로 그린다 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/load/load_arm_right.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/load",
+      "layers": [
+        "load_arm_right"
+      ],
+      "note": "재장전: 팔꿈치를 굽혀 총 쥔 모양을 한 오른팔과 손 전체, 총 없이. 총은 따로 받는다. 쓰는 부분은 전체 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/load/load_gun.png",
+      "use": "part",
+      "set": "pistol",
+      "layers": [
+        "load_gun",
+        "load_slide",
+        "load_mag_old",
+        "load_mag_in",
+        "load_mag_push",
+        "load_mag_pouch",
+        "cover_gun"
+      ],
+      "note": "재장전: 손 없는 권총을 세 부분으로 따로: 탄창 없는 몸통(총열 포함), 슬라이드, 탄창. 쓰는 부분은 전체 (제미나이). 받음 2027-01-02. 엄폐의 총도 이 그림이다"
+    },
+    {
+      "file": "gemini-pistol/load/load_arm_left_pouch.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/load",
+      "layers": [
+        "load_arm_left_pouch"
+      ],
+      "note": "재장전: 허리 주머니에서 탄창을 꺼내는 왼팔, 소매 속 위팔까지. 쓰는 부분은 전체 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/load/load_arm_left_mag.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/load",
+      "layers": [
+        "load_arm_left_mag"
+      ],
+      "note": "재장전: 탄창을 아래에서 밀어 넣는 왼팔, 소매 속 위팔까지. 쓰는 부분은 전체 (제미나이). 받음 2027-01-02"
+    },
+    {
+      "file": "gemini-pistol/load/load_arm_left_rack.png",
+      "use": "part",
+      "set": "pistol",
+      "group": "pistol/load",
+      "layers": [
+        "load_arm_left_rack"
+      ],
+      "note": "재장전: 슬라이드를 위에서 잡은 왼팔, 소매 속 위팔까지. 쓰는 부분은 전체 (제미나이). 받음 2027-01-02"
     }
   ],
   "pending": []
