@@ -84,6 +84,16 @@ def masked(image, mask):
     return Image.fromarray(rgba.clip(0, 255).round().astype(np.uint8), 'RGBA')
 
 
+def align_legs(parts):
+    # Match the gathered thighs to the idle skirt in source pixels.
+    # Move the ankle pivot with the art, easing in through the closing cuts.
+    for part in parts:
+        if part['name'].endswith('_legs'):
+            dx = round(19 * min(1, part.get('cut', 7) / 7))
+            part['rect'][0] += dx
+            part['pivot'][0] += dx
+
+
 def add(name, label_text, image, z, pivot, state, parent, **extra):
     alpha = np.array(image)[..., 3] > 5
     ys, xs = np.where(alpha)
@@ -289,5 +299,6 @@ if __name__ == '__main__':
             't2_legs.rotate': make_sway(0.55, base=0.0, lag=0.0),
         },
     }
+    align_legs(parts)
     (OUT / 'motion.json').write_text(json.dumps(motion, ensure_ascii=False, indent=2) + '\n')
     print(f'Built chunhyang/greet (v2): {len(parts)} parts, {sum(f.stat().st_size for f in images.glob("*.png")) // 1024} KB')
