@@ -1,0 +1,441 @@
+{
+ "schemaVersion": 1,
+ "characterId": "chunhyang",
+ "capabilities": [
+  "breath",
+  "blink",
+  "hair",
+  "puppet"
+ ],
+ "stage": {
+  "w": 1664,
+  "h": 2496
+ },
+ "crownY": 1060,
+ "pivots": {},
+ "eyeStates": {
+  "open": "images/cover_lids.png",
+  "half": "images/cover_lids_half.png",
+  "closed": "images/cover_lids_closed.png"
+ },
+ "reference": "images/cover_lids.png",
+ "motion": "motion.json",
+ "layers": [
+  {
+   "name": "shadow",
+   "src": "images/shadow.png",
+   "rect": [
+    323,
+    2037,
+    1123,
+    354
+   ],
+   "z": 0,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 0,
+    "hair": 0
+   },
+   "pivot": [
+    853,
+    1859
+   ]
+  },
+  {
+   "name": "cover_hair_back",
+   "src": "images/cover_hair_back.png",
+   "rect": [
+    399,
+    1069,
+    653,
+    1072
+   ],
+   "z": 1,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    835,
+    1095
+   ],
+   "flow": {
+    "y": [
+     1250,
+     2240
+    ],
+    "amplitude": 2.6,
+    "period": 4,
+    "phase": 0.4,
+    "ripple": [
+     0.002,
+     0.004
+    ],
+    "lag": 0,
+    "delay": 0.28
+   }
+  },
+  {
+   "name": "cover_lower",
+   "src": "images/cover_lower.png",
+   "rect": [
+    409,
+    1810,
+    859,
+    606
+   ],
+   "z": 2,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    853,
+    1859
+   ]
+  },
+  {
+   "name": "cover_arm_left",
+   "src": "images/cover_arm_left.png",
+   "rect": [
+    927,
+    1441,
+    147,
+    571
+   ],
+   "z": 3,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    1017,
+    1622
+   ]
+  },
+  {
+   "name": "cover_torso",
+   "src": "images/cover_torso.png",
+   "rect": [
+    603,
+    1351,
+    474,
+    612
+   ],
+   "z": 4,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    853,
+    1859
+   ]
+  },
+  {
+   "name": "cover_arm_right",
+   "src": "images/cover_arm_right.png",
+   "rect": [
+    616,
+    1438,
+    350,
+    489
+   ],
+   "z": 5,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    739,
+    1823
+   ]
+  },
+  {
+   "name": "cover_gun",
+   "src": "images/cover_gun.png",
+   "rect": [
+    905,
+    1854,
+    283,
+    231
+   ],
+   "z": 6,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    739,
+    1823
+   ],
+   "parent": "cover_arm_right"
+  },
+  {
+   "name": "cover_hand_right",
+   "src": "images/cover_hand_right.png",
+   "rect": [
+    835,
+    1827,
+    278,
+    181
+   ],
+   "z": 7,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    739,
+    1823
+   ],
+   "parent": "cover_arm_right"
+  },
+  {
+   "name": "cover_sleeve",
+   "src": "images/cover_sleeve.png",
+   "rect": [
+    603,
+    1433,
+    146,
+    265
+   ],
+   "z": 8,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    853,
+    1859
+   ]
+  },
+  {
+   "name": "cover_head",
+   "src": "images/cover_head.png",
+   "rect": [
+    679,
+    1061,
+    325,
+    433
+   ],
+   "z": 9,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    808,
+    1390
+   ]
+  },
+  {
+   "name": "cover_iris_right",
+   "src": "images/cover_iris_right.png",
+   "rect": [
+    840,
+    1255,
+    33,
+    37
+   ],
+   "z": 10,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    808,
+    1390
+   ],
+   "parent": "cover_head"
+  },
+  {
+   "name": "cover_iris_left",
+   "src": "images/cover_iris_left.png",
+   "rect": [
+    921,
+    1283,
+    27,
+    29
+   ],
+   "z": 11,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    808,
+    1390
+   ],
+   "parent": "cover_head"
+  },
+  {
+   "name": "cover_lids",
+   "src": "images/cover_lids.png",
+   "rect": [
+    813,
+    1240,
+    149,
+    80
+   ],
+   "z": 12,
+   "sway": 0,
+   "phase": 0,
+   "faceAnchor": false,
+   "motion": {
+    "breath": 1,
+    "hair": 0
+   },
+   "pivot": [
+    808,
+    1390
+   ],
+   "parent": "cover_head",
+   "states": {
+    "open": "images/cover_lids.png",
+    "half": "images/cover_lids_half.png",
+    "closed": "images/cover_lids_closed.png"
+   }
+  }
+ ],
+ "rig": {
+  "breath": {
+   "originY": 1060,
+   "span": 890,
+   "anchor": [
+    1560,
+    1900
+   ],
+   "centerX": 830,
+   "chestWidth": 0.004,
+   "chestLift": 2.6,
+   "headLift": 3.2,
+   "period": 4
+  },
+  "hair": {
+   "span": 900,
+   "amplitude": 0,
+   "phasePerPixel": 0.004
+  },
+  "blink": {
+   "start": 60,
+   "durations": [
+    0.06,
+    0.075,
+    0.055
+   ],
+   "doubleChance": 0,
+   "doubleInterval": [
+    0.15,
+    0.06
+   ],
+   "interval": [
+    60,
+    1
+   ],
+   "longChance": 0,
+   "longDelay": 0
+  },
+  "puppet": {
+   "joints": {}
+  }
+ },
+ "inspector": {
+  "w": 2400,
+  "h": 1600,
+  "scale": 0.5,
+  "center": [
+   1200,
+   800
+  ],
+  "slots": {
+   "shadow": [
+    1200,
+    800
+   ],
+   "cover_hair_back": [
+    1200,
+    800
+   ],
+   "cover_lower": [
+    1200,
+    800
+   ],
+   "cover_arm_left": [
+    1200,
+    800
+   ],
+   "cover_torso": [
+    1200,
+    800
+   ],
+   "cover_arm_right": [
+    1200,
+    800
+   ],
+   "cover_gun": [
+    1200,
+    800
+   ],
+   "cover_hand_right": [
+    1200,
+    800
+   ],
+   "cover_sleeve": [
+    1200,
+    800
+   ],
+   "cover_head": [
+    1200,
+    800
+   ],
+   "cover_iris_right": [
+    1200,
+    800
+   ],
+   "cover_iris_left": [
+    1200,
+    800
+   ],
+   "cover_lids": [
+    1200,
+    800
+   ]
+  }
+ }
+}
