@@ -135,9 +135,9 @@ def build():
     cloth = lower[0], lower[1] * polygon(HEM, blur=1)      # skirt and legs are one picture here
     opened, thigh = slit(cloth, lower, *SLIT)
     lower = over(thigh, opened)
-    wrist = nd.binary_erosion((gun > .5) | arm, iterations=2) | (yy < 945 * K) & (xx > 655 * K)
-    left = p['arm_left'][0], p['arm_left'][1] * blur(wrist, .8)
-    left = shown(left, key, nd.binary_dilation(hand | (torso[1] > .5), iterations=3))
+    # The support hand also moves out from under the pistol during reload.
+    # Keep its complete silhouette. The other layers provide the occlusion.
+    left = p['arm_left']
     right_arm = shown(p['arm_right'], key, ~bare)
     cuff = polygon([(x * K, y * K) for x, y in SLEEVE], blur=1)
     near_arm = blur(nd.binary_dilation(arm, iterations=12), 2)[..., None]

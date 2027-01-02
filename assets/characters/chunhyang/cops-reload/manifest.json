@@ -114,10 +114,10 @@
    "name": "load_left_00_upper",
    "src": "images/load_left_00_upper.png",
    "rect": [
-    927,
-    1441,
-    147,
-    571
+    898,
+    1435,
+    176,
+    607
    ],
    "z": 3,
    "sway": 0,
@@ -137,10 +137,10 @@
    "name": "load_left_01_upper",
    "src": "images/load_left_01_upper.png",
    "rect": [
-    900,
-    1440,
-    176,
-    567
+    864,
+    1433,
+    212,
+    597
    ],
    "z": 4,
    "sway": 0,
@@ -160,10 +160,10 @@
    "name": "load_left_02_upper",
    "src": "images/load_left_02_upper.png",
    "rect": [
-    858,
-    1434,
-    233,
-    564
+    806,
+    1430,
+    285,
+    576
    ],
    "z": 5,
    "sway": 0,
@@ -505,10 +505,10 @@
    "name": "load_left_17_upper",
    "src": "images/load_left_17_upper.png",
    "rect": [
-    870,
-    1519,
-    259,
-    366
+    863,
+    1508,
+    349,
+    367
    ],
    "z": 20,
    "sway": 0,
@@ -528,10 +528,10 @@
    "name": "load_left_18_upper",
    "src": "images/load_left_18_upper.png",
    "rect": [
-    869,
-    1519,
-    260,
-    353
+    863,
+    1510,
+    352,
+    352
    ],
    "z": 21,
    "sway": 0,
@@ -551,10 +551,10 @@
    "name": "load_left_19_upper",
    "src": "images/load_left_19_upper.png",
    "rect": [
-    868,
-    1519,
-    260,
-    330
+    863,
+    1513,
+    357,
+    326
    ],
    "z": 22,
    "sway": 0,
@@ -574,10 +574,10 @@
    "name": "load_left_20_upper",
    "src": "images/load_left_20_upper.png",
    "rect": [
-    868,
-    1516,
-    259,
-    323
+    863,
+    1515,
+    359,
+    314
    ],
    "z": 23,
    "sway": 0,
@@ -597,10 +597,10 @@
    "name": "load_left_21_upper",
    "src": "images/load_left_21_upper.png",
    "rect": [
-    882,
-    1517,
-    259,
-    323
+    874,
+    1514,
+    353,
+    315
    ],
    "z": 24,
    "sway": 0,
@@ -621,9 +621,9 @@
    "src": "images/load_left_22_upper.png",
    "rect": [
     978,
-    1520,
-    213,
-    269
+    1511,
+    208,
+    274
    ],
    "z": 25,
    "sway": 0,
@@ -643,10 +643,10 @@
    "name": "load_left_23_upper",
    "src": "images/load_left_23_upper.png",
    "rect": [
-    979,
-    1520,
-    228,
-    252
+    978,
+    1512,
+    222,
+    259
    ],
    "z": 26,
    "sway": 0,
@@ -666,10 +666,10 @@
    "name": "load_left_24_upper",
    "src": "images/load_left_24_upper.png",
    "rect": [
-    980,
-    1520,
-    244,
-    236
+    978,
+    1513,
+    236,
+    245
    ],
    "z": 27,
    "sway": 0,
@@ -689,10 +689,10 @@
    "name": "load_left_25_upper",
    "src": "images/load_left_25_upper.png",
    "rect": [
-    980,
-    1520,
-    239,
-    238
+    978,
+    1513,
+    232,
+    246
    ],
    "z": 28,
    "sway": 0,
@@ -712,10 +712,10 @@
    "name": "load_left_26_upper",
    "src": "images/load_left_26_upper.png",
    "rect": [
-    980,
-    1520,
-    231,
-    241
+    978,
+    1513,
+    225,
+    249
    ],
    "z": 29,
    "sway": 0,
@@ -735,10 +735,10 @@
    "name": "load_left_27_upper",
    "src": "images/load_left_27_upper.png",
    "rect": [
-    980,
-    1520,
-    227,
-    243
+    978,
+    1513,
+    222,
+    250
    ],
    "z": 30,
    "sway": 0,
@@ -758,10 +758,10 @@
    "name": "load_left_28_upper",
    "src": "images/load_left_28_upper.png",
    "rect": [
-    979,
-    1520,
-    220,
-    251
+    978,
+    1513,
+    215,
+    257
    ],
    "z": 31,
    "sway": 0,
@@ -782,9 +782,9 @@
    "src": "images/load_left_29_upper.png",
    "rect": [
     978,
-    1520,
-    213,
-    259
+    1512,
+    209,
+    265
    ],
    "z": 32,
    "sway": 0,
@@ -805,9 +805,9 @@
    "src": "images/load_left_30_upper.png",
    "rect": [
     978,
-    1521,
-    205,
-    266
+    1512,
+    202,
+    271
    ],
    "z": 33,
    "sway": 0,
@@ -827,10 +827,10 @@
    "name": "load_left_31_upper",
    "src": "images/load_left_31_upper.png",
    "rect": [
-    976,
-    1522,
-    185,
-    266
+    978,
+    1513,
+    184,
+    271
    ],
    "z": 34,
    "sway": 0,
@@ -850,10 +850,10 @@
    "name": "load_left_32_upper",
    "src": "images/load_left_32_upper.png",
    "rect": [
-    923,
-    1436,
-    173,
-    534
+    882,
+    1431,
+    214,
+    558
    ],
    "z": 35,
    "sway": 0,
@@ -873,10 +873,10 @@
    "name": "load_left_33_upper",
    "src": "images/load_left_33_upper.png",
    "rect": [
-    924,
-    1436,
-    166,
-    545
+    886,
+    1432,
+    204,
+    571
    ],
    "z": 36,
    "sway": 0,
@@ -896,10 +896,10 @@
    "name": "load_left_34_upper",
    "src": "images/load_left_34_upper.png",
    "rect": [
-    927,
-    1441,
-    153,
-    559
+    895,
+    1434,
+    185,
+    595
    ],
    "z": 37,
    "sway": 0,
@@ -919,10 +919,10 @@
    "name": "load_left_35_upper",
    "src": "images/load_left_35_upper.png",
    "rect": [
-    927,
-    1441,
-    147,
-    571
+    898,
+    1435,
+    176,
+    607
    ],
    "z": 38,
    "sway": 0,
@@ -2115,10 +2115,10 @@
    "name": "load_left_17_front",
    "src": "images/load_left_17_front.png",
    "rect": [
-    870,
-    1725,
-    259,
-    160
+    863,
+    1712,
+    341,
+    163
    ],
    "z": 91,
    "sway": 0,
@@ -2138,10 +2138,10 @@
    "name": "load_left_18_front",
    "src": "images/load_left_18_front.png",
    "rect": [
-    869,
-    1714,
-    260,
-    158
+    863,
+    1698,
+    344,
+    164
    ],
    "z": 92,
    "sway": 0,
@@ -2161,10 +2161,10 @@
    "name": "load_left_19_front",
    "src": "images/load_left_19_front.png",
    "rect": [
-    868,
-    1696,
-    260,
-    153
+    863,
+    1673,
+    349,
+    166
    ],
    "z": 93,
    "sway": 0,
@@ -2184,10 +2184,10 @@
    "name": "load_left_20_front",
    "src": "images/load_left_20_front.png",
    "rect": [
-    868,
-    1689,
-    259,
-    150
+    863,
+    1662,
+    352,
+    167
    ],
    "z": 94,
    "sway": 0,
@@ -2207,10 +2207,10 @@
    "name": "load_left_21_front",
    "src": "images/load_left_21_front.png",
    "rect": [
-    882,
-    1689,
-    259,
-    151
+    874,
+    1665,
+    346,
+    164
    ],
    "z": 95,
    "sway": 0,
@@ -2415,9 +2415,9 @@
    "src": "images/load_left_30_front.png",
    "rect": [
     912,
-    1666,
+    1663,
     290,
-    154
+    157
    ],
    "z": 104,
    "sway": 0,

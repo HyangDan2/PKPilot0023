@@ -265,7 +265,9 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
   if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    throw new Error(`shader compile failed: ${gl.getShaderInfoLog(sh)}`);
+    const message = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error(`shader compile failed: ${message}`);
   }
   return sh;
 }
@@ -303,6 +305,10 @@ export class IdleScene {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
+  private readonly textures: WebGLTexture[] = [];
+  private readonly buffers: WebGLBuffer[] = [];
+  private readonly arrays: WebGLVertexArrayObject[] = [];
+  private released = false;
   private loc: Record<string, WebGLUniformLocation | null> = {};
   private layers: Layer[] = [];
   private manifest: Manifest;
@@ -375,14 +381,21 @@ export class IdleScene {
           time => this.poser!(time).headTilt);
       } else this.spring = makeHairSpring(rig, preset!, time => headAngle(time, head, head.preferred));
     }
-    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary, Boolean(action), moves.some(move => move.layers.some(layer => layer.morph))));
-    const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive, Boolean(action)));
     const p = gl.createProgram()!;
-    gl.attachShader(p, vs);
-    gl.attachShader(p, fs);
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      throw new Error(`program link failed: ${gl.getProgramInfoLog(p)}`);
+    try {
+      const vs = compile(gl, gl.VERTEX_SHADER, vertexSource(manifest, trial, secondary, Boolean(action), moves.some(move => move.layers.some(layer => layer.morph))));
+      gl.attachShader(p, vs);
+      gl.deleteShader(vs); // Attached shaders live up to the deletion of their program.
+      const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(manifest.rig.expressive, Boolean(action)));
+      gl.attachShader(p, fs);
+      gl.deleteShader(fs);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        throw new Error(`program link failed: ${gl.getProgramInfoLog(p)}`);
+      }
+    } catch (error) {
+      gl.deleteProgram(p);
+      throw error;
     }
     this.program = p;
     gl.useProgram(p);
@@ -439,15 +452,32 @@ export class IdleScene {
     });
     if (!gl) throw new Error('webgl2-unavailable');
     const scene = new IdleScene(canvas, gl, artwork.manifest, options.gesture, options.expressive, mode, range, flags, preset, options.action, options.moves);
-    scene.load(options.action ? new Map([artwork, options.action, ...options.moves ?? []].flatMap(({ images }) => [...images])) : artwork.images);
-    return scene;
+    try {
+      scene.load(options.action ? new Map([artwork, options.action, ...options.moves ?? []].flatMap(({ images }) => [...images])) : artwork.images);
+      return scene;
+    } catch (error) {
+      scene.release();
+      throw error;
+    }
   }
 
   private layerTexes: Record<string, Record<string, WebGLTexture>> = {};
 
+  private texture(): WebGLTexture {
+    const texture = this.gl.createTexture()!;
+    this.textures.push(texture);
+    return texture;
+  }
+
+  private buffer(): WebGLBuffer {
+    const buffer = this.gl.createBuffer()!;
+    this.buffers.push(buffer);
+    return buffer;
+  }
+
   private upload(img: HTMLImageElement): WebGLTexture {
     const gl = this.gl;
-    const tex = gl.createTexture()!;
+    const tex = this.texture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -472,7 +502,7 @@ export class IdleScene {
       const src = repair?.layer === def.name ? repair.src : def.states?.['open'] ?? def.src;
       const bodyPixels = (this.raisedArm || this.expressive) && gesture?.layer === def.name
         ? this.composePieces(gesture.pieces.map(path => images.get(path)!), def) : null;
-      const tex = gl.createTexture()!;
+      const tex = this.texture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       if (bodyPixels) {
         const [, , width, height] = def.rect;
@@ -585,9 +615,10 @@ export class IdleScene {
   private vertexArray(pos: number[], uv: number[], idx: number[], moved: number[] = []): WebGLVertexArrayObject {
     const gl = this.gl;
     const vao = gl.createVertexArray()!;
+    this.arrays.push(vao);
     gl.bindVertexArray(vao);
     const mk = (data: number[], size: number, loc: number) => {
-      const buf = gl.createBuffer();
+      const buf = this.buffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc);
@@ -596,7 +627,7 @@ export class IdleScene {
     mk(pos, 2, gl.getAttribLocation(this.program, 'aPos'));
     mk(uv, 2, gl.getAttribLocation(this.program, 'aUV'));
     if (moved.length) mk(moved, 2, gl.getAttribLocation(this.program, 'aMorph'));
-    const ib = gl.createBuffer();
+    const ib = this.buffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -606,7 +637,7 @@ export class IdleScene {
   private buildBones(): Bone[] {
     const gl = this.gl;
     const colour = (...rgba: number[]) => {
-      const tex = gl.createTexture()!;
+      const tex = this.texture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -959,9 +990,26 @@ export class IdleScene {
     cancelAnimationFrame(this.raf);
   }
 
-  /** Frees the GPU memory. The canvas cannot be used again. */
-  dispose(): void {
+  /** Retire this scene while keeping the canvas and context for the next one. */
+  release(): void {
+    if (this.released) return;
+    this.released = true;
     this.stop();
+    this.onFrame = this.onState = undefined;
+    const gl = this.gl;
+    gl.bindVertexArray(null);
+    gl.useProgram(null);
+    for (const vao of this.arrays) gl.deleteVertexArray(vao);
+    for (const buffer of this.buffers) gl.deleteBuffer(buffer);
+    for (const texture of this.textures) gl.deleteTexture(texture);
+    gl.deleteProgram(this.program);
+    this.arrays.length = this.buffers.length = this.textures.length = 0;
+  }
+
+  /** Final shutdown of a dedicated canvas. */
+  dispose(): void {
+    if (this.released) return;
+    this.release();
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }

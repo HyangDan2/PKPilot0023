@@ -75,7 +75,6 @@ def gun(at, angle):
 
 
 MAG = -1500, 0
-HAND_SHIFT, HAND_TURN = (104, 2), 8    # of the hand below the grip
 ELBOW = 741, 1800                    # the joint of the right arm
 CUT = .93, .37                       # the line across the elbow: what lies on this side of it is the forearm
 ROUND = 50
@@ -112,24 +111,6 @@ def stacked(back, front):
     (c, a), (d, b) = back, front
     total = b + a * (1 - b)
     return (d * b[..., None] + c * (a * (1 - b))[..., None]) / np.maximum(total, 1e-3)[..., None], total
-
-
-def arm_under_grip(shift=HAND_SHIFT, turn=HAND_TURN):
-    """The left arm that pushes the magazine in. It was drawn with a long forearm; here the forearm comes towards us, so the hand lies over its near end."""
-    colour, alpha = arm('load_arm_left_mag')
-    wrist = 540 + 512 * .8444, 1320 + 535 * .8444
-    u = (xx - wrist[0]) * .97 + (yy - wrist[1]) * .25
-    lower = (yy > 1660) & ((xx < 992) | (yy > 1752))      # without the shoulder and the upper arm
-    hand = colour, alpha * np.clip(.5 - u / 3, 0, 1) * lower
-    rest = colour, alpha * np.maximum(np.clip((u - 50) / 3, 0, 1), ~lower)
-    colour, alpha = stacked(rest, moved(hand, *shift, turn, wrist))
-    # the old outline of the forearm now runs over its near end
-    x0, y0, x1, y1 = 1054, 1736, 1104, 1778
-    near = colour[y0:y1, x0:x1]
-    grey = nd.binary_dilation((near.max(-1) - near.min(-1) < 38) & (xx[y0:y1, x0:x1] < 1063), iterations=2)
-    smooth = nd.median_filter(near, (31, 31, 1))
-    colour[y0:y1, x0:x1] = np.where(grey[..., None], near, nd.gaussian_filter(smooth, (4, 4, 0)))
-    return colour, alpha * max(pieces(alpha, 300), key=lambda m: m.sum())
 
 
 GRIP, GUN_TURN, UP = (999, 1596), -5.5, 60      # where the pistol is with the arm up, and how far the forearm goes up from the cover pose

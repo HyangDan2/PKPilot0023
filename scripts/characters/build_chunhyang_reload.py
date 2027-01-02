@@ -50,11 +50,12 @@ fore = keys([(0, 0), (.2, UP), (1.08, UP), (1.35, 0)])      # of the right forea
 # The left arm: time, elbow, wrist, turn of the hand, for each drawing. The shoulder stays where it is.
 LEFT = (1015, 1560)
 DRAWN = {'rest': ((1010, 1560), (1050, 1760), (1020, 1850)), 'pouch': ((1020, 1575), (1095, 1765), (800, 1840)),
-         'push': ((1020, 1560), (1095, 1790), (1062, 1760)), 'rack': ((1010, 1560), (1204, 1752), (1095, 1565))}
+         'push': ((1015, 1560), (1080, 1795), (950, 1765)), 'rack': ((1010, 1560), (1204, 1752), (1095, 1565))}
 PATH = {'rest': [(0, (1050, 1760), (1020, 1850), 0), (.08, (1080, 1775), (975, 1862), 25)],
         'pouch': [(.08, (1085, 1775), (975, 1865), -30), (.18, (1105, 1778), (890, 1875), -14), (.3, (1095, 1775), (800, 1905), 0), (.36, (1095, 1775), (800, 1905), 0),
                   (.46, (1105, 1780), (862, 1872), -14), (.56, (1122, 1792), (985, 1862), -38), (.62, (1128, 1795), (1022, 1846), -48)],
-        'push': [(.62, (1097, 1836), (1064, 1806), 0), (.72, (1095, 1790), (1062, 1760), 0), (.75, (1097, 1796), (1064, 1766), 0), (.8, (1130, 1780), (1097, 1750), 0)],
+        'push': [(.62, (1160, 1830), (1050, 1806), 8), (.72, (1170, 1785), (1050, 1756), 8),
+                 (.75, (1172, 1791), (1052, 1762), 8), (.8, (1182, 1774), (1080, 1748), 4)],
         'rack': [(.8, (1172, 1776), (1106, 1690), -10), (.86, (1204, 1745), (1098, 1562), 0), (.97, (1188, 1752), (1052, 1566), 0), (1.02, (1180, 1760), (1040, 1590), -6), (1.1, (1165, 1775), (1062, 1690), -34),
                  (1.18, (1122, 1778), (1036, 1802), -62)],
         'rest2': [(1.18, (1080, 1772), (1035, 1822), 12), (1.3, (1050, 1760), (1020, 1850), 0)]}
@@ -92,15 +93,11 @@ def left_cut(job):
     wanted = LEFT, (ex, ey), (wx, wy), turn
     if name == 'rack':      # drawn folded, so the two parts are bent one by one
         upper, fore = image
-        s, e, w = (np.array(p, float) for p in DRAWN['pouch'])
-        u, v = xx - e[0], yy - e[1]
-        past = (u * (e - s)[0] + v * (e - s)[1]) / np.hypot(*(e - s)) > -26      # a round end, which stays under the elbow of the forearm
-        upper = upper[0], upper[1] * np.where(past, np.clip((34 - np.hypot(u, v)) / 2, 0, 1), 1)
-        back = limb.bent(upper, [limb.bone(s, e, LEFT, tuple(np.array((ex, ey)) - 24 * np.subtract((ex, ey), LEFT) / math.dist((ex, ey), LEFT)))], lambda P: [np.ones(len(P))])
+        # The source upper arm ends just above the crease. Its rounded tip
+        # sits behind the forearm, even when the wrist crosses the grip.
+        bone = limb.bone((1020, 1575), (1064, 1743), LEFT, (ex, ey))
+        back = limb.bent(upper, [bone], lambda P: [np.ones(len(P))])
         return back, limb.wrist(fore, drawn, wanted)
-    if name == 'push':      # the forearm comes towards us: it only moves, and the upper arm follows
-        whole = limb.follow(image, drawn, wanted)
-        return whole, limb.follow((image[0], image[1] * np.clip((yy - 1690) / 2, 0, 1)), drawn, wanted)
     whole = limb.reach(image, drawn, wanted)
     if place(t) == 'back':
         return whole, None
@@ -153,10 +150,20 @@ def build():
     picture = lambda name: named[name][0]
     old = load.stacked(picture('cover_arm_right'), picture('cover_hand_right'))
     gun = load.gun(GRIP, load.GUN_TURN)
-    pouch, push, rack = load.arm('load_arm_left_pouch'), load.arm_under_grip(), load.arm('load_arm_left_rack')
-    rack = rack[0], rack[1] * (1 - np.clip(((xx - 1038) * 110 - (yy - 1565) * 97) / 147 + 1, 0, 1) * (yy < 1680))      # without the upper arm behind the wrist
-    rack_fore = load.moved(load.split(rack, (1118, 1742), (-.5, -.866), 52)[1], 86, 10)
-    rack_upper = load.outlined(load.split(pouch, (1118, 1742), (-.5, .87), 52)[0])
+    pouch, push, rack = (load.arm('load_arm_left_' + pose) for pose in ('pouch', 'mag', 'rack'))
+    # Trace the two edges of the rack forearm, excluding remnants of the
+    # painted upper arm above the bracelet and inside the elbow.
+    edge = np.interp(yy[:, 0], [1500, 1531, 1563, 1610, 1632, 1650, 1675, 1700],
+                     [995, 1018, 1040, 1074, 1092, 1110, 1139, 1170])[:, None]
+    outer = np.clip((edge - xx) / 1.5, 0, 1)
+    inner = np.clip((xx - 1042 - .45 * (yy - 1660)) / 1.5, 0, 1)
+    rack_fore = load.moved((rack[0], rack[1] * outer * np.where(yy < 1660, 1, inner)), 86, 10)
+    # Round the far end perpendicular to the tilted bone. A horizontal
+    # cutoff leaves a visible step on the inside of the bent elbow.
+    u, v = xx - 1051, yy - 1700
+    past = u * .30 + v * .954 > 0
+    tip = np.clip((43.5 - np.hypot(u, v)) / 2, 0, 1)
+    rack_upper = load.outlined((pouch[0], pouch[1] * np.where(past, tip, xx > 960)))
     pictures = {'rest': picture('cover_arm_left'), 'pouch': pouch, 'push': push, 'rack': (rack_upper, rack_fore)}
     with Pool(8) as pool:
         rights = pool.map_async(right_cut, [(a, old) for a in ANGLES], 1)

@@ -106,10 +106,10 @@
    "name": "cover_arm_left",
    "src": "images/cover_arm_left.png",
    "rect": [
-    927,
-    1441,
-    147,
-    571
+    898,
+    1436,
+    176,
+    606
    ],
    "z": 3,
    "sway": 0,
